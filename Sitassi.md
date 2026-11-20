@@ -1,10 +1,6 @@
 # Sintassi
 
-## 1. Obiettivo del linguaggio
-
-TestLang permette di organizzare casi di test, impostare variabili, richiamare funzioni predefinite, confrontare risultati ed eseguire verifiche con condizioni e cicli. Le funzioni richiamabili con `CALL` saranno esposte dall'ambiente Java: nella versione iniziale non è prevista la definizione di nuove funzioni all'interno del DSL.
-
-## 2. Parole chiave
+## 1. Parole chiave
 
 | Categoria | Keyword | Scopo |
 |---|---|---|
@@ -17,7 +13,7 @@ TestLang permette di organizzare casi di test, impostare variabili, richiamare f
 
 Le parole chiave sono scritte in maiuscolo. I nomi delle variabili e delle funzioni sono identificatori distinti dalle parole riservate.
 
-## 3. Struttura di un programma
+## 2. Struttura di un programma
 
 Un programma è formato da uno o più blocchi `TEST`. Ogni test ha un nome racchiuso tra doppi apici, contiene una o più istruzioni e termina con `END`.
 
@@ -31,7 +27,7 @@ TEST "Subtraction test"
 END
 ```
 
-## 4. Variabili e assegnazioni: `SET`
+## 3. Variabili e assegnazioni: `SET`
 
 `SET` assegna il risultato di un'espressione a un identificatore; non serve specificare il tipo nel testo del programma poichè viene dedotto dal valore assegnato.
 `SET` crea una variabile se assente e ne aggiorna il valore se già presente.
@@ -49,7 +45,7 @@ ASSERT x, 20
 ```
 
 
-## 5. Chiamate a funzioni: `CALL`
+## 4. Chiamate a funzioni: `CALL`
 
 `CALL` invoca una funzione messa a disposizione dall'interprete. La chiamata può essere utilizzata come espressione o come istruzione autonoma.
 
@@ -68,7 +64,7 @@ CALL functionName(argument1, argument2)
 
 È ammessa anche una lista vuota di argomenti: `CALL functionName()`. Il nome della funzione, il numero e il tipo degli argomenti saranno controllati semanticamente.
 
-## 6. Asserzioni
+## 5. Asserzioni
 
 `ASSERT` confronta due valori, mentre le altre asserzioni verificano proprietà specifiche.
 
@@ -91,7 +87,7 @@ ASSERT_NULL user
 
 Un'asserzione falsa è un **test fallito**, non necessariamente un errore sintattico o semantico.
 
-## 7. Condizioni: `IF`, `THEN`, `ELSE`, `END`
+## 6. Condizioni: `IF`, `THEN`, `ELSE`, `END`
 
 ```text
 IF age >= 18 THEN
@@ -110,7 +106,7 @@ END
 ```
 
 
-## 8. Cicli: `FOR`, `TO`, `THEN`, `END`
+## 7. Cicli: `FOR`, `TO`, `THEN`, `END`
 
 `FOR` incremententa in automatico di 1; se l'estremo iniziale è maggiore di quello finale, vengono eseguite zero iterazioni.
 
@@ -123,7 +119,7 @@ END
 ```
 
 
-## 9. Tipi e letterali
+## 8. Tipi e letterali
 
 | Tipo | Esempi |
 |---|---|
@@ -135,7 +131,7 @@ END
 
 La tipizzazione prevista è **implicita**: `INTEGER`, `DECIMAL`, `STRING` e `BOOLEAN` descrivono i tipi supportati, ma non sono dichiarazioni da inserire prima di `SET`. Il segno `-` di `-5` è trattato come operatore unario.
 
-## 10. Operatori supportati
+## 9. Operatori supportati
 
 | Categoria | Operatori | Esempio |
 |---|---|---|
@@ -147,7 +143,7 @@ La tipizzazione prevista è **implicita**: `INTEGER`, `DECIMAL`, `STRING` e `BOO
 
 Le chiamate a funzione possono essere usate come operandi: `CALL add(2, 3) * 4`.
 
-### 10.1 Precedenza degli operatori
+### 9.1 Precedenza degli operatori
 
 Dalla più alta alla più bassa:
 
@@ -174,7 +170,7 @@ ASSERT y, 16
 ASSERT_TRUE x > 10 AND x < 20
 ```
 
-### 10.2 Regole di tipo
+### 9.2 Regole di tipo
 
 - Le operazioni aritmetiche richiedono numeri; `%` richiede interi.
 - `/` produce un valore decimale anche quando gli operandi sono interi; la divisione per zero è un errore di esecuzione.
@@ -183,7 +179,7 @@ ASSERT_TRUE x > 10 AND x < 20
 - `AND`, `OR`, `NOT` operano su booleani. `AND` e `OR` usano la valutazione *short-circuit*.
 
 
-## 11. Convenzioni sintattiche proposte
+## 10. Convenzioni sintattiche proposte
 
 - Le parole chiave sono in **maiuscolo** (`TEST`, `ASSERT_TRUE`, `TRUE` ecc.).
 - Gli identificatori distinguono maiuscole e minuscole (`result` e `Result` sono diversi).
@@ -202,7 +198,7 @@ TEST "Comments"
 END
 ```
 
-## 12. Esempio completo
+## 11. Esempio completo
 
 Le funzioni `add`, `multiply` e `findUser` sono **funzioni dimostrative da implementare nell'ambiente**.
 
@@ -238,7 +234,7 @@ END
 ```
 
 
-## 13. Esempi di esito del test e degli errori
+## 12. Esempi di esito del test e degli errori
 
 | Codice / situazione | Esito previsto |
 |---|---|
