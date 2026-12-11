@@ -3,34 +3,24 @@ import { create } from "zustand"
 import type { TokenReport } from "@/types/token"
 
 interface TokenState {
-
     reports: Record<string, TokenReport>
 
     searchQuery: string
 
     showHiddenTokens: boolean
 
-    setReport: (
-        report: TokenReport
-    ) => void
+    setReport: (report: TokenReport) => void
 
-    clearReport: (
-        documentId: string
-    ) => void
+    clearReport: (documentId: string) => void
 
     clearAllReports: () => void
 
-    setSearchQuery: (
-        query: string
-    ) => void
+    setSearchQuery: (query: string) => void
 
-    setShowHiddenTokens: (
-        show: boolean
-    ) => void
+    setShowHiddenTokens: (show: boolean) => void
 }
 
 export const useTokenStore = create<TokenState>((set) => ({
-
     reports: {},
 
     searchQuery: "",
@@ -38,7 +28,6 @@ export const useTokenStore = create<TokenState>((set) => ({
     showHiddenTokens: false,
 
     setReport: (report) =>
-
         set((state) => ({
             reports: {
                 ...state.reports,
@@ -47,9 +36,7 @@ export const useTokenStore = create<TokenState>((set) => ({
         })),
 
     clearReport: (documentId) =>
-
         set((state) => {
-
             const reports = { ...state.reports }
 
             delete reports[documentId]
@@ -58,19 +45,16 @@ export const useTokenStore = create<TokenState>((set) => ({
         }),
 
     clearAllReports: () =>
-
         set({
             reports: {},
         }),
 
     setSearchQuery: (query) =>
-
         set({
             searchQuery: query,
         }),
 
     setShowHiddenTokens: (show) =>
-
         set({
             showHiddenTokens: show,
         }),

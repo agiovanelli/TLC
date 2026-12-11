@@ -1,64 +1,38 @@
-import type {
-    FunctionDescriptor,
-    FunctionLibraryGroup,
-} from "@/types/function"
+import type { FunctionDescriptor, FunctionLibraryGroup } from "@/types/function"
 
-import type {
-    JarLibrary,
-} from "@/types/library"
-
+import type { JarLibrary } from "@/types/library"
 
 // --------------------------------------------
 // Function signature
 // --------------------------------------------
 
-export function formatFunctionSignature(
-    fn: FunctionDescriptor
-): string {
-
-    const parameters = fn.parameters
-        .map((parameter) => parameter.languageType)
-        .join(", ")
+export function formatFunctionSignature(fn: FunctionDescriptor): string {
+    const parameters = fn.parameters.map((parameter) => parameter.languageType).join(", ")
 
     return `${fn.name}(${parameters})`
 }
-
 
 // --------------------------------------------
 // CALL template
 // --------------------------------------------
 
-export function createCallTemplate(
-    fn: FunctionDescriptor
-): string {
-
-    const parameters = fn.parameters
-        .map((_, index) => `arg${index + 1}`)
-        .join(", ")
+export function createCallTemplate(fn: FunctionDescriptor): string {
+    const parameters = fn.parameters.map((_, index) => `arg${index + 1}`).join(", ")
 
     return `CALL ${fn.name}(${parameters})`
 }
-
 
 // --------------------------------------------
 // Tree node identifiers
 // --------------------------------------------
 
-export function getLibraryNodeId(
-    libraryId: string
-): string {
-
+export function getLibraryNodeId(libraryId: string): string {
     return `library:${libraryId}`
 }
 
-export function getClassNodeId(
-    libraryId: string,
-    className: string
-): string {
-
+export function getClassNodeId(libraryId: string, className: string): string {
     return `class:${JSON.stringify([libraryId, className])}`
 }
-
 
 // --------------------------------------------
 // Function search
@@ -67,24 +41,18 @@ export function getClassNodeId(
 export function filterFunctions(
     functions: FunctionDescriptor[],
     query: string,
-    libraries: JarLibrary[]
+    libraries: JarLibrary[],
 ): FunctionDescriptor[] {
-
-    const normalizedQuery =
-        query.trim().toLowerCase()
+    const normalizedQuery = query.trim().toLowerCase()
 
     if (!normalizedQuery) {
         return functions
     }
 
     return functions.filter((fn) => {
-
-        const library = libraries.find(
-            (library) => library.id === fn.libraryId
-        )
+        const library = libraries.find((library) => library.id === fn.libraryId)
 
         const searchableText = [
-
             library?.name ?? "",
 
             fn.name,
@@ -102,15 +70,13 @@ export function filterFunctions(
                 parameter.javaType,
                 parameter.languageType,
             ]),
+        ]
+            .join(" ")
+            .toLowerCase()
 
-        ].join(" ").toLowerCase()
-
-        return searchableText.includes(
-            normalizedQuery
-        )
+        return searchableText.includes(normalizedQuery)
     })
 }
-
 
 // --------------------------------------------
 // Group functions by library and class
@@ -118,35 +84,22 @@ export function filterFunctions(
 
 export function groupFunctions(
     functions: FunctionDescriptor[],
-    libraries: JarLibrary[]
+    libraries: JarLibrary[],
 ): FunctionLibraryGroup[] {
-
     return libraries.map((library) => {
+        const libraryFunctions = functions.filter((fn) => fn.libraryId === library.id)
 
-        const libraryFunctions = functions.filter(
-            (fn) => fn.libraryId === library.id
-        )
-
-        const classes = new Map<
-            string,
-            FunctionDescriptor[]
-        >()
+        const classes = new Map<string, FunctionDescriptor[]>()
 
         for (const fn of libraryFunctions) {
-
-            const classFunctions =
-                classes.get(fn.className) ?? []
+            const classFunctions = classes.get(fn.className) ?? []
 
             classFunctions.push(fn)
 
-            classes.set(
-                fn.className,
-                classFunctions
-            )
+            classes.set(fn.className, classFunctions)
         }
 
         return {
-
             libraryId: library.id,
 
             libraryName: library.name,
@@ -154,20 +107,14 @@ export function groupFunctions(
             classes: Array.from(classes.entries())
 
                 .map(([className, functions]) => ({
-
                     className,
 
                     functions: functions.sort((a, b) =>
-
-                        formatFunctionSignature(a).localeCompare(
-                            formatFunctionSignature(b)
-                        )
+                        formatFunctionSignature(a).localeCompare(formatFunctionSignature(b)),
                     ),
                 }))
 
-                .sort((a, b) =>
-                    a.className.localeCompare(b.className)
-                ),
+                .sort((a, b) => a.className.localeCompare(b.className)),
         }
     })
 }

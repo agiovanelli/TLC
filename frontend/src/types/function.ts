@@ -1,12 +1,6 @@
-export type LanguageType =
-    | "INTEGER"
-    | "DECIMAL"
-    | "BOOLEAN"
-    | "STRING"
-    | "VOID"
+export type LanguageType = "INTEGER" | "DECIMAL" | "BOOLEAN" | "STRING" | "VOID"
 
 export interface FunctionParameter {
-
     name: string
 
     javaType: string
@@ -17,7 +11,6 @@ export interface FunctionParameter {
 }
 
 export interface FunctionDescriptor {
-
     id: string
 
     libraryId: string
@@ -36,14 +29,12 @@ export interface FunctionDescriptor {
 }
 
 export interface FunctionClassGroup {
-
     className: string
 
     functions: FunctionDescriptor[]
 }
 
 export interface FunctionLibraryGroup {
-
     libraryId: string
 
     libraryName: string

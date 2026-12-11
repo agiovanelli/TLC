@@ -1,82 +1,52 @@
-import { monaco } from
-    "@/features/editor/monaco/monacoSetup"
+import { monaco } from "@/features/editor/monaco/monacoSetup"
 
-import {
-    PHASE_LABELS,
-} from "@/features/diagnostics/utils/diagnosticUtils"
+import { PHASE_LABELS } from "@/features/diagnostics/utils/diagnosticUtils"
 
-import type {
-    Diagnostic,
-    DiagnosticSeverity,
-} from "@/types/diagnostic"
-
+import type { Diagnostic, DiagnosticSeverity } from "@/types/diagnostic"
 
 const MARKER_OWNER = "compiler-diagnostics"
 
-
-function getMarkerSeverity(
-    severity: DiagnosticSeverity
-) {
-
+function getMarkerSeverity(severity: DiagnosticSeverity) {
     switch (severity) {
-
         case "error":
-
             return monaco.MarkerSeverity.Error
 
         case "warning":
-
             return monaco.MarkerSeverity.Warning
 
         case "info":
-
             return monaco.MarkerSeverity.Info
     }
 }
 
-
 export function applyDiagnosticMarkers(
-
     model: monaco.editor.ITextModel,
 
-    diagnostics: Diagnostic[]
-
+    diagnostics: Diagnostic[],
 ) {
-
     if (model.isDisposed()) {
-
         return
     }
 
     const markers: monaco.editor.IMarkerData[] = []
 
     for (const diagnostic of diagnostics) {
-
         if (!diagnostic.range) {
-
             continue
         }
 
         const range = model.validateRange({
+            startLineNumber: diagnostic.range.start.line,
 
-            startLineNumber:
-                diagnostic.range.start.line,
+            startColumn: diagnostic.range.start.column,
 
-            startColumn:
-                diagnostic.range.start.column,
+            endLineNumber: diagnostic.range.end.line,
 
-            endLineNumber:
-                diagnostic.range.end.line,
-
-            endColumn:
-                diagnostic.range.end.column,
+            endColumn: diagnostic.range.end.column,
         })
 
         markers.push({
-
-            severity: getMarkerSeverity(
-                diagnostic.severity
-            ),
+            severity: getMarkerSeverity(diagnostic.severity),
 
             message: diagnostic.message,
 
@@ -95,29 +65,22 @@ export function applyDiagnosticMarkers(
     }
 
     monaco.editor.setModelMarkers(
-
         model,
 
         MARKER_OWNER,
 
-        markers
+        markers,
     )
 }
 
-
-export function clearDiagnosticMarkers(
-    model: monaco.editor.ITextModel
-) {
-
+export function clearDiagnosticMarkers(model: monaco.editor.ITextModel) {
     if (!model.isDisposed()) {
-
         monaco.editor.setModelMarkers(
-
             model,
 
             MARKER_OWNER,
 
-            []
+            [],
         )
     }
 }

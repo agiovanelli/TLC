@@ -1,20 +1,11 @@
 import type { SourceRange } from "./source"
 
-export type DiagnosticSeverity =
-    | "error"
-    | "warning"
-    | "info"
+export type DiagnosticSeverity = "error" | "warning" | "info"
 
 export type DiagnosticPhase =
-    | "lexical"
-    | "syntactic"
-    | "semantic"
-    | "control-flow"
-    | "data-flow"
-    | "test-analysis"
+    "lexical" | "syntactic" | "semantic" | "control-flow" | "data-flow" | "test-analysis"
 
 export interface Diagnostic {
-
     id: string
 
     code: string
@@ -29,7 +20,6 @@ export interface Diagnostic {
 }
 
 export interface DiagnosticReport {
-
     documentId: string
 
     sourceContent: string
@@ -37,6 +27,4 @@ export interface DiagnosticReport {
     diagnostics: Diagnostic[]
 }
 
-export type DiagnosticFilter =
-    | "all"
-    | DiagnosticSeverity
+export type DiagnosticFilter = "all" | DiagnosticSeverity

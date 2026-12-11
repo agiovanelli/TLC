@@ -1,39 +1,26 @@
 import { create } from "zustand"
 
-import type {
-    DiagnosticReport,
-    DiagnosticFilter,
-} from "@/types/diagnostic"
+import type { DiagnosticReport, DiagnosticFilter } from "@/types/diagnostic"
 
 interface DiagnosticState {
-
     reports: Record<string, DiagnosticReport>
 
     severityFilter: DiagnosticFilter
 
     searchQuery: string
 
-    setReport: (
-        report: DiagnosticReport
-    ) => void
+    setReport: (report: DiagnosticReport) => void
 
-    clearReport: (
-        documentId: string
-    ) => void
+    clearReport: (documentId: string) => void
 
     clearAllReports: () => void
 
-    setSeverityFilter: (
-        filter: DiagnosticFilter
-    ) => void
+    setSeverityFilter: (filter: DiagnosticFilter) => void
 
-    setSearchQuery: (
-        query: string
-    ) => void
+    setSearchQuery: (query: string) => void
 }
 
 export const useDiagnosticStore = create<DiagnosticState>((set) => ({
-
     reports: {},
 
     severityFilter: "all",
@@ -41,7 +28,6 @@ export const useDiagnosticStore = create<DiagnosticState>((set) => ({
     searchQuery: "",
 
     setReport: (report) =>
-
         set((state) => ({
             reports: {
                 ...state.reports,
@@ -50,9 +36,7 @@ export const useDiagnosticStore = create<DiagnosticState>((set) => ({
         })),
 
     clearReport: (documentId) =>
-
         set((state) => {
-
             const reports = { ...state.reports }
 
             delete reports[documentId]
@@ -61,19 +45,16 @@ export const useDiagnosticStore = create<DiagnosticState>((set) => ({
         }),
 
     clearAllReports: () =>
-
         set({
             reports: {},
         }),
 
     setSeverityFilter: (filter) =>
-
         set({
             severityFilter: filter,
         }),
 
     setSearchQuery: (query) =>
-
         set({
             searchQuery: query,
         }),

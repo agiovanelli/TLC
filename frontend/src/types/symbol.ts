@@ -1,22 +1,13 @@
 import type { LanguageType } from "./function"
 import type { SourceRange } from "./source"
 
-export type SymbolKind =
-    | "variable"
-    | "input"
-    | "loop-index"
+export type SymbolKind = "variable" | "input" | "loop-index"
 
-export type SymbolType =
-    | Exclude<LanguageType, "VOID">
-    | "NULL"
-    | "UNKNOWN"
+export type SymbolType = Exclude<LanguageType, "VOID"> | "NULL" | "UNKNOWN"
 
-export type SymbolKindFilter =
-    | "all"
-    | SymbolKind
+export type SymbolKindFilter = "all" | SymbolKind
 
 export interface SymbolDescriptor {
-
     id: string
 
     name: string
@@ -37,7 +28,6 @@ export interface SymbolDescriptor {
 }
 
 export interface SymbolReport {
-
     documentId: string
 
     sourceContent: string

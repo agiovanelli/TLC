@@ -1,18 +1,4 @@
-import {
-
-    List,
-
-    CircleX,
-
-    TriangleAlert,
-
-    Info,
-
-    Search,
-
-    X,
-
-} from "lucide-react"
+import { List, CircleX, TriangleAlert, Info, Search, X } from "lucide-react"
 
 import type { LucideIcon } from "lucide-react"
 
@@ -22,21 +8,11 @@ import { cn } from "@/lib/utils"
 
 import { useDiagnosticStore } from "@/stores/diagnosticStore"
 
-import type {
+import type { Diagnostic, DiagnosticFilter } from "@/types/diagnostic"
 
-    Diagnostic,
-
-    DiagnosticFilter,
-
-} from "@/types/diagnostic"
-
-import {
-    getDiagnosticCounts,
-} from "../utils/diagnosticUtils"
-
+import { getDiagnosticCounts } from "../utils/diagnosticUtils"
 
 interface FilterItem {
-
     id: DiagnosticFilter
 
     label: string
@@ -46,9 +22,7 @@ interface FilterItem {
     color: string
 }
 
-
 const filters: FilterItem[] = [
-
     {
         id: "all",
         label: "All",
@@ -78,62 +52,42 @@ const filters: FilterItem[] = [
     },
 ]
 
-
 interface DiagnosticToolbarProps {
-
     diagnostics: Diagnostic[]
 
     disabled: boolean
 }
 
-
 export function DiagnosticToolbar({
-
     diagnostics,
 
     disabled,
-
 }: DiagnosticToolbarProps) {
+    const severityFilter = useDiagnosticStore((state) => state.severityFilter)
 
-    const severityFilter = useDiagnosticStore(
-        (state) => state.severityFilter
-    )
+    const setSeverityFilter = useDiagnosticStore((state) => state.setSeverityFilter)
 
-    const setSeverityFilter = useDiagnosticStore(
-        (state) => state.setSeverityFilter
-    )
+    const searchQuery = useDiagnosticStore((state) => state.searchQuery)
 
-    const searchQuery = useDiagnosticStore(
-        (state) => state.searchQuery
-    )
+    const setSearchQuery = useDiagnosticStore((state) => state.setSearchQuery)
 
-    const setSearchQuery = useDiagnosticStore(
-        (state) => state.setSearchQuery
-    )
-
-    const counts =
-        getDiagnosticCounts(diagnostics)
+    const counts = getDiagnosticCounts(diagnostics)
 
     return (
-
-        <div className="flex shrink-0 flex-wrap items-center
-                        gap-2 border-b bg-panel p-2">
-
+        <div
+            className="flex shrink-0 flex-wrap items-center
+                        gap-2 border-b bg-panel p-2"
+        >
             {/* Severity filters */}
 
             <div className="flex flex-wrap items-center gap-1">
-
                 {filters.map((filter) => {
-
                     const Icon = filter.icon
 
-                    const isActive =
-                        severityFilter === filter.id
+                    const isActive = severityFilter === filter.id
 
                     return (
-
                         <Button
-
                             key={filter.id}
 
                             variant="ghost"
@@ -144,20 +98,16 @@ export function DiagnosticToolbar({
 
                             aria-pressed={isActive}
 
-                            onClick={() =>
-                                setSeverityFilter(filter.id)
-                            }
+                            onClick={() => setSeverityFilter(filter.id)}
 
                             className={cn(
-
                                 "h-7 gap-1.5 px-2 text-xs",
 
                                 filter.color,
 
-                                isActive && "bg-selection"
+                                isActive && "bg-selection",
                             )}
                         >
-
                             <Icon className="size-3.5" />
 
                             {filter.label}
@@ -166,32 +116,28 @@ export function DiagnosticToolbar({
                                 className="ml-0.5
                                            tabular-nums"
                             >
-
                                 {counts[filter.id]}
-
                             </span>
-
                         </Button>
                     )
                 })}
-
             </div>
 
             <div className="flex-1" />
 
             {/* Search */}
 
-            <div className="flex h-7 min-w-32 items-center
+            <div
+                className="flex h-7 min-w-32 items-center
                             gap-2 rounded-md border
-                            bg-workspace px-2">
-
+                            bg-workspace px-2"
+            >
                 <Search
                     className="size-3.5 shrink-0
                                text-muted-foreground"
                 />
 
                 <input
-
                     type="text"
 
                     aria-label="Filter diagnostics"
@@ -200,9 +146,7 @@ export function DiagnosticToolbar({
 
                     disabled={disabled}
 
-                    onChange={(event) =>
-                        setSearchQuery(event.target.value)
-                    }
+                    onChange={(event) => setSearchQuery(event.target.value)}
 
                     placeholder="Filter diagnostics..."
 
@@ -213,9 +157,7 @@ export function DiagnosticToolbar({
                 />
 
                 {searchQuery && (
-
                     <Button
-
                         variant="ghost"
 
                         size="icon-xs"
@@ -224,14 +166,10 @@ export function DiagnosticToolbar({
 
                         onClick={() => setSearchQuery("")}
                     >
-
                         <X className="size-3" />
-
                     </Button>
                 )}
-
             </div>
-
         </div>
     )
 }

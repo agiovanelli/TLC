@@ -5,30 +5,20 @@ import { EditorArea } from "./EditorArea"
 import { BottomPanel } from "./BottomPanel"
 import { StatusBar } from "./StatusBar"
 
-import {
-    ResizablePanelGroup,
-    ResizablePanel,
-    ResizableHandle,
-} from "@/components/ui/resizable"
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable"
 
 import { useWorkspaceStore } from "@/stores/workspaceStore"
 
 export function WorkspaceLayout() {
+    const sidebarOpen = useWorkspaceStore((state) => state.sidebarOpen)
 
-    const sidebarOpen = useWorkspaceStore(
-        (state) => state.sidebarOpen
-    )
-
-    const bottomPanelOpen = useWorkspaceStore(
-        (state) => state.bottomPanelOpen
-    )
+    const bottomPanelOpen = useWorkspaceStore((state) => state.bottomPanelOpen)
 
     return (
         <main
             className="flex h-full w-full flex-col
                        overflow-hidden bg-workspace text-foreground"
         >
-
             {/* Toolbar */}
 
             <Toolbar />
@@ -36,13 +26,10 @@ export function WorkspaceLayout() {
             {/* Main workspace */}
 
             <div className="flex min-h-0 flex-1 overflow-hidden">
-
                 <ActivityBar />
 
                 <div className="min-w-0 flex-1">
-
                     <ResizablePanelGroup orientation="horizontal">
-
                         {/* Sidebar */}
 
                         {sidebarOpen && (
@@ -53,9 +40,7 @@ export function WorkspaceLayout() {
                                     minSize="180px"
                                     maxSize="420px"
                                 >
-
                                     <Sidebar />
-
                                 </ResizablePanel>
 
                                 <ResizableHandle
@@ -67,25 +52,16 @@ export function WorkspaceLayout() {
 
                         {/* Main content */}
 
-                        <ResizablePanel
-                            id="main-content"
-                            minSize="30%"
-                        >
-
+                        <ResizablePanel id="main-content" minSize="30%">
                             <ResizablePanelGroup orientation="vertical">
-
                                 {/* Editor */}
 
                                 <ResizablePanel
                                     id="editor"
-                                    defaultSize={
-                                        bottomPanelOpen ? "70%" : "100%"
-                                    }
+                                    defaultSize={bottomPanelOpen ? "70%" : "100%"}
                                     minSize="20%"
                                 >
-
                                     <EditorArea />
-
                                 </ResizablePanel>
 
                                 {/* Analysis panel */}
@@ -103,27 +79,19 @@ export function WorkspaceLayout() {
                                             minSize="15%"
                                             maxSize="80%"
                                         >
-
                                             <BottomPanel />
-
                                         </ResizablePanel>
                                     </>
                                 )}
-
                             </ResizablePanelGroup>
-
                         </ResizablePanel>
-
                     </ResizablePanelGroup>
-
                 </div>
-
             </div>
 
             {/* Status bar */}
 
             <StatusBar />
-
         </main>
     )
 }

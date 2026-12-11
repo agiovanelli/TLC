@@ -1,20 +1,10 @@
 import Editor from "@monaco-editor/react"
 
-import type {
-    BeforeMount,
-    OnMount,
-} from "@monaco-editor/react"
+import type { BeforeMount, OnMount } from "@monaco-editor/react"
 
-import {
-    LANGUAGE_ID,
-    registerLanguage,
-} from "../monaco/monacoLanguage"
+import { LANGUAGE_ID, registerLanguage } from "../monaco/monacoLanguage"
 
-import {
-    DARK_EDITOR_THEME,
-    LIGHT_EDITOR_THEME,
-    registerEditorThemes,
-} from "../monaco/monacoTheme"
+import { DARK_EDITOR_THEME, LIGHT_EDITOR_THEME, registerEditorThemes } from "../monaco/monacoTheme"
 
 import "../monaco/monacoSetup"
 
@@ -24,36 +14,24 @@ import { useTheme } from "@/hooks/useTheme"
 import { saveActiveDocument } from "@/services/fileService"
 
 export function SourceEditor() {
-
-    const activeDocument = useDocumentStore(
-        (state) =>
-            state.documents.find(
-                (document) =>
-                    document.id === state.activeDocumentId
-            )
+    const activeDocument = useDocumentStore((state) =>
+        state.documents.find((document) => document.id === state.activeDocumentId),
     )
 
-    const updateDocument = useDocumentStore(
-        (state) => state.updateDocument
-    )
+    const updateDocument = useDocumentStore((state) => state.updateDocument)
 
-    const setCursorPosition = useDocumentStore(
-        (state) => state.setCursorPosition
-    )
+    const setCursorPosition = useDocumentStore((state) => state.setCursorPosition)
 
     const { resolvedTheme } = useTheme()
 
     const handleBeforeMount: BeforeMount = (monaco) => {
-
         registerLanguage(monaco)
 
         registerEditorThemes(monaco)
     }
 
     const handleMount: OnMount = (editor, monaco) => {
-
         function updateCursorPosition() {
-
             const position = editor.getPosition()
 
             if (position) {
@@ -64,25 +42,16 @@ export function SourceEditor() {
             }
         }
 
-        const cursorListener =
-            editor.onDidChangeCursorPosition(
-                updateCursorPosition
-            )
+        const cursorListener = editor.onDidChangeCursorPosition(updateCursorPosition)
 
-        const modelListener =
-            editor.onDidChangeModel(
-                updateCursorPosition
-            )
+        const modelListener = editor.onDidChangeModel(updateCursorPosition)
 
         editor.onDidDispose(() => {
             cursorListener.dispose()
             modelListener.dispose()
         })
 
-        editor.addCommand(
-            monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS,
-            saveActiveDocument
-        )
+        editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, saveActiveDocument)
 
         updateCursorPosition()
 
@@ -95,25 +64,17 @@ export function SourceEditor() {
 
     return (
         <div className="h-full min-h-0 w-full min-w-0">
-
             <Editor
-
                 height="100%"
                 width="100%"
 
-                path={
-                    `inmemory://workspace/${activeDocument.id}/${encodeURIComponent(activeDocument.name)}`
-                }
+                path={`inmemory://workspace/${activeDocument.id}/${encodeURIComponent(activeDocument.name)}`}
 
                 language={LANGUAGE_ID}
 
                 value={activeDocument.content}
 
-                theme={
-                    resolvedTheme === "dark"
-                        ? DARK_EDITOR_THEME
-                        : LIGHT_EDITOR_THEME
-                }
+                theme={resolvedTheme === "dark" ? DARK_EDITOR_THEME : LIGHT_EDITOR_THEME}
 
                 beforeMount={handleBeforeMount}
                 onMount={handleMount}
@@ -122,29 +83,23 @@ export function SourceEditor() {
                 keepCurrentModel
 
                 onChange={(value) => {
-
-                    updateDocument(
-                        activeDocument.id,
-                        value ?? ""
-                    )
+                    updateDocument(activeDocument.id, value ?? "")
                 }}
 
                 loading={
-                    <div className="flex h-full items-center
+                    <div
+                        className="flex h-full items-center
                                     justify-center bg-workspace
-                                    text-sm text-muted-foreground">
-
+                                    text-sm text-muted-foreground"
+                    >
                         Loading editor...
-
                     </div>
                 }
 
                 options={{
-
                     automaticLayout: true,
 
-                    fontFamily:
-                        '"Consolas", "Menlo", monospace',
+                    fontFamily: '"Consolas", "Menlo", monospace',
 
                     fontSize: 14,
                     lineHeight: 23,
@@ -205,7 +160,6 @@ export function SourceEditor() {
                     glyphMargin: true,
                 }}
             />
-
         </div>
     )
 }

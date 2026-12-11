@@ -1,5 +1,4 @@
-import { monaco } from
-    "@/features/editor/monaco/monacoSetup"
+import { monaco } from "@/features/editor/monaco/monacoSetup"
 
 import { useDocumentStore } from "@/stores/documentStore"
 
@@ -10,38 +9,30 @@ import type { SourceRange } from "@/types/source"
 // --------------------------------------------
 
 export function getActiveEditor() {
-
     const state = useDocumentStore.getState()
 
-    const source = state.documents.find(
-        (document) =>
-            document.id === state.activeDocumentId
-    )
+    const source = state.documents.find((document) => document.id === state.activeDocumentId)
 
     if (!source) {
         return null
     }
 
     const uri = monaco.Uri.parse(
-        `inmemory://workspace/${source.id}/${encodeURIComponent(source.name)}`
+        `inmemory://workspace/${source.id}/${encodeURIComponent(source.name)}`,
     )
 
-    return monaco.editor.getEditors().find(
-        (editor) =>
-            editor.getModel()?.uri.toString() ===
-            uri.toString()
-    ) ?? null
+    return (
+        monaco.editor
+            .getEditors()
+            .find((editor) => editor.getModel()?.uri.toString() === uri.toString()) ?? null
+    )
 }
-
 
 // --------------------------------------------
 // Insert text at current cursor position
 // --------------------------------------------
 
-export function insertTextAtCursor(
-    text: string
-): boolean {
-
+export function insertTextAtCursor(text: string): boolean {
     const editor = getActiveEditor()
 
     if (!editor) {
@@ -56,16 +47,13 @@ export function insertTextAtCursor(
 
     editor.pushUndoStop()
 
-    const success = editor.executeEdits(
-        "workspace",
-        [
-            {
-                range: selection,
-                text,
-                forceMoveMarkers: true,
-            },
-        ]
-    )
+    const success = editor.executeEdits("workspace", [
+        {
+            range: selection,
+            text,
+            forceMoveMarkers: true,
+        },
+    ])
 
     editor.pushUndoStop()
 
@@ -76,21 +64,16 @@ export function insertTextAtCursor(
     return success
 }
 
-export function revealSourceRange(
-    range: SourceRange
-): boolean {
-
+export function revealSourceRange(range: SourceRange): boolean {
     const editor = getActiveEditor()
 
     const model = editor?.getModel()
 
     if (!editor || !model) {
-
         return false
     }
 
     const validatedRange = model.validateRange({
-
         startLineNumber: range.start.line,
 
         startColumn: range.start.column,

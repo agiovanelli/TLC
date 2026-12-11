@@ -4,10 +4,7 @@ export const LANGUAGE_ID = "test-language"
 
 let registered = false
 
-export function registerLanguage(
-    monaco: typeof Monaco
-) {
-
+export function registerLanguage(monaco: typeof Monaco) {
     if (registered) {
         return
     }
@@ -18,124 +15,111 @@ export function registerLanguage(
         aliases: ["Test Language"],
     })
 
-    monaco.languages.setMonarchTokensProvider(
-        LANGUAGE_ID,
-        {
-            ignoreCase: false,
+    monaco.languages.setMonarchTokensProvider(LANGUAGE_ID, {
+        ignoreCase: false,
 
-            keywords: [
-                "TEST",
-                "END",
-                "INPUT",
-                "IN",
-                "SET",
-                "CALL",
-                "AS",
-                "ASTRUE",
-                "ASFALSE",
-                "ASNULL",
-                "IF",
-                "THEN",
-                "ELSE",
-                "FOR",
-                "TO",
-            ],
+        keywords: [
+            "TEST",
+            "END",
+            "INPUT",
+            "IN",
+            "SET",
+            "CALL",
+            "AS",
+            "ASTRUE",
+            "ASFALSE",
+            "ASNULL",
+            "IF",
+            "THEN",
+            "ELSE",
+            "FOR",
+            "TO",
+        ],
 
-            logicalOperators: [
-                "AND",
-                "OR",
-                "NOT",
-            ],
+        logicalOperators: ["AND", "OR", "NOT"],
 
-            constants: [
-                "TRUE",
-                "FALSE",
-                "NULL",
-            ],
+        constants: ["TRUE", "FALSE", "NULL"],
 
-            tokenizer: {
+        tokenizer: {
+            root: [
+                [/\?\?.*$/, "comment"],
 
-                root: [
-
-                    [/\?\?.*$/, "comment"],
-
-                    [/"/, {
+                [
+                    /"/,
+                    {
                         token: "string.quote",
                         next: "@string",
-                    }],
+                    },
+                ],
 
-                    [/[a-zA-Z_][a-zA-Z0-9_]*/, {
+                [
+                    /[a-zA-Z_][a-zA-Z0-9_]*/,
+                    {
                         cases: {
                             "@keywords": "keyword",
                             "@logicalOperators": "operator",
                             "@constants": "constant",
                             "@default": "identifier",
                         },
-                    }],
-
-                    [/\d+\.\d+/, "number.float"],
-
-                    [/\d+/, "number"],
-
-                    [/==|!=|<=|>=|[=<>+\-*/%]/, "operator"],
-
-                    [/[()]/, "@brackets"],
-
-                    [/,/, "delimiter"],
-
-                    [/\s+/, "white"],
+                    },
                 ],
 
-                string: [
+                [/\d+\.\d+/, "number.float"],
 
-                    [/[^\\"]+/, "string"],
+                [/\d+/, "number"],
 
-                    [/\\./, "string.escape"],
+                [/==|!=|<=|>=|[=<>+\-*/%]/, "operator"],
 
-                    [/"/, {
+                [/[()]/, "@brackets"],
+
+                [/,/, "delimiter"],
+
+                [/\s+/, "white"],
+            ],
+
+            string: [
+                [/[^\\"]+/, "string"],
+
+                [/\\./, "string.escape"],
+
+                [
+                    /"/,
+                    {
                         token: "string.quote",
                         next: "@pop",
-                    }],
+                    },
                 ],
-            },
-        }
-    )
-
-    monaco.languages.setLanguageConfiguration(
-        LANGUAGE_ID,
-        {
-            comments: {
-                lineComment: "??",
-            },
-
-            brackets: [
-                ["(", ")"],
             ],
+        },
+    })
 
-            autoClosingPairs: [
-                { open: "(", close: ")" },
-                {
-                    open: '"',
-                    close: '"',
-                    notIn: ["string", "comment"],
-                },
-            ],
+    monaco.languages.setLanguageConfiguration(LANGUAGE_ID, {
+        comments: {
+            lineComment: "??",
+        },
 
-            surroundingPairs: [
-                { open: "(", close: ")" },
-                { open: '"', close: '"' },
-            ],
+        brackets: [["(", ")"]],
 
-            indentationRules: {
-
-                increaseIndentPattern:
-                    /^\s*(?:TEST\b.*|(?:IF|FOR)\b.*\bTHEN|ELSE)\s*(?:\?\?.*)?$/,
-
-                decreaseIndentPattern:
-                    /^\s*(?:END|ELSE)\b/,
+        autoClosingPairs: [
+            { open: "(", close: ")" },
+            {
+                open: '"',
+                close: '"',
+                notIn: ["string", "comment"],
             },
-        }
-    )
+        ],
+
+        surroundingPairs: [
+            { open: "(", close: ")" },
+            { open: '"', close: '"' },
+        ],
+
+        indentationRules: {
+            increaseIndentPattern: /^\s*(?:TEST\b.*|(?:IF|FOR)\b.*\bTHEN|ELSE)\s*(?:\?\?.*)?$/,
+
+            decreaseIndentPattern: /^\s*(?:END|ELSE)\b/,
+        },
+    })
 
     registered = true
 }

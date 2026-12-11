@@ -1,12 +1,8 @@
 import { create } from "zustand"
 
-import type {
-    SidebarSection,
-    AnalysisTab,
-} from "@/types/workspace"
+import type { SidebarSection, AnalysisTab } from "@/types/workspace"
 
 interface WorkspaceState {
-
     sidebarOpen: boolean
     bottomPanelOpen: boolean
 
@@ -21,7 +17,6 @@ interface WorkspaceState {
 }
 
 export const useWorkspaceStore = create<WorkspaceState>((set) => ({
-
     sidebarOpen: true,
     bottomPanelOpen: true,
 
@@ -41,10 +36,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
     setActiveSidebar: (section) =>
         set((state) => ({
             activeSidebar: section,
-            sidebarOpen:
-                state.activeSidebar === section
-                    ? !state.sidebarOpen
-                    : true,
+            sidebarOpen: state.activeSidebar === section ? !state.sidebarOpen : true,
         })),
 
     setActiveAnalysisTab: (tab) =>

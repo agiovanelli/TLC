@@ -1,75 +1,125 @@
-# React + TypeScript + Vite
+# Frontend — Development Environment
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Overview
 
-Currently, two official plugins are available:
+The frontend provides a browser-based development environment for writing, managing, and inspecting programs written in a domain-specific testing language.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The application is designed as an IDE-like workspace, providing a source code editor, external Java library management, and dedicated visualization panels for compiler analysis results.
 
-## React Compiler
+## Technology Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Technology             | Purpose                             |
+| ---------------------- | ----------------------------------- |
+| React                  | User interface                      |
+| TypeScript             | Static typing                       |
+| Vite                   | Development server and build system |
+| Tailwind CSS           | Styling and design system           |
+| shadcn/ui              | Reusable UI primitives              |
+| Radix UI               | Accessible UI components            |
+| Zustand                | Application state management        |
+| Monaco Editor          | Source code editing                 |
+| Lucide React           | Interface icons                     |
+| React Resizable Panels | Resizable workspace layout          |
+| ESLint                 | Static code analysis                |
+| Prettier               | Code formatting                     |
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Install dependencies
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm ci
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+### Start the development server
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm run dev
 ```
+
+### Build the application
+
+```bash
+npm run build
+```
+
+### Preview the production build
+
+```bash
+npm run preview
+```
+
+## Code Quality
+
+Run static analysis:
+
+```bash
+npm run lint
+```
+
+Format the source code:
+
+```bash
+npm run format
+```
+
+Check code formatting:
+
+```bash
+npm run format:check
+```
+
+## Project Structure
+
+```text
+src/
+├── app/
+├── components/
+├── features/
+├── hooks/
+├── lib/
+├── services/
+├── stores/
+├── styles/
+├── types/
+├── App.tsx
+├── index.css
+└── main.tsx
+```
+
+- `app/`: application-level providers and configuration.
+- `components/`: reusable UI components and workspace layout.
+- `features/`: feature-specific components and utilities.
+- `hooks/`: reusable React hooks.
+- `lib/`: shared utility functions.
+- `services/`: application operations and external integrations.
+- `stores/`: Zustand state management.
+- `styles/`: global design tokens and theme configuration.
+- `types/`: shared TypeScript definitions.
+
+## Current Development Status
+
+The frontend currently provides:
+
+- Resizable IDE-like workspace.
+- Light, dark, and system themes.
+- Monaco-based source code editor.
+- Custom syntax highlighting.
+- Multiple open source documents.
+- File import and download-based export.
+- Unsaved changes protection.
+- External JAR file management.
+- Function Explorer interface.
+- Diagnostics Viewer interface.
+- Tokens Viewer interface.
+- Symbol Table Viewer interface.
+
+Compiler analysis viewers are prepared to display analysis results. The production of these results and the discovery of Java functions require integration with the compiler backend.
+
+## Architecture Principles
+
+The frontend follows a modular, feature-oriented architecture.
+
+Presentation, application state, shared utilities, and application operations are separated to improve maintainability, reusability, and extensibility.
+
+Compiler-specific processing is delegated to the Java backend. The frontend is responsible for user interaction, source code editing, and visualization of the results produced by the compiler.

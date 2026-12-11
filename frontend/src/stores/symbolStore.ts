@@ -1,12 +1,8 @@
 import { create } from "zustand"
 
-import type {
-    SymbolReport,
-    SymbolKindFilter,
-} from "@/types/symbol"
+import type { SymbolReport, SymbolKindFilter } from "@/types/symbol"
 
 interface SymbolState {
-
     reports: Record<string, SymbolReport>
 
     searchQuery: string
@@ -15,33 +11,22 @@ interface SymbolState {
 
     scopeFilter: string | null
 
-    setReport: (
-        report: SymbolReport
-    ) => void
+    setReport: (report: SymbolReport) => void
 
-    clearReport: (
-        documentId: string
-    ) => void
+    clearReport: (documentId: string) => void
 
     clearAllReports: () => void
 
-    setSearchQuery: (
-        query: string
-    ) => void
+    setSearchQuery: (query: string) => void
 
-    setKindFilter: (
-        filter: SymbolKindFilter
-    ) => void
+    setKindFilter: (filter: SymbolKindFilter) => void
 
-    setScopeFilter: (
-        scopeId: string | null
-    ) => void
+    setScopeFilter: (scopeId: string | null) => void
 
     resetFilters: () => void
 }
 
 export const useSymbolStore = create<SymbolState>((set) => ({
-
     reports: {},
 
     searchQuery: "",
@@ -51,7 +36,6 @@ export const useSymbolStore = create<SymbolState>((set) => ({
     scopeFilter: null,
 
     setReport: (report) =>
-
         set((state) => ({
             reports: {
                 ...state.reports,
@@ -60,9 +44,7 @@ export const useSymbolStore = create<SymbolState>((set) => ({
         })),
 
     clearReport: (documentId) =>
-
         set((state) => {
-
             const reports = { ...state.reports }
 
             delete reports[documentId]
@@ -71,31 +53,26 @@ export const useSymbolStore = create<SymbolState>((set) => ({
         }),
 
     clearAllReports: () =>
-
         set({
             reports: {},
         }),
 
     setSearchQuery: (query) =>
-
         set({
             searchQuery: query,
         }),
 
     setKindFilter: (filter) =>
-
         set({
             kindFilter: filter,
         }),
 
     setScopeFilter: (scopeId) =>
-
         set({
             scopeFilter: scopeId,
         }),
 
     resetFilters: () =>
-
         set({
             searchQuery: "",
             kindFilter: "all",

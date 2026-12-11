@@ -9,16 +9,10 @@ import App from "./App.tsx"
 
 createRoot(document.getElementById("root")!).render(
     <StrictMode>
-
         <ThemeProvider defaultTheme="dark">
-
             <TooltipProvider delayDuration={300}>
-
                 <App />
-
             </TooltipProvider>
-
         </ThemeProvider>
-
     </StrictMode>,
 )

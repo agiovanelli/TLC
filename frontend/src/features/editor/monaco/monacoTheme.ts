@@ -3,12 +3,8 @@ import type * as Monaco from "monaco-editor"
 export const DARK_EDITOR_THEME = "workspace-dark"
 export const LIGHT_EDITOR_THEME = "workspace-light"
 
-export function registerEditorThemes(
-    monaco: typeof Monaco
-) {
-
+export function registerEditorThemes(monaco: typeof Monaco) {
     monaco.editor.defineTheme(DARK_EDITOR_THEME, {
-
         base: "vs-dark",
         inherit: true,
 
@@ -71,7 +67,6 @@ export function registerEditorThemes(
     })
 
     monaco.editor.defineTheme(LIGHT_EDITOR_THEME, {
-
         base: "vs",
         inherit: true,
 

@@ -1,50 +1,32 @@
 import { create } from "zustand"
 
-import type {
-    SourceDocument,
-    CursorPosition,
-} from "@/types/document"
+import type { SourceDocument, CursorPosition } from "@/types/document"
 
 interface DocumentState {
-
     documents: SourceDocument[]
     activeDocumentId: string | null
     cursorPosition: CursorPosition
 
     pendingCloseDocumentId: string | null
 
-    setPendingCloseDocument: (
-        id: string | null
-    ) => void
+    setPendingCloseDocument: (id: string | null) => void
 
     createDocument: () => void
 
-    openDocument: (
-        name: string,
-        content: string
-    ) => void
+    openDocument: (name: string, content: string) => void
 
     closeDocument: (id: string) => void
 
     setActiveDocument: (id: string) => void
 
-    updateDocument: (
-        id: string,
-        content: string
-    ) => void
+    updateDocument: (id: string, content: string) => void
 
-    markAsSaved: (
-        id: string,
-        content: string
-    ) => void
+    markAsSaved: (id: string, content: string) => void
 
-    setCursorPosition: (
-        position: CursorPosition
-    ) => void
+    setCursorPosition: (position: CursorPosition) => void
 }
 
 export const useDocumentStore = create<DocumentState>((set) => ({
-
     documents: [],
     activeDocumentId: null,
     pendingCloseDocumentId: null,
@@ -55,17 +37,10 @@ export const useDocumentStore = create<DocumentState>((set) => ({
     },
 
     createDocument: () =>
-
         set((state) => {
-
             let index = 1
 
-            while (
-                state.documents.some(
-                    (document) =>
-                        document.name === `untitled-${index}.test`
-                )
-            ) {
+            while (state.documents.some((document) => document.name === `untitled-${index}.test`)) {
                 index++
             }
 
@@ -84,9 +59,7 @@ export const useDocumentStore = create<DocumentState>((set) => ({
         }),
 
     openDocument: (name, content) =>
-
         set((state) => {
-
             const document: SourceDocument = {
                 id: crypto.randomUUID(),
                 name,
@@ -102,16 +75,10 @@ export const useDocumentStore = create<DocumentState>((set) => ({
         }),
 
     closeDocument: (id) =>
-
         set((state) => {
+            const index = state.documents.findIndex((document) => document.id === id)
 
-            const index = state.documents.findIndex(
-                (document) => document.id === id
-            )
-
-            const documents = state.documents.filter(
-                (document) => document.id !== id
-            )
+            const documents = state.documents.filter((document) => document.id !== id)
 
             const isActive = state.activeDocumentId === id
 
@@ -119,50 +86,37 @@ export const useDocumentStore = create<DocumentState>((set) => ({
                 documents,
 
                 activeDocumentId: isActive
-                    ? (
-                        documents[index - 1]?.id ??
-                        documents[index]?.id ??
-                        null
-                    )
+                    ? (documents[index - 1]?.id ?? documents[index]?.id ?? null)
                     : state.activeDocumentId,
             }
         }),
 
     setActiveDocument: (id) =>
-
         set({
             activeDocumentId: id,
         }),
 
     updateDocument: (id, content) =>
-
         set((state) => ({
             documents: state.documents.map((document) =>
-                document.id === id
-                    ? { ...document, content }
-                    : document
+                document.id === id ? { ...document, content } : document,
             ),
         })),
 
     markAsSaved: (id, content) =>
-
         set((state) => ({
             documents: state.documents.map((document) =>
-                document.id === id
-                    ? { ...document, savedContent: content }
-                    : document
+                document.id === id ? { ...document, savedContent: content } : document,
             ),
         })),
 
     setCursorPosition: (position) =>
-
         set({
             cursorPosition: position,
         }),
 
     setPendingCloseDocument: (id) =>
-
-    set({
-        pendingCloseDocumentId: id,
-    }),
+        set({
+            pendingCloseDocumentId: id,
+        }),
 }))

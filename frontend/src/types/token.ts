@@ -1,7 +1,6 @@
 import type { SourceRange } from "./source"
 
 export interface LexerToken {
-
     index: number
 
     typeId: number
@@ -16,7 +15,6 @@ export interface LexerToken {
 }
 
 export interface TokenReport {
-
     documentId: string
 
     sourceContent: string

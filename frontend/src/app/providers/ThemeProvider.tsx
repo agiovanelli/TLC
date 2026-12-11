@@ -15,9 +15,7 @@ function resolveTheme(theme: Theme): ResolvedTheme {
         return theme
     }
 
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light"
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
 }
 
 export function ThemeProvider({
@@ -25,32 +23,22 @@ export function ThemeProvider({
     defaultTheme = "dark",
     storageKey = "workspace-theme",
 }: ThemeProviderProps) {
-
     const [theme, setTheme] = useState<Theme>(() => {
         const storedTheme = localStorage.getItem(storageKey)
 
-        if (
-            storedTheme === "light" ||
-            storedTheme === "dark" ||
-            storedTheme === "system"
-        ) {
+        if (storedTheme === "light" || storedTheme === "dark" || storedTheme === "system") {
             return storedTheme
         }
 
         return defaultTheme
     })
 
-    const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(
-        () => resolveTheme("system")
-    )
+    const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() => resolveTheme("system"))
 
-    const resolvedTheme =
-        theme === "system" ? systemTheme : theme
+    const resolvedTheme = theme === "system" ? systemTheme : theme
 
     useEffect(() => {
-        const media = window.matchMedia(
-            "(prefers-color-scheme: dark)"
-        )
+        const media = window.matchMedia("(prefers-color-scheme: dark)")
 
         function handleChange(event: MediaQueryListEvent) {
             setSystemTheme(event.matches ? "dark" : "light")
