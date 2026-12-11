@@ -3,6 +3,7 @@ import { monaco } from
 
 import { useDocumentStore } from "@/stores/documentStore"
 
+import type { SourceRange } from "@/types/source"
 
 // --------------------------------------------
 // Get active editor
@@ -73,4 +74,37 @@ export function insertTextAtCursor(
     }
 
     return success
+}
+
+export function revealSourceRange(
+    range: SourceRange
+): boolean {
+
+    const editor = getActiveEditor()
+
+    const model = editor?.getModel()
+
+    if (!editor || !model) {
+
+        return false
+    }
+
+    const validatedRange = model.validateRange({
+
+        startLineNumber: range.start.line,
+
+        startColumn: range.start.column,
+
+        endLineNumber: range.end.line,
+
+        endColumn: range.end.column,
+    })
+
+    editor.setSelection(validatedRange)
+
+    editor.revealRangeInCenter(validatedRange)
+
+    editor.focus()
+
+    return true
 }

@@ -7,6 +7,7 @@ import type {
 
 import { useFunctionStore } from "@/stores/functionStore"
 
+import { useDiagnosticStore } from "@/stores/diagnosticStore"
 
 // --------------------------------------------
 // Import libraries
@@ -80,6 +81,8 @@ export function importLibraries(
         }
 
         state.addLibrary(library)
+
+        useDiagnosticStore.getState().clearAllReports()
     }
 
     useLibraryStore.getState().setImportErrors(errors)
@@ -149,4 +152,6 @@ export function confirmLibraryRemoval() {
     )
 
     state.removeLibrary(libraryId)
+
+    useDiagnosticStore.getState().clearAllReports()
 }

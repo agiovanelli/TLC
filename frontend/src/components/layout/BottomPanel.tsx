@@ -20,6 +20,10 @@ import {
     TabsContent,
 } from "@/components/ui/tabs"
 
+import {
+    DiagnosticsViewer,
+} from "@/features/diagnostics/components/DiagnosticsViewer"
+
 import { useWorkspaceStore } from "@/stores/workspaceStore"
 
 import type { AnalysisTab } from "@/types/workspace"
@@ -156,25 +160,42 @@ export function BottomPanel() {
                     const Icon = tab.icon
 
                     return (
+
                         <TabsContent
+
                             key={tab.id}
+
                             value={tab.id}
-                            className="min-h-0 overflow-auto"
+
+                            className="min-h-0 min-w-0 flex-1
+                       overflow-hidden"
                         >
 
-                            <div
-                                className="flex h-full min-h-24 flex-col
-                                           items-center justify-center
-                                           gap-3 p-4 text-center"
-                            >
+                            {tab.id === "diagnostics" ? (
 
-                                <Icon className="size-7 text-muted-foreground/60" />
+                                <DiagnosticsViewer />
 
-                                <p className="text-xs text-muted-foreground">
-                                    {tab.message}
-                                </p>
+                            ) : (
 
-                            </div>
+                                <div className="flex h-full min-h-24
+                                flex-col items-center
+                                justify-center gap-3
+                                overflow-auto p-4
+                                text-center">
+
+                                    <Icon
+                                        className="size-7
+                                   text-muted-foreground/60"
+                                    />
+
+                                    <p className="text-xs text-muted-foreground">
+
+                                        {tab.message}
+
+                                    </p>
+
+                                </div>
+                            )}
 
                         </TabsContent>
                     )

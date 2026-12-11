@@ -10,11 +10,17 @@ import { RemoveLibraryDialog } from
 import { useBeforeUnload } from
     "@/hooks/useBeforeUnload"
 
+import { useDiagnosticMarkers } from
+    "@/hooks/useDiagnosticMarkers"
+
 export default function App() {
 
     useBeforeUnload()
 
+    useDiagnosticMarkers()
+
     return (
+
         <>
 
             <WorkspaceLayout />

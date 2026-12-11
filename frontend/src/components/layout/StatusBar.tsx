@@ -17,11 +17,79 @@ import { Braces } from "lucide-react"
 
 import { useFunctionStore } from "@/stores/functionStore"
 
+import {
+
+    CircleX,
+
+    TriangleAlert,
+
+} from "lucide-react"
+
+import { useDiagnosticStore } from "@/stores/diagnosticStore"
+
+import {
+
+    getCurrentDiagnostics,
+
+    getDiagnosticCounts,
+
+} from "@/features/diagnostics/utils/diagnosticUtils"
+
 export function StatusBar() {
 
     const toggleBottomPanel = useWorkspaceStore(
         (state) => state.toggleBottomPanel
     )
+
+    const activeDocument = useDocumentStore(
+
+        (state) => state.documents.find(
+
+            (document) =>
+                document.id === state.activeDocumentId
+        )
+    )
+
+    const report = useDiagnosticStore(
+
+        (state) =>
+
+            activeDocument
+
+                ? state.reports[activeDocument.id]
+
+                : undefined
+    )
+
+    const diagnostics = getCurrentDiagnostics(
+
+        report,
+
+        activeDocument?.content ?? ""
+    )
+
+    const counts = getDiagnosticCounts(diagnostics)
+
+    const hasCurrentReport = Boolean(
+
+        activeDocument &&
+
+        report &&
+
+        report.sourceContent === activeDocument.content
+    )
+
+    function openDiagnostics() {
+
+        const workspace = useWorkspaceStore.getState()
+
+        workspace.setActiveAnalysisTab("diagnostics")
+
+        if (!workspace.bottomPanelOpen) {
+
+            workspace.toggleBottomPanel()
+        }
+    }
 
     const functionCount = useFunctionStore(
         (state) => state.functions.length
@@ -88,6 +156,75 @@ export function StatusBar() {
                     </span>
 
                 </div>
+
+                <div className="mx-1 h-3 w-px bg-border" />
+
+                <button
+
+                    type="button"
+
+                    aria-label="Open diagnostics"
+
+                    onClick={openDiagnostics}
+
+                    className="flex h-full items-center gap-3
+               px-1 hover:bg-muted"
+
+                    title={
+
+                        hasCurrentReport
+
+                            ? "View diagnostics"
+
+                            : "No current analysis"
+                    }
+                >
+
+                    <div className="flex items-center gap-1">
+
+                        <CircleX
+
+                            className={
+
+                                counts.error > 0
+
+                                    ? "size-3.5 text-error"
+
+                                    : "size-3.5"
+                            }
+                        />
+
+                        <span className="tabular-nums">
+
+                            {hasCurrentReport ? counts.error : "—"}
+
+                        </span>
+
+                    </div>
+
+                    <div className="flex items-center gap-1">
+
+                        <TriangleAlert
+
+                            className={
+
+                                counts.warning > 0
+
+                                    ? "size-3.5 text-warning"
+
+                                    : "size-3.5"
+                            }
+                        />
+
+                        <span className="tabular-nums">
+
+                            {hasCurrentReport ? counts.warning : "—"}
+
+                        </span>
+
+                    </div>
+
+                </button>
 
             </div>
 

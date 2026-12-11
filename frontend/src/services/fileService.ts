@@ -3,6 +3,7 @@ import { useDocumentStore } from "@/stores/documentStore"
 import { monaco } from
     "@/features/editor/monaco/monacoSetup"
 
+import { useDiagnosticStore } from "@/stores/diagnosticStore"
 
 // --------------------------------------------
 // Open files
@@ -178,6 +179,8 @@ export function discardAndCloseDocument(id: string) {
     const model = monaco.editor.getModel(uri)
 
     state.closeDocument(id)
+
+    useDiagnosticStore.getState().clearReport(id)
 
     if (state.pendingCloseDocumentId === id) {
 
