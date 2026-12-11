@@ -10,6 +10,14 @@ import {
     FileExplorer,
 } from "@/features/explorer/components/FileExplorer"
 
+import {
+    FunctionExplorer,
+} from "@/features/functions/components/FunctionExplorer"
+
+import {
+    LibraryManager,
+} from "@/features/libraries/components/LibraryManager"
+
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
@@ -67,7 +75,7 @@ export function Sidebar() {
     const Icon = section.icon
 
     return (
-        <aside className="flex h-full flex-col bg-sidebar">
+        <aside className="flex h-full w-full min-w-0 flex-col overflow-hidden bg-sidebar">
 
             {/* Section header */}
 
@@ -93,11 +101,22 @@ export function Sidebar() {
 
             {/* Section content */}
 
-            <ScrollArea className="min-h-0 flex-1">
+            <ScrollArea
+                className="min-h-0 w-full min-w-0 flex-1
+               [&_[data-radix-scroll-area-viewport]>div]:!block"
+            >
 
                 {activeSidebar === "explorer" ? (
 
                     <FileExplorer />
+
+                ) : activeSidebar === "libraries" ? (
+
+                    <LibraryManager />
+
+                ) : activeSidebar === "functions" ? (
+
+                    <FunctionExplorer />
 
                 ) : (
 
@@ -108,19 +127,25 @@ export function Sidebar() {
 
                         <div className="rounded-xl bg-muted p-3">
 
-                            <Icon className="size-6 text-muted-foreground" />
+                            <Icon
+                                className="size-6 text-muted-foreground"
+                            />
 
                         </div>
 
                         <p className="text-sm font-medium">
+
                             {section.message}
+
                         </p>
 
                         <p
                             className="text-xs leading-relaxed
                            text-muted-foreground"
                         >
+
                             {section.description}
+
                         </p>
 
                     </div>

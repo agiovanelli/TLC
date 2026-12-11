@@ -4,6 +4,9 @@ import { WorkspaceLayout } from
 import { UnsavedChangesDialog } from
     "@/features/editor/components/UnsavedChangesDialog"
 
+import { RemoveLibraryDialog } from
+    "@/features/libraries/components/RemoveLibraryDialog"
+
 import { useBeforeUnload } from
     "@/hooks/useBeforeUnload"
 
@@ -17,6 +20,8 @@ export default function App() {
             <WorkspaceLayout />
 
             <UnsavedChangesDialog />
+
+            <RemoveLibraryDialog />
 
         </>
     )

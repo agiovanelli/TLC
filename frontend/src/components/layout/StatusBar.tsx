@@ -9,10 +9,26 @@ import { Button } from "@/components/ui/button"
 import { useWorkspaceStore } from "@/stores/workspaceStore"
 import { useDocumentStore } from "@/stores/documentStore"
 
+import { Package } from "lucide-react"
+
+import { useLibraryStore } from "@/stores/libraryStore"
+
+import { Braces } from "lucide-react"
+
+import { useFunctionStore } from "@/stores/functionStore"
+
 export function StatusBar() {
 
     const toggleBottomPanel = useWorkspaceStore(
         (state) => state.toggleBottomPanel
+    )
+
+    const functionCount = useFunctionStore(
+        (state) => state.functions.length
+    )
+
+    const libraryCount = useLibraryStore(
+        (state) => state.libraries.length
     )
 
     const activeDocumentId = useDocumentStore(
@@ -36,6 +52,42 @@ export function StatusBar() {
                 <Circle className="size-2 fill-current" />
 
                 <span>Ready</span>
+
+                <div className="mx-1 h-3 w-px bg-border" />
+
+                <div className="flex items-center gap-1.5">
+
+                    <Package className="size-3" />
+
+                    <span>
+
+                        {libraryCount}{" "}
+
+                        {libraryCount === 1
+                            ? "library"
+                            : "libraries"}
+
+                    </span>
+
+                </div>
+
+                <div className="mx-1 h-3 w-px bg-border" />
+
+                <div className="flex items-center gap-1.5">
+
+                    <Braces className="size-3" />
+
+                    <span>
+
+                        {functionCount}{" "}
+
+                        {functionCount === 1
+                            ? "function"
+                            : "functions"}
+
+                    </span>
+
+                </div>
 
             </div>
 
