@@ -4,8 +4,3 @@ export interface SourceDocument {
     content: string
     savedContent: string | null
 }
-
-export interface CursorPosition {
-    line: number
-    column: number
-}

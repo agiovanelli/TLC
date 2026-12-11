@@ -1,11 +1,12 @@
 import { create } from "zustand"
 
-import type { SourceDocument, CursorPosition } from "@/types/document"
+import type { SourceDocument } from "@/types/document"
+import type { SourcePosition } from "@/types/source"
 
 interface DocumentState {
     documents: SourceDocument[]
     activeDocumentId: string | null
-    cursorPosition: CursorPosition
+    cursorPosition: SourcePosition
 
     pendingCloseDocumentId: string | null
 
@@ -23,7 +24,7 @@ interface DocumentState {
 
     markAsSaved: (id: string, content: string) => void
 
-    setCursorPosition: (position: CursorPosition) => void
+    setCursorPosition: (position: SourcePosition) => void
 }
 
 export const useDocumentStore = create<DocumentState>((set) => ({

@@ -17,6 +17,8 @@ import { CircleX, TriangleAlert } from "lucide-react"
 
 import { useDiagnosticStore } from "@/stores/diagnosticStore"
 
+import { useActiveDocument } from "@/hooks/useActiveDocument"
+
 import {
     getCurrentDiagnostics,
     getDiagnosticCounts,
@@ -25,9 +27,7 @@ import {
 export function StatusBar() {
     const toggleBottomPanel = useWorkspaceStore((state) => state.toggleBottomPanel)
 
-    const activeDocument = useDocumentStore((state) =>
-        state.documents.find((document) => document.id === state.activeDocumentId),
-    )
+    const activeDocument = useActiveDocument()
 
     const report = useDiagnosticStore((state) =>
         activeDocument ? state.reports[activeDocument.id] : undefined,

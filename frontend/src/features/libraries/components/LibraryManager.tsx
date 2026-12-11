@@ -1,7 +1,5 @@
 import { Package, PackagePlus, CircleAlert, X } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-
 import { LibraryDropzone } from "./LibraryDropzone"
 import { LibraryItem } from "./LibraryItem"
 
@@ -10,6 +8,9 @@ import { useLibraryStore } from "@/stores/libraryStore"
 import { openLibraryFiles } from "@/services/libraryService"
 
 import { formatFileSize } from "@/lib/formatters"
+
+import { EmptyState } from "@/components/common/EmptyState"
+import { IconButton } from "@/components/common/IconButton"
 
 export function LibraryManager() {
     const libraries = useLibraryStore((state) => state.libraries)
@@ -48,17 +49,12 @@ export function LibraryManager() {
                             Import failed
                         </span>
 
-                        <Button
-                            variant="ghost"
-
-                            size="icon-xs"
-
-                            aria-label="Dismiss import errors"
-
+                        <IconButton
+                            icon={X}
+                            label="Dismiss import errors"
+                            tooltip={false}
                             onClick={clearImportErrors}
-                        >
-                            <X className="size-3.5" />
-                        </Button>
+                        />
                     </div>
 
                     {importErrors.map((error, index) => (
@@ -85,46 +81,27 @@ export function LibraryManager() {
                     Libraries ({libraries.length})
                 </span>
 
-                <Button
-                    variant="ghost"
-
-                    size="icon-xs"
-
-                    aria-label="Import libraries"
-
+                <IconButton
+                    icon={PackagePlus}
+                    label="Import libraries"
+                    tooltipSide="right"
+                    iconClassName="size-4"
                     onClick={openLibraryFiles}
-                >
-                    <PackagePlus className="size-4" />
-                </Button>
+                />
             </div>
 
             {/* Libraries list */}
 
             <div className="flex flex-col gap-1 p-2">
                 {libraries.length === 0 ? (
-                    <div
-                        className="flex flex-col items-center
-                                   gap-3 px-3 py-8 text-center"
-                    >
-                        <Package className="size-7 text-muted-foreground/60" />
-
-                        <p className="text-xs font-medium">No libraries imported</p>
-
-                        <p
-                            className="text-[11px]
-                                       text-muted-foreground"
-                        >
-                            Import JAR files containing the Java functions used by your tests.
-                        </p>
-                    </div>
+                    <EmptyState
+                        icon={Package}
+                        title="No libraries imported"
+                        description="Import JAR files containing the Java functions used by your tests."
+                        className="flex-none gap-3 px-3 py-8"
+                    />
                 ) : (
-                    libraries.map((library) => (
-                        <LibraryItem
-                            key={library.id}
-
-                            library={library}
-                        />
-                    ))
+                    libraries.map((library) => <LibraryItem key={library.id} library={library} />)
                 )}
             </div>
 

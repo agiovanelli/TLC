@@ -9,6 +9,8 @@ import { useDocumentStore } from "@/stores/documentStore"
 
 import { openSourceFiles, closeSourceDocument } from "@/services/fileService"
 
+import { isDocumentDirty } from "@/lib/documentUtils"
+
 export function FileExplorer() {
     const [expanded, setExpanded] = useState(true)
 
@@ -82,7 +84,7 @@ export function FileExplorer() {
                     {documents.map((document) => {
                         const isActive = activeDocumentId === document.id
 
-                        const isDirty = document.content !== document.savedContent
+                        const isDirty = isDocumentDirty(document)
 
                         return (
                             <div

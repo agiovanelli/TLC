@@ -6,17 +6,17 @@ import { LANGUAGE_ID, registerLanguage } from "../monaco/monacoLanguage"
 
 import { DARK_EDITOR_THEME, LIGHT_EDITOR_THEME, registerEditorThemes } from "../monaco/monacoTheme"
 
-import "../monaco/monacoSetup"
+import { getDocumentPath } from "../monaco/monacoUtils"
 
 import { useDocumentStore } from "@/stores/documentStore"
+
 import { useTheme } from "@/hooks/useTheme"
+import { useActiveDocument } from "@/hooks/useActiveDocument"
 
 import { saveActiveDocument } from "@/services/fileService"
 
 export function SourceEditor() {
-    const activeDocument = useDocumentStore((state) =>
-        state.documents.find((document) => document.id === state.activeDocumentId),
-    )
+    const activeDocument = useActiveDocument()
 
     const updateDocument = useDocumentStore((state) => state.updateDocument)
 
@@ -26,7 +26,6 @@ export function SourceEditor() {
 
     const handleBeforeMount: BeforeMount = (monaco) => {
         registerLanguage(monaco)
-
         registerEditorThemes(monaco)
     }
 
@@ -54,7 +53,6 @@ export function SourceEditor() {
         editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, saveActiveDocument)
 
         updateCursorPosition()
-
         editor.focus()
     }
 
@@ -67,40 +65,26 @@ export function SourceEditor() {
             <Editor
                 height="100%"
                 width="100%"
-
-                path={`inmemory://workspace/${activeDocument.id}/${encodeURIComponent(activeDocument.name)}`}
-
+                path={getDocumentPath(activeDocument)}
                 language={LANGUAGE_ID}
-
                 value={activeDocument.content}
-
                 theme={resolvedTheme === "dark" ? DARK_EDITOR_THEME : LIGHT_EDITOR_THEME}
-
                 beforeMount={handleBeforeMount}
                 onMount={handleMount}
-
                 saveViewState
                 keepCurrentModel
-
                 onChange={(value) => {
                     updateDocument(activeDocument.id, value ?? "")
                 }}
-
                 loading={
-                    <div
-                        className="flex h-full items-center
-                                    justify-center bg-workspace
-                                    text-sm text-muted-foreground"
-                    >
+                    <div className="flex h-full items-center justify-center bg-workspace text-sm text-muted-foreground">
                         Loading editor...
                     </div>
                 }
-
                 options={{
                     automaticLayout: true,
 
                     fontFamily: '"Consolas", "Menlo", monospace',
-
                     fontSize: 14,
                     lineHeight: 23,
 
@@ -120,7 +104,6 @@ export function SourceEditor() {
                     },
 
                     scrollBeyondLastLine: false,
-
                     smoothScrolling: true,
 
                     cursorSmoothCaretAnimation: "on",
@@ -156,7 +139,6 @@ export function SourceEditor() {
                     wordBasedSuggestions: "off",
 
                     contextmenu: true,
-
                     glyphMargin: true,
                 }}
             />

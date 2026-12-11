@@ -3,34 +3,33 @@ import { useDiagnosticStore } from "@/stores/diagnosticStore"
 import { useTokenStore } from "@/stores/tokenStore"
 import { useSymbolStore } from "@/stores/symbolStore"
 
-import { monaco } from "@/features/editor/monaco/monacoSetup"
+import { getDocumentModel } from "@/features/editor/monaco/monacoUtils"
+
+import { isDocumentDirty } from "@/lib/documentUtils"
+import { openFilePicker } from "@/lib/fileUtils"
 
 // --------------------------------------------
 // Open files
 // --------------------------------------------
 
 export function openSourceFiles() {
-    const input = document.createElement("input")
+    openFilePicker({
+        accept: ".test,.txt",
+        multiple: true,
+        onSelect: importSourceFiles,
+    })
+}
 
-    input.type = "file"
-    input.accept = ".test,.txt"
-    input.multiple = true
+export async function importSourceFiles(files: File[]) {
+    for (const file of files) {
+        try {
+            const content = await file.text()
 
-    input.onchange = async () => {
-        const files = Array.from(input.files ?? [])
-
-        for (const file of files) {
-            try {
-                const content = await file.text()
-
-                useDocumentStore.getState().openDocument(file.name, content)
-            } catch {
-                window.alert(`Unable to open ${file.name}`)
-            }
+            useDocumentStore.getState().openDocument(file.name, content)
+        } catch {
+            window.alert(`Unable to open ${file.name}`)
         }
     }
-
-    input.click()
 }
 
 // --------------------------------------------
@@ -52,7 +51,6 @@ export function saveSourceDocument(id: string): boolean {
         })
 
         const url = URL.createObjectURL(blob)
-
         const link = document.createElement("a")
 
         try {
@@ -60,7 +58,6 @@ export function saveSourceDocument(id: string): boolean {
             link.download = source.name
 
             document.body.appendChild(link)
-
             link.click()
         } finally {
             link.remove()
@@ -107,9 +104,7 @@ export function closeSourceDocument(id: string) {
         return
     }
 
-    const isDirty = source.content !== source.savedContent
-
-    if (isDirty) {
+    if (isDocumentDirty(source)) {
         state.setPendingCloseDocument(id)
 
         return
@@ -131,28 +126,21 @@ export function discardAndCloseDocument(id: string) {
         return
     }
 
-    const uri = monaco.Uri.parse(`inmemory://workspace/${id}/${encodeURIComponent(source.name)}`)
-
-    const model = monaco.editor.getModel(uri)
+    const model = getDocumentModel(source)
 
     state.closeDocument(id)
 
     // Clear associated analysis reports.
-
     useDiagnosticStore.getState().clearReport(id)
-
     useTokenStore.getState().clearReport(id)
-
     useSymbolStore.getState().clearReport(id)
 
     // Close pending confirmation dialog.
-
     if (state.pendingCloseDocumentId === id) {
         state.setPendingCloseDocument(null)
     }
 
     // Dispose the Monaco model.
-
     if (!model || model.isDisposed()) {
         return
     }

@@ -7,6 +7,8 @@ import { useDocumentStore } from "@/stores/documentStore"
 
 import { closeSourceDocument } from "@/services/fileService"
 
+import { isDocumentDirty } from "@/lib/documentUtils"
+
 export function EditorTabs() {
     const documents = useDocumentStore((state) => state.documents)
 
@@ -29,7 +31,7 @@ export function EditorTabs() {
                 {documents.map((document) => {
                     const isActive = activeDocumentId === document.id
 
-                    const isDirty = document.content !== document.savedContent
+                    const isDirty = isDocumentDirty(document)
 
                     return (
                         <div

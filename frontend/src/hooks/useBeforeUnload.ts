@@ -1,11 +1,10 @@
 import { useEffect } from "react"
 
 import { useDocumentStore } from "@/stores/documentStore"
+import { isDocumentDirty } from "@/lib/documentUtils"
 
 export function useBeforeUnload() {
-    const hasUnsavedDocuments = useDocumentStore((state) =>
-        state.documents.some((document) => document.content !== document.savedContent),
-    )
+    const hasUnsavedDocuments = useDocumentStore((state) => state.documents.some(isDocumentDirty))
 
     useEffect(() => {
         if (!hasUnsavedDocuments) {
@@ -14,7 +13,6 @@ export function useBeforeUnload() {
 
         function handleBeforeUnload(event: BeforeUnloadEvent) {
             event.preventDefault()
-
             event.returnValue = true
         }
 

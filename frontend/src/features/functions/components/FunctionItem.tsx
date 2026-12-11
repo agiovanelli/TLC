@@ -1,8 +1,6 @@
 import { Braces, Plus } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { IconButton } from "@/components/common/IconButton"
 
 import { cn } from "@/lib/utils"
 
@@ -17,7 +15,6 @@ import type { FunctionDescriptor } from "@/types/function"
 
 interface FunctionItemProps {
     fn: FunctionDescriptor
-
     onInsertError: () => void
 }
 
@@ -43,26 +40,17 @@ export function FunctionItem({ fn, onInsertError }: FunctionItemProps) {
     return (
         <div
             className={cn(
-                "group flex min-w-0 items-center",
-                "gap-2 rounded-md p-2",
-
+                "group flex min-w-0 items-center gap-2 rounded-md p-2",
                 isSelected ? "bg-selection text-selection-foreground" : "hover:bg-muted",
             )}
         >
             <button
                 type="button"
-
                 aria-pressed={isSelected}
-
                 onClick={() => setSelectedFunction(fn.id)}
-
-                className="flex min-w-0 flex-1 items-start
-                           gap-2 text-left"
+                className="flex min-w-0 flex-1 items-start gap-2 text-left"
             >
-                <Braces
-                    className="mt-0.5 size-4 shrink-0
-                               text-violet-400"
-                />
+                <Braces className="mt-0.5 size-4 shrink-0 text-violet-400" />
 
                 <div className="min-w-0 flex-1 space-y-0.5">
                     <p className="truncate text-xs font-medium" title={fn.name}>
@@ -70,8 +58,7 @@ export function FunctionItem({ fn, onInsertError }: FunctionItemProps) {
                     </p>
 
                     <p
-                        className="truncate font-mono text-[10px]
-                                   text-muted-foreground"
+                        className="truncate font-mono text-[10px] text-muted-foreground"
                         title={`(${parameters})`}
                     >
                         ({parameters})
@@ -81,29 +68,14 @@ export function FunctionItem({ fn, onInsertError }: FunctionItemProps) {
                 </div>
             </button>
 
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <span className="shrink-0">
-                        <Button
-                            variant="ghost"
-
-                            size="icon-xs"
-
-                            aria-label={`Insert call to ${fn.name}`}
-
-                            disabled={!activeDocumentId}
-
-                            onClick={handleInsert}
-                        >
-                            <Plus className="size-3.5" />
-                        </Button>
-                    </span>
-                </TooltipTrigger>
-
-                <TooltipContent side="right">
-                    {activeDocumentId ? "Insert CALL" : "Open a document first"}
-                </TooltipContent>
-            </Tooltip>
+            <IconButton
+                icon={Plus}
+                label={`Insert call to ${fn.name}`}
+                tooltip={activeDocumentId ? "Insert CALL" : "Open a document first"}
+                tooltipSide="right"
+                disabled={!activeDocumentId}
+                onClick={handleInsert}
+            />
         </div>
     )
 }

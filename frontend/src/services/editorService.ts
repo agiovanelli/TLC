@@ -1,6 +1,10 @@
 import { monaco } from "@/features/editor/monaco/monacoSetup"
 
+import { getDocumentModel } from "@/features/editor/monaco/monacoUtils"
+
 import { useDocumentStore } from "@/stores/documentStore"
+
+import { findActiveDocument } from "@/lib/documentUtils"
 
 import type { SourceRange } from "@/types/source"
 
@@ -11,21 +15,19 @@ import type { SourceRange } from "@/types/source"
 export function getActiveEditor() {
     const state = useDocumentStore.getState()
 
-    const source = state.documents.find((document) => document.id === state.activeDocumentId)
+    const source = findActiveDocument(state.documents, state.activeDocumentId)
 
     if (!source) {
         return null
     }
 
-    const uri = monaco.Uri.parse(
-        `inmemory://workspace/${source.id}/${encodeURIComponent(source.name)}`,
-    )
+    const model = getDocumentModel(source)
 
-    return (
-        monaco.editor
-            .getEditors()
-            .find((editor) => editor.getModel()?.uri.toString() === uri.toString()) ?? null
-    )
+    if (!model) {
+        return null
+    }
+
+    return monaco.editor.getEditors().find((editor) => editor.getModel() === model) ?? null
 }
 
 // --------------------------------------------
@@ -64,9 +66,12 @@ export function insertTextAtCursor(text: string): boolean {
     return success
 }
 
+// --------------------------------------------
+// Navigate to source range
+// --------------------------------------------
+
 export function revealSourceRange(range: SourceRange): boolean {
     const editor = getActiveEditor()
-
     const model = editor?.getModel()
 
     if (!editor || !model) {
@@ -75,18 +80,13 @@ export function revealSourceRange(range: SourceRange): boolean {
 
     const validatedRange = model.validateRange({
         startLineNumber: range.start.line,
-
         startColumn: range.start.column,
-
         endLineNumber: range.end.line,
-
         endColumn: range.end.column,
     })
 
     editor.setSelection(validatedRange)
-
     editor.revealRangeInCenter(validatedRange)
-
     editor.focus()
 
     return true

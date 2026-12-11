@@ -1,19 +1,12 @@
-import {
-    Search,
-    Braces,
-    ListCollapse,
-    ListTree,
-    Package,
-    SearchX,
-    CircleAlert,
-    X,
-} from "lucide-react"
+import { Braces, ListCollapse, ListTree, Package, SearchX, CircleAlert, X } from "lucide-react"
 
 import { useMemo, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { EmptyState } from "@/components/common/EmptyState"
+import { SearchInput } from "@/components/common/SearchInput"
+import { IconButton } from "@/components/common/IconButton"
 
 import { FunctionTree } from "./FunctionTree"
 import { FunctionDetails } from "./FunctionDetails"
@@ -58,7 +51,6 @@ export function FunctionExplorer() {
 
     const filteredFunctions = useMemo(
         () => filterFunctions(functions, searchQuery, libraries),
-
         [functions, searchQuery, libraries],
     )
 
@@ -87,106 +79,38 @@ export function FunctionExplorer() {
             {/* Search */}
 
             <div className="space-y-3 p-3">
-                <div
-                    className="flex h-8 min-w-0 items-center
-                               gap-2 rounded-md border bg-workspace
-                               px-2 focus-within:border-ring"
-                >
-                    <Search
-                        className="size-3.5 shrink-0
-                                   text-muted-foreground"
-                    />
-
-                    <input
-                        type="text"
-
-                        aria-label="Search functions"
-
-                        value={searchQuery}
-
-                        onChange={(event) => setSearchQuery(event.target.value)}
-
-                        placeholder="Search functions..."
-
-                        className="min-w-0 flex-1 bg-transparent
-                                   text-xs outline-none
-                                   placeholder:text-muted-foreground"
-                    />
-
-                    {searchQuery && (
-                        <Button
-                            variant="ghost"
-
-                            size="icon-xs"
-
-                            aria-label="Clear search"
-
-                            onClick={() => setSearchQuery("")}
-                        >
-                            <X className="size-3" />
-                        </Button>
-                    )}
-                </div>
+                <SearchInput
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    placeholder="Search functions..."
+                    label="Search functions"
+                    className="h-8"
+                />
             </div>
 
             {/* Registry header */}
 
-            <header
-                className="flex h-9 min-w-0 items-center
-                           justify-between border-y px-3"
-            >
-                <span
-                    className="truncate text-[11px] font-semibold
-                               uppercase tracking-wide
-                               text-muted-foreground"
-                >
+            <header className="flex h-9 min-w-0 items-center justify-between border-y px-3">
+                <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                     Registry ({filteredFunctions.length})
                 </span>
 
                 <div className="flex shrink-0 items-center gap-0.5">
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <span>
-                                <Button
-                                    variant="ghost"
+                    <IconButton
+                        icon={ListTree}
+                        label="Expand all"
+                        tooltipSide="right"
+                        onClick={handleExpandAll}
+                        disabled={groups.length === 0 || isSearching}
+                    />
 
-                                    size="icon-xs"
-
-                                    aria-label="Expand all"
-
-                                    onClick={handleExpandAll}
-
-                                    disabled={groups.length === 0 || isSearching}
-                                >
-                                    <ListTree className="size-3.5" />
-                                </Button>
-                            </span>
-                        </TooltipTrigger>
-
-                        <TooltipContent side="right">Expand all</TooltipContent>
-                    </Tooltip>
-
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <span>
-                                <Button
-                                    variant="ghost"
-
-                                    size="icon-xs"
-
-                                    aria-label="Collapse all"
-
-                                    onClick={collapseAll}
-
-                                    disabled={groups.length === 0 || isSearching}
-                                >
-                                    <ListCollapse className="size-3.5" />
-                                </Button>
-                            </span>
-                        </TooltipTrigger>
-
-                        <TooltipContent side="right">Collapse all</TooltipContent>
-                    </Tooltip>
+                    <IconButton
+                        icon={ListCollapse}
+                        label="Collapse all"
+                        tooltipSide="right"
+                        onClick={collapseAll}
+                        disabled={groups.length === 0 || isSearching}
+                    />
                 </div>
             </header>
 
@@ -195,9 +119,7 @@ export function FunctionExplorer() {
             {insertError && (
                 <div
                     role="alert"
-                    className="mx-3 mt-3 flex items-start
-                               gap-2 rounded-md border border-error/20
-                               bg-error/10 p-2 text-[11px] text-error"
+                    className="mx-3 mt-3 flex items-start gap-2 rounded-md border border-error/20 bg-error/10 p-2 text-[11px] text-error"
                 >
                     <CircleAlert className="size-4 shrink-0" />
 
@@ -205,99 +127,59 @@ export function FunctionExplorer() {
                         The editor is not ready. Please try again.
                     </span>
 
-                    <Button
-                        variant="ghost"
-
-                        size="icon-xs"
-
-                        aria-label="Dismiss error"
-
+                    <IconButton
+                        icon={X}
+                        label="Dismiss error"
+                        tooltip={false}
+                        iconClassName="size-3"
                         onClick={() => setInsertError(false)}
-                    >
-                        <X className="size-3" />
-                    </Button>
+                    />
                 </div>
             )}
 
-            {/* No libraries */}
+            {/* Registry content */}
 
             {libraries.length === 0 ? (
-                <div
-                    className="flex flex-col items-center
-                               gap-3 px-5 py-10 text-center"
+                <EmptyState
+                    icon={Package}
+                    title="No libraries imported"
+                    description="Import a JAR library to discover available Java functions."
+                    className="flex-none gap-3 px-5 py-10"
+                    iconClassName="size-12 rounded-xl bg-muted p-3"
+                    iconColor="text-muted-foreground"
                 >
-                    <div className="rounded-xl bg-muted p-3">
-                        <Package className="size-6 text-muted-foreground" />
-                    </div>
-
-                    <p className="text-xs font-medium">No libraries imported</p>
-
-                    <p
-                        className="text-[11px]
-                                  text-muted-foreground"
-                    >
-                        Import a JAR library to discover available Java functions.
-                    </p>
-
                     <Button
                         variant="outline"
-
                         size="sm"
-
                         onClick={() => setActiveSidebar("libraries")}
                     >
                         Go to libraries
                     </Button>
-                </div>
+                </EmptyState>
             ) : (
                 <>
-                    {/* Empty registry */}
-
-                    {functions.length === 0 && (
-                        <div
-                            className="flex flex-col items-center
-                                       gap-3 px-5 py-8 text-center"
-                        >
-                            <Braces
-                                className="size-7
-                                           text-muted-foreground/60"
-                            />
-
-                            <p className="text-xs font-medium">No functions available</p>
-
-                            <p
-                                className="text-[11px]
-                                           text-muted-foreground"
-                            >
-                                Discovered functions will appear here after library analysis.
-                            </p>
-                        </div>
-                    )}
-
-                    {/* No search results */}
-
-                    {isSearching && filteredFunctions.length === 0 && (
-                        <div
-                            className="flex flex-col items-center
-                                           gap-3 px-4 py-8 text-center"
-                        >
-                            <SearchX
-                                className="size-6
-                                               text-muted-foreground"
-                            />
-
-                            <p className="text-xs">No matching functions</p>
-                        </div>
-                    )}
-
-                    {/* Function tree */}
+                    {functions.length === 0 ? (
+                        <EmptyState
+                            icon={Braces}
+                            title="No functions available"
+                            description="Discovered functions will appear here after library analysis."
+                            className="flex-none gap-3 px-5 py-8"
+                        />
+                    ) : isSearching && filteredFunctions.length === 0 ? (
+                        <EmptyState
+                            icon={SearchX}
+                            title="No matching functions"
+                            className="flex-none gap-3 px-4 py-8"
+                            iconClassName="size-6"
+                            iconColor="text-muted-foreground"
+                            titleClassName="font-normal"
+                        />
+                    ) : null}
 
                     {groups.length > 0 && (
                         <FunctionTree
                             groups={groups}
-
                             isSearching={isSearching}
-
                             onInsertError={handleInsertError}
                         />
                     )}
@@ -309,9 +191,7 @@ export function FunctionExplorer() {
             {selectedFunction && (
                 <FunctionDetails
                     key={selectedFunction.id}
-
                     fn={selectedFunction}
-
                     onInsertError={handleInsertError}
                 />
             )}

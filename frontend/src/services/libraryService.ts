@@ -3,6 +3,8 @@ import { useFunctionStore } from "@/stores/functionStore"
 import { useDiagnosticStore } from "@/stores/diagnosticStore"
 import { useSymbolStore } from "@/stores/symbolStore"
 
+import { openFilePicker } from "@/lib/fileUtils"
+
 import type { JarLibrary, LibraryImportError } from "@/types/library"
 
 // --------------------------------------------
@@ -11,7 +13,6 @@ import type { JarLibrary, LibraryImportError } from "@/types/library"
 
 function invalidateLibraryDependentReports() {
     useDiagnosticStore.getState().clearAllReports()
-
     useSymbolStore.getState().clearAllReports()
 }
 
@@ -28,7 +29,6 @@ export function importLibraries(files: FileList | File[]) {
         const state = useLibraryStore.getState()
 
         // Validate file extension.
-
         if (!file.name.toLowerCase().endsWith(".jar")) {
             errors.push({
                 fileName: file.name,
@@ -39,7 +39,6 @@ export function importLibraries(files: FileList | File[]) {
         }
 
         // Reject empty files.
-
         if (file.size === 0) {
             errors.push({
                 fileName: file.name,
@@ -50,7 +49,6 @@ export function importLibraries(files: FileList | File[]) {
         }
 
         // Prevent duplicate library names.
-
         const alreadyImported = state.libraries.some(
             (library) => library.name.toLowerCase() === file.name.toLowerCase(),
         )
@@ -64,17 +62,11 @@ export function importLibraries(files: FileList | File[]) {
             continue
         }
 
-        // Register library.
-
         const library: JarLibrary = {
             id: crypto.randomUUID(),
-
             name: file.name,
-
             size: file.size,
-
             importedAt: Date.now(),
-
             file,
         }
 
@@ -82,8 +74,6 @@ export function importLibraries(files: FileList | File[]) {
 
         hasImportedLibraries = true
     }
-
-    // Invalidate reports only if at least one library was imported.
 
     if (hasImportedLibraries) {
         invalidateLibraryDependentReports()
@@ -97,21 +87,11 @@ export function importLibraries(files: FileList | File[]) {
 // --------------------------------------------
 
 export function openLibraryFiles() {
-    const input = document.createElement("input")
-
-    input.type = "file"
-
-    input.accept = ".jar"
-
-    input.multiple = true
-
-    input.onchange = () => {
-        if (input.files) {
-            importLibraries(input.files)
-        }
-    }
-
-    input.click()
+    openFilePicker({
+        accept: ".jar",
+        multiple: true,
+        onSelect: importLibraries,
+    })
 }
 
 // --------------------------------------------
@@ -141,15 +121,9 @@ export function confirmLibraryRemoval() {
         return
     }
 
-    // Remove functions associated with the library.
-
     useFunctionStore.getState().removeLibraryFunctions(libraryId)
 
-    // Remove the library.
-
     state.removeLibrary(libraryId)
-
-    // Invalidate affected analysis reports.
 
     invalidateLibraryDependentReports()
 }

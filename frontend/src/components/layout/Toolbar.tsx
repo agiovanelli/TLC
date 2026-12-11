@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 
 import { useDocumentStore } from "@/stores/documentStore"
+import { useWorkspaceStore } from "@/stores/workspaceStore"
 
 import { openSourceFiles, saveActiveDocument } from "@/services/fileService"
 
@@ -18,9 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-
-import { useWorkspaceStore } from "@/stores/workspaceStore"
+import { IconButton } from "@/components/common/IconButton"
 
 export function Toolbar() {
     const sidebarOpen = useWorkspaceStore((state) => state.sidebarOpen)
@@ -36,10 +35,7 @@ export function Toolbar() {
     const toggleBottomPanel = useWorkspaceStore((state) => state.toggleBottomPanel)
 
     return (
-        <header
-            className="flex h-(--toolbar-height) shrink-0
-                       items-center gap-3 border-b bg-toolbar px-3"
-        >
+        <header className="flex h-(--toolbar-height) shrink-0 items-center gap-3 border-b bg-toolbar px-3">
             {/* Application */}
 
             <div className="flex items-center gap-2">
@@ -53,51 +49,34 @@ export function Toolbar() {
             {/* File operations */}
 
             <div className="flex items-center gap-1">
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label="New file"
-                            onClick={createDocument}
-                        >
-                            <FilePlus className="size-4" />
-                        </Button>
-                    </TooltipTrigger>
+                <IconButton
+                    icon={FilePlus}
+                    label="New file"
+                    size="icon"
+                    iconClassName="size-4"
+                    tooltipSide="bottom"
+                    onClick={createDocument}
+                />
 
-                    <TooltipContent>New file</TooltipContent>
-                </Tooltip>
+                <IconButton
+                    icon={FolderOpen}
+                    label="Open file"
+                    size="icon"
+                    iconClassName="size-4"
+                    tooltipSide="bottom"
+                    onClick={openSourceFiles}
+                />
 
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label="Open file"
-                            onClick={openSourceFiles}
-                        >
-                            <FolderOpen className="size-4" />
-                        </Button>
-                    </TooltipTrigger>
-
-                    <TooltipContent>Open file</TooltipContent>
-                </Tooltip>
-
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label="Save file"
-                            onClick={saveActiveDocument}
-                            disabled={!activeDocumentId}
-                        >
-                            <Save className="size-4" />
-                        </Button>
-                    </TooltipTrigger>
-
-                    <TooltipContent>Save file (Ctrl + S)</TooltipContent>
-                </Tooltip>
+                <IconButton
+                    icon={Save}
+                    label="Save file"
+                    tooltip="Save file (Ctrl + S)"
+                    size="icon"
+                    iconClassName="size-4"
+                    tooltipSide="bottom"
+                    disabled={!activeDocumentId}
+                    onClick={saveActiveDocument}
+                />
             </div>
 
             <Separator orientation="vertical" className="h-6" />
@@ -126,39 +105,27 @@ export function Toolbar() {
             {/* Layout controls */}
 
             <div className="flex items-center gap-1">
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label="Toggle sidebar"
-                            aria-pressed={sidebarOpen}
-                            onClick={toggleSidebar}
-                            className={sidebarOpen ? "text-primary" : ""}
-                        >
-                            <PanelLeft className="size-4" />
-                        </Button>
-                    </TooltipTrigger>
+                <IconButton
+                    icon={PanelLeft}
+                    label="Toggle sidebar"
+                    size="icon"
+                    iconClassName="size-4"
+                    tooltipSide="bottom"
+                    aria-pressed={sidebarOpen}
+                    onClick={toggleSidebar}
+                    className={sidebarOpen ? "text-primary" : ""}
+                />
 
-                    <TooltipContent>Toggle sidebar</TooltipContent>
-                </Tooltip>
-
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label="Toggle bottom panel"
-                            aria-pressed={bottomPanelOpen}
-                            onClick={toggleBottomPanel}
-                            className={bottomPanelOpen ? "text-primary" : ""}
-                        >
-                            <PanelBottom className="size-4" />
-                        </Button>
-                    </TooltipTrigger>
-
-                    <TooltipContent>Toggle bottom panel</TooltipContent>
-                </Tooltip>
+                <IconButton
+                    icon={PanelBottom}
+                    label="Toggle bottom panel"
+                    size="icon"
+                    iconClassName="size-4"
+                    tooltipSide="bottom"
+                    aria-pressed={bottomPanelOpen}
+                    onClick={toggleBottomPanel}
+                    className={bottomPanelOpen ? "text-primary" : ""}
+                />
             </div>
 
             <Separator orientation="vertical" className="h-6" />
