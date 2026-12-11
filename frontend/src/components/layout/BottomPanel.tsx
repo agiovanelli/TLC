@@ -10,6 +10,7 @@ import {
 } from "lucide-react"
 
 import type { LucideIcon } from "lucide-react"
+import type { ComponentType } from "react"
 
 import { Button } from "@/components/ui/button"
 
@@ -20,9 +21,9 @@ import {
     TabsContent,
 } from "@/components/ui/tabs"
 
-import {
-    DiagnosticsViewer,
-} from "@/features/diagnostics/components/DiagnosticsViewer"
+import { DiagnosticsViewer } from "@/features/diagnostics/components/DiagnosticsViewer"
+import { TokensViewer } from "@/features/tokens/components/TokensViewer"
+import { SymbolTableViewer } from "@/features/symbols/components/SymbolTableViewer"
 
 import { useWorkspaceStore } from "@/stores/workspaceStore"
 
@@ -80,6 +81,14 @@ const analysisTabs: AnalysisItem[] = [
     },
 ]
 
+const analysisViewers: Partial<
+    Record<AnalysisTab, ComponentType>
+> = {
+    diagnostics: DiagnosticsViewer,
+    tokens: TokensViewer,
+    symbols: SymbolTableViewer,
+}
+
 export function BottomPanel() {
 
     const activeTab = useWorkspaceStore(
@@ -95,14 +104,14 @@ export function BottomPanel() {
     )
 
     return (
-        <section className="flex h-full min-h-0 flex-col bg-panel">
+        <section className="flex h-full min-h-0 min-w-0 flex-col bg-panel">
 
             <Tabs
                 value={activeTab}
                 onValueChange={(value) =>
                     setActiveTab(value as AnalysisTab)
                 }
-                className="min-h-0 flex-1 gap-0"
+                className="min-h-0 min-w-0 flex-1 gap-0"
             >
 
                 {/* Panel header */}
@@ -112,7 +121,10 @@ export function BottomPanel() {
                                items-center border-b px-2"
                 >
 
-                    <div className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden scrollbar-none">
+                    <div
+                        className="min-w-0 flex-1 overflow-x-auto
+                                   overflow-y-hidden scrollbar-none"
+                    >
 
                         <TabsList
                             variant="line"
@@ -147,6 +159,7 @@ export function BottomPanel() {
                         size="icon-xs"
                         aria-label="Close bottom panel"
                         onClick={toggleBottomPanel}
+                        className="shrink-0"
                     >
                         <X className="size-4" />
                     </Button>
@@ -159,33 +172,33 @@ export function BottomPanel() {
 
                     const Icon = tab.icon
 
+                    const Viewer = analysisViewers[tab.id]
+
                     return (
-
                         <TabsContent
-
                             key={tab.id}
-
                             value={tab.id}
-
                             className="min-h-0 min-w-0 flex-1
-                       overflow-hidden"
+                                       overflow-hidden"
                         >
 
-                            {tab.id === "diagnostics" ? (
+                            {Viewer ? (
 
-                                <DiagnosticsViewer />
+                                <Viewer />
 
                             ) : (
 
-                                <div className="flex h-full min-h-24
-                                flex-col items-center
-                                justify-center gap-3
-                                overflow-auto p-4
-                                text-center">
+                                <div
+                                    className="flex h-full min-h-24
+                                               flex-col items-center
+                                               justify-center gap-3
+                                               overflow-auto p-4
+                                               text-center"
+                                >
 
                                     <Icon
                                         className="size-7
-                                   text-muted-foreground/60"
+                                                   text-muted-foreground/60"
                                     />
 
                                     <p className="text-xs text-muted-foreground">
@@ -195,6 +208,7 @@ export function BottomPanel() {
                                     </p>
 
                                 </div>
+
                             )}
 
                         </TabsContent>

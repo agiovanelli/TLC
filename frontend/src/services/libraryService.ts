@@ -1,13 +1,25 @@
 import { useLibraryStore } from "@/stores/libraryStore"
+import { useFunctionStore } from "@/stores/functionStore"
+import { useDiagnosticStore } from "@/stores/diagnosticStore"
+import { useSymbolStore } from "@/stores/symbolStore"
 
 import type {
     JarLibrary,
     LibraryImportError,
 } from "@/types/library"
 
-import { useFunctionStore } from "@/stores/functionStore"
 
-import { useDiagnosticStore } from "@/stores/diagnosticStore"
+// --------------------------------------------
+// Invalidate library-dependent reports
+// --------------------------------------------
+
+function invalidateLibraryDependentReports() {
+
+    useDiagnosticStore.getState().clearAllReports()
+
+    useSymbolStore.getState().clearAllReports()
+}
+
 
 // --------------------------------------------
 // Import libraries
@@ -19,11 +31,13 @@ export function importLibraries(
 
     const errors: LibraryImportError[] = []
 
+    let hasImportedLibraries = false
+
     for (const file of Array.from(files)) {
 
         const state = useLibraryStore.getState()
 
-        // Validate file extension
+        // Validate file extension.
 
         if (!file.name.toLowerCase().endsWith(".jar")) {
 
@@ -35,7 +49,7 @@ export function importLibraries(
             continue
         }
 
-        // Reject empty files
+        // Reject empty files.
 
         if (file.size === 0) {
 
@@ -47,7 +61,7 @@ export function importLibraries(
             continue
         }
 
-        // Prevent duplicate library names
+        // Prevent duplicate library names.
 
         const alreadyImported = state.libraries.some(
             (library) =>
@@ -65,7 +79,7 @@ export function importLibraries(
             continue
         }
 
-        // Register library
+        // Register library.
 
         const library: JarLibrary = {
 
@@ -82,7 +96,14 @@ export function importLibraries(
 
         state.addLibrary(library)
 
-        useDiagnosticStore.getState().clearAllReports()
+        hasImportedLibraries = true
+    }
+
+    // Invalidate reports only if at least one library was imported.
+
+    if (hasImportedLibraries) {
+
+        invalidateLibraryDependentReports()
     }
 
     useLibraryStore.getState().setImportErrors(errors)
@@ -106,6 +127,7 @@ export function openLibraryFiles() {
     input.onchange = () => {
 
         if (input.files) {
+
             importLibraries(input.files)
         }
     }
@@ -147,11 +169,17 @@ export function confirmLibraryRemoval() {
         return
     }
 
+    // Remove functions associated with the library.
+
     useFunctionStore.getState().removeLibraryFunctions(
         libraryId
     )
 
+    // Remove the library.
+
     state.removeLibrary(libraryId)
 
-    useDiagnosticStore.getState().clearAllReports()
+    // Invalidate affected analysis reports.
+
+    invalidateLibraryDependentReports()
 }
