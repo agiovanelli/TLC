@@ -5,7 +5,10 @@ export type ExecutionStatus = "PASS" | "FAIL" | "ERROR" | "NO_ASSERTIONS" | "NOT
 
 export type ExecutedCaseStatus = Exclude<ExecutionStatus, "NOT_EXECUTED">
 
-export type ExecutionStatusFilter = "all" | ExecutionStatus
+// Presentation states are not runtime outcomes.
+export type ExecutionDisplayStatus = ExecutionStatus | "NOT_SELECTED" | "NOT_RUN"
+
+export type ExecutionStatusFilter = "all" | Exclude<ExecutionDisplayStatus, "NOT_RUN">
 
 export type AssertionKind = "AS" | "ASTRUE" | "ASFALSE" | "ASNULL"
 

@@ -8,10 +8,12 @@ import { SourceLocationButton } from "@/components/analysis/SourceLocationButton
 
 import { formatDuration, getPassedAssertionCount } from "../utils/resultUtils"
 
-import type { CaseExecutionResult } from "@/types/execution"
+import type { CaseExecutionResult, ExecutionDisplayStatus } from "@/types/execution"
 
 interface CaseExecutionSummaryProps {
     result: CaseExecutionResult | undefined
+
+    status: ExecutionDisplayStatus
 
     hasExecution: boolean
 
@@ -22,12 +24,11 @@ interface CaseExecutionSummaryProps {
 
 export function CaseExecutionSummary({
     result,
+    status,
     hasExecution,
     isActiveDocument,
     onOpenResults,
 }: CaseExecutionSummaryProps) {
-    const status = result?.status ?? "NOT_EXECUTED"
-
     const assertions = result?.assertions ?? []
 
     const passedAssertions = getPassedAssertionCount(assertions)

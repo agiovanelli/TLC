@@ -21,6 +21,7 @@ import {
 import {
     getAggregateExecutionStatus,
     getCaseExecutionResult,
+    getCaseExecutionStatus,
     formatExecutionStatistics,
 } from "@/features/results/utils/resultUtils"
 
@@ -254,8 +255,12 @@ export function TestTree({
                                                     testCase.caseId,
                                                 )
 
-                                                const executionStatus =
-                                                    executionResult?.status ?? "NOT_EXECUTED"
+                                                const executionStatus = getCaseExecutionStatus(
+                                                    executionResult,
+                                                    group.requestedCaseKeys,
+                                                    test.testId,
+                                                    testCase.caseId,
+                                                )
 
                                                 return (
                                                     <div

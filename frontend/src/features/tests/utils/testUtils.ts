@@ -11,6 +11,7 @@ import type { GeneratedTestCase, GenerationReport, TestGenerationResult } from "
 
 import {
     createExecutionResultIndex,
+    createRequestedCaseIndex,
     getTestExecutionRows,
     getExecutionStatistics,
     isExecutionForGeneration,
@@ -39,6 +40,8 @@ export interface TestDocumentGroup {
     executionReport?: ExecutionReport
 
     executionResults: ReadonlyMap<string, CaseExecutionResult>
+
+    requestedCaseKeys?: ReadonlySet<string>
 
     tests: TestTreeEntry[]
 }
@@ -88,6 +91,8 @@ export function getTestDocumentGroups(
 
         const executionResults = createExecutionResultIndex(generationReport, executionReport)
 
+        const requestedCaseKeys = createRequestedCaseIndex(executionReport)
+
         const generationByTestId = new Map(
             generationReport?.tests.map((result) => [result.testId, result] as const),
         )
@@ -102,6 +107,7 @@ export function getTestDocumentGroups(
                 definition.testName,
                 cases,
                 executionResults,
+                requestedCaseKeys,
             )
 
             return {
@@ -123,6 +129,8 @@ export function getTestDocumentGroups(
             executionReport,
 
             executionResults,
+
+            requestedCaseKeys,
 
             tests,
         })

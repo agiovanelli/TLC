@@ -50,6 +50,16 @@ export function TestExecutionSummary({
             count: statistics.notExecutedCount,
             color: "bg-border",
         },
+        {
+            id: "NOT_SELECTED",
+            count: statistics.notSelectedCount,
+            color: "bg-muted-foreground/25",
+        },
+        {
+            id: "NOT_RUN",
+            count: statistics.notRunCount,
+            color: "bg-border",
+        },
     ]
 
     const metrics = [
@@ -78,6 +88,16 @@ export function TestExecutionSummary({
             count: statistics.notExecutedCount,
             color: "text-muted-foreground",
         },
+        {
+            label: "Not selected",
+            count: statistics.notSelectedCount,
+            color: "text-muted-foreground",
+        },
+        {
+            label: "Not run yet",
+            count: statistics.notRunCount,
+            color: "text-muted-foreground",
+        },
     ]
 
     return (
@@ -90,7 +110,9 @@ export function TestExecutionSummary({
                 <ExecutionStatus status={status} />
 
                 <span className="text-[10px] tabular-nums text-muted-foreground">
-                    {statistics.executedCount}/{statistics.totalCount} executed
+                    {hasExecution
+                        ? `${statistics.executedCount}/${statistics.requestedCount} executed`
+                        : `${statistics.totalCount} generated`}
                 </span>
             </div>
 
@@ -110,16 +132,22 @@ export function TestExecutionSummary({
             </div>
 
             <div className="space-y-1.5">
-                {metrics.map((metric) => (
-                    <div
-                        key={metric.label}
-                        className="flex items-center justify-between gap-2 text-xs"
-                    >
-                        <span className="text-muted-foreground">{metric.label}</span>
+                {metrics
+                    .filter((metric) =>
+                        hasExecution
+                            ? metric.label !== "Not run yet"
+                            : metric.label === "Not run yet",
+                    )
+                    .map((metric) => (
+                        <div
+                            key={metric.label}
+                            className="flex items-center justify-between gap-2 text-xs"
+                        >
+                            <span className="text-muted-foreground">{metric.label}</span>
 
-                        <span className={`tabular-nums ${metric.color}`}>{metric.count}</span>
-                    </div>
-                ))}
+                            <span className={`tabular-nums ${metric.color}`}>{metric.count}</span>
+                        </div>
+                    ))}
             </div>
 
             <Button

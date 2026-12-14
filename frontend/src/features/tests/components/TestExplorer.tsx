@@ -18,7 +18,10 @@ import { GeneratedCaseDetails } from "@/features/generation/components/Generated
 import { TestExecutionSummary } from "@/features/results/components/TestExecutionSummary"
 import { CaseExecutionSummary } from "@/features/results/components/CaseExecutionSummary"
 
-import { getCaseExecutionResult } from "@/features/results/utils/resultUtils"
+import {
+    getCaseExecutionResult,
+    getCaseExecutionStatus,
+} from "@/features/results/utils/resultUtils"
 
 import {
     GENERATION_STRATEGY_LABELS,
@@ -606,6 +609,12 @@ export function TestExplorer() {
 
                     <CaseExecutionSummary
                         result={selectedExecutionResult}
+                        status={getCaseExecutionStatus(
+                            selectedExecutionResult,
+                            selectedGroup.requestedCaseKeys,
+                            selectedTest.testId,
+                            selectedCase.caseId,
+                        )}
                         hasExecution={hasExecution}
                         isActiveDocument={isActiveDocument}
                         onOpenResults={openCaseResults}

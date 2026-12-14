@@ -1,8 +1,13 @@
 import type { ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
+import { ExecutionStatus } from "@/components/common/ExecutionStatus"
 
-import { formatDuration, type ExecutionStatistics } from "../utils/resultUtils"
+import {
+    formatDuration,
+    getAggregateExecutionStatus,
+    type ExecutionStatistics,
+} from "../utils/resultUtils"
 
 interface ExecutionSummaryProps {
     statistics: ExecutionStatistics
@@ -60,14 +65,20 @@ export function ExecutionSummary({ statistics, durationMs }: ExecutionSummaryPro
             count: statistics.notExecutedCount,
             color: "bg-border",
         },
+        {
+            id: "not-selected",
+            label: "Not selected",
+            count: statistics.notSelectedCount,
+            color: "bg-muted-foreground/25",
+        },
     ]
 
     const passRate = statistics.passRate === null ? "—" : `${statistics.passRate.toFixed(1)}%`
 
     return (
         <section aria-label="Execution summary" className="shrink-0 border-b bg-panel">
-            <div className="grid grid-cols-3 divide-x border-b lg:grid-cols-6">
-                <SummaryMetric label="Total cases" value={statistics.totalCount} />
+            <div className="grid grid-cols-2 divide-x border-b sm:grid-cols-4 xl:grid-cols-7">
+                <SummaryMetric label="Generated" value={statistics.totalCount} />
 
                 <SummaryMetric
                     label="Passed"
@@ -94,6 +105,12 @@ export function ExecutionSummary({ statistics, durationMs }: ExecutionSummaryPro
                     value={statistics.notExecutedCount}
                     className="text-muted-foreground"
                 />
+
+                <SummaryMetric
+                    label="Not selected"
+                    value={statistics.notSelectedCount}
+                    className="text-muted-foreground"
+                />
             </div>
 
             <div className="space-y-2 px-3 py-2">
@@ -114,15 +131,20 @@ export function ExecutionSummary({ statistics, durationMs }: ExecutionSummaryPro
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
+                    <span className="flex items-center gap-1.5">
+                        Last run:
+                        <ExecutionStatus status={getAggregateExecutionStatus(statistics)} />
+                    </span>
+
                     <span>
-                        Executed:{" "}
+                        Executed / requested:{" "}
                         <strong className="font-medium text-foreground">
-                            {statistics.executedCount}/{statistics.totalCount}
+                            {statistics.executedCount}/{statistics.requestedCount}
                         </strong>
                     </span>
 
                     <span>
-                        Pass rate:{" "}
+                        Pass rate (executed):{" "}
                         <strong className="font-medium text-foreground">{passRate}</strong>
                     </span>
 

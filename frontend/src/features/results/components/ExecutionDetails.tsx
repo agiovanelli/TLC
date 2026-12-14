@@ -127,8 +127,16 @@ export function ExecutionDetails({ row, onClose }: ExecutionDetailsProps) {
                     {!result ? (
                         <EmptyState
                             icon={ListChecks}
-                            title="Case not executed"
-                            description="No execution results are available for this case in the current run."
+                            title={
+                                row.status === "NOT_SELECTED"
+                                    ? "Case not selected"
+                                    : "Case not executed"
+                            }
+                            description={
+                                row.status === "NOT_SELECTED"
+                                    ? "This case was not requested in the last run."
+                                    : "This case was requested but no execution result was received."
+                            }
                             className="min-h-28"
                         />
                     ) : assertions.length === 0 ? (

@@ -1,4 +1,4 @@
-import { CheckCircle, XCircle, TriangleAlert, CircleMinus, Circle } from "lucide-react"
+import { CheckCircle, XCircle, TriangleAlert, CircleMinus, Circle, Minus } from "lucide-react"
 
 import type { LucideIcon } from "lucide-react"
 
@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 
 import { EXECUTION_STATUS_LABELS } from "@/features/results/utils/resultUtils"
 
-import type { ExecutionStatus as ExecutionStatusValue } from "@/types/execution"
+import type { ExecutionDisplayStatus as ExecutionStatusValue } from "@/types/execution"
 
 const statusIcons: Record<ExecutionStatusValue, LucideIcon> = {
     PASS: CheckCircle,
@@ -18,6 +18,10 @@ const statusIcons: Record<ExecutionStatusValue, LucideIcon> = {
     NO_ASSERTIONS: CircleMinus,
 
     NOT_EXECUTED: Circle,
+
+    NOT_SELECTED: Minus,
+
+    NOT_RUN: Circle,
 }
 
 const statusColors: Record<ExecutionStatusValue, string> = {
@@ -30,6 +34,10 @@ const statusColors: Record<ExecutionStatusValue, string> = {
     NO_ASSERTIONS: "text-muted-foreground",
 
     NOT_EXECUTED: "text-muted-foreground",
+
+    NOT_SELECTED: "text-muted-foreground",
+
+    NOT_RUN: "text-muted-foreground",
 }
 
 interface ExecutionStatusProps {

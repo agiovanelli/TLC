@@ -2,7 +2,7 @@ import type {
     AssertionResult,
     CaseExecutionResult,
     ExecutionReport,
-    ExecutionStatus,
+    ExecutionDisplayStatus,
     ExecutionStatusFilter,
     RuntimeValue,
 } from "@/types/execution"
@@ -11,20 +11,23 @@ import type { GeneratedTestCase, GenerationReport } from "@/types/generation"
 
 import { formatCaseInputs, getGeneratedCaseKey } from "@/features/generation/utils/generationUtils"
 
-export const EXECUTION_STATUS_LABELS: Record<ExecutionStatus, string> = {
+export const EXECUTION_STATUS_LABELS: Record<ExecutionDisplayStatus, string> = {
     PASS: "Passed",
     FAIL: "Failed",
     ERROR: "Error",
     NO_ASSERTIONS: "No assertions",
     NOT_EXECUTED: "Not executed",
+    NOT_SELECTED: "Not selected",
+    NOT_RUN: "Not run yet",
 }
 
-export const EXECUTION_STATUS_ORDER: readonly ExecutionStatus[] = [
+export const EXECUTION_STATUS_ORDER: readonly Exclude<ExecutionDisplayStatus, "NOT_RUN">[] = [
     "PASS",
     "FAIL",
     "ERROR",
     "NO_ASSERTIONS",
     "NOT_EXECUTED",
+    "NOT_SELECTED",
 ]
 
 export const EMPTY_ASSERTION_RESULTS: readonly AssertionResult[] = []
@@ -37,13 +40,14 @@ export interface ExecutionResultRow {
 
     testCase: GeneratedTestCase
 
-    status: ExecutionStatus
+    status: ExecutionDisplayStatus
 
     result?: CaseExecutionResult
 }
 
 export interface ExecutionStatistics {
     totalCount: number
+    requestedCount: number
     executedCount: number
 
     passedCount: number
@@ -51,6 +55,8 @@ export interface ExecutionStatistics {
     errorCount: number
     noAssertionsCount: number
     notExecutedCount: number
+    notSelectedCount: number
+    notRunCount: number
 
     assertionCount: number
     passedAssertionCount: number
@@ -86,8 +92,16 @@ export function createExecutionRows(
 
     const resultsByKey = createExecutionResultIndex(generation, execution)
 
+    const requestedCaseKeys = createRequestedCaseIndex(execution)
+
     return generation.tests.flatMap((test) =>
-        getTestExecutionRows(test.testId, test.testName, test.cases, resultsByKey),
+        getTestExecutionRows(
+            test.testId,
+            test.testName,
+            test.cases,
+            resultsByKey,
+            requestedCaseKeys,
+        ),
     )
 }
 
@@ -97,6 +111,8 @@ export function getExecutionStatistics(rows: readonly ExecutionResultRow[]): Exe
     let errorCount = 0
     let noAssertionsCount = 0
     let notExecutedCount = 0
+    let notSelectedCount = 0
+    let notRunCount = 0
 
     let passedAssertionCount = 0
     let failedAssertionCount = 0
@@ -122,6 +138,14 @@ export function getExecutionStatistics(rows: readonly ExecutionResultRow[]): Exe
             case "NOT_EXECUTED":
                 notExecutedCount++
                 break
+
+            case "NOT_SELECTED":
+                notSelectedCount++
+                break
+
+            case "NOT_RUN":
+                notRunCount++
+                break
         }
 
         for (const assertion of row.result?.assertions ?? []) {
@@ -135,10 +159,13 @@ export function getExecutionStatistics(rows: readonly ExecutionResultRow[]): Exe
 
     const totalCount = rows.length
 
-    const executedCount = totalCount - notExecutedCount
+    const executedCount = passedCount + failedCount + errorCount + noAssertionsCount
+
+    const requestedCount = executedCount + notExecutedCount
 
     return {
         totalCount,
+        requestedCount,
         executedCount,
 
         passedCount,
@@ -146,6 +173,8 @@ export function getExecutionStatistics(rows: readonly ExecutionResultRow[]): Exe
         errorCount,
         noAssertionsCount,
         notExecutedCount,
+        notSelectedCount,
+        notRunCount,
 
         assertionCount: passedAssertionCount + failedAssertionCount,
 
@@ -252,11 +281,44 @@ export function getCaseExecutionResult(
     return results.get(getGeneratedCaseKey(testId, caseId))
 }
 
+// Undefined means no valid execution exists for this generation.
+export function createRequestedCaseIndex(
+    execution: ExecutionReport | undefined,
+): ReadonlySet<string> | undefined {
+    if (!execution) {
+        return undefined
+    }
+
+    return new Set(
+        execution.requestedCases.map((testCase) =>
+            getGeneratedCaseKey(testCase.testId, testCase.caseId),
+        ),
+    )
+}
+
+export function getCaseExecutionStatus(
+    result: CaseExecutionResult | undefined,
+    requestedCaseKeys: ReadonlySet<string> | undefined,
+    testId: string,
+    caseId: string,
+): ExecutionDisplayStatus {
+    if (!requestedCaseKeys) {
+        return "NOT_RUN"
+    }
+
+    if (!requestedCaseKeys.has(getGeneratedCaseKey(testId, caseId))) {
+        return "NOT_SELECTED"
+    }
+
+    return result?.status ?? "NOT_EXECUTED"
+}
+
 export function getTestExecutionRows(
     testId: string,
     testName: string,
     cases: readonly GeneratedTestCase[],
     results: ReadonlyMap<string, CaseExecutionResult>,
+    requestedCaseKeys: ReadonlySet<string> | undefined,
 ): ExecutionResultRow[] {
     return cases.map((testCase) => {
         const key = getGeneratedCaseKey(testId, testCase.caseId)
@@ -268,13 +330,15 @@ export function getTestExecutionRows(
             testId,
             testName,
             testCase,
-            status: result?.status ?? "NOT_EXECUTED",
+            status: getCaseExecutionStatus(result, requestedCaseKeys, testId, testCase.caseId),
             result,
         }
     })
 }
 
-export function getAggregateExecutionStatus(statistics: ExecutionStatistics): ExecutionStatus {
+export function getAggregateExecutionStatus(
+    statistics: ExecutionStatistics,
+): ExecutionDisplayStatus {
     if (statistics.errorCount > 0) {
         return "ERROR"
     }
@@ -283,7 +347,11 @@ export function getAggregateExecutionStatus(statistics: ExecutionStatistics): Ex
         return "FAIL"
     }
 
-    if (statistics.totalCount === 0 || statistics.notExecutedCount > 0) {
+    if (statistics.requestedCount === 0) {
+        return statistics.notSelectedCount > 0 ? "NOT_SELECTED" : "NOT_RUN"
+    }
+
+    if (statistics.notExecutedCount > 0) {
         return "NOT_EXECUTED"
     }
 
@@ -299,8 +367,8 @@ export function formatExecutionStatistics(statistics: ExecutionStatistics): stri
         return "No cases"
     }
 
-    if (statistics.executedCount === 0) {
-        return `${statistics.totalCount} not executed`
+    if (statistics.notRunCount === statistics.totalCount) {
+        return `${statistics.totalCount} not run yet`
     }
 
     const parts: string[] = []
@@ -322,7 +390,15 @@ export function formatExecutionStatistics(statistics: ExecutionStatistics): stri
     }
 
     if (statistics.notExecutedCount > 0) {
-        parts.push(`${statistics.notExecutedCount} pending`)
+        parts.push(`${statistics.notExecutedCount} not executed`)
+    }
+
+    if (statistics.notSelectedCount > 0) {
+        parts.push(`${statistics.notSelectedCount} not selected`)
+    }
+
+    if (statistics.notRunCount > 0) {
+        parts.push(`${statistics.notRunCount} not run yet`)
     }
 
     return parts.join(" · ")
