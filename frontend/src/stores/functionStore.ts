@@ -1,5 +1,13 @@
 import { create } from "zustand"
 
+import { useLibraryStore } from "@/stores/libraryStore"
+
+import {
+    getValidFunctionNodeIds,
+    getLibraryNodeId,
+    getClassNodeId,
+} from "@/features/functions/utils/functionUtils"
+
 import type { FunctionDescriptor } from "@/types/function"
 
 interface FunctionState {
@@ -38,18 +46,27 @@ export const useFunctionStore = create<FunctionState>((set) => ({
     expandedNodes: [],
 
     setFunctions: (functions) =>
-        set((state) => ({
-            functions,
+        set((state) => {
+            const libraries = useLibraryStore.getState().libraries
 
-            selectedFunctionId: functions.some((fn) => fn.id === state.selectedFunctionId)
-                ? state.selectedFunctionId
-                : null,
-        })),
+            const validNodes = getValidFunctionNodeIds(functions, libraries)
+
+            return {
+                functions,
+
+                selectedFunctionId: functions.some((fn) => fn.id === state.selectedFunctionId)
+                    ? state.selectedFunctionId
+                    : null,
+
+                expandedNodes: state.expandedNodes.filter((id) => validNodes.has(id)),
+            }
+        }),
 
     setSelectedFunction: (id) =>
-        set({
-            selectedFunctionId: id,
-        }),
+        set((state) => ({
+            selectedFunctionId:
+                id !== null && state.functions.some((fn) => fn.id === id) ? id : null,
+        })),
 
     setSearchQuery: (query) =>
         set({
@@ -65,7 +82,7 @@ export const useFunctionStore = create<FunctionState>((set) => ({
 
     expandNodes: (ids) =>
         set({
-            expandedNodes: ids,
+            expandedNodes: [...new Set(ids)],
         }),
 
     collapseAll: () =>
@@ -75,6 +92,14 @@ export const useFunctionStore = create<FunctionState>((set) => ({
 
     removeLibraryFunctions: (libraryId) =>
         set((state) => {
+            const removedNodes = new Set([
+                getLibraryNodeId(libraryId),
+
+                ...state.functions
+                    .filter((fn) => fn.libraryId === libraryId)
+                    .map((fn) => getClassNodeId(libraryId, fn.className)),
+            ])
+
             const functions = state.functions.filter((fn) => fn.libraryId !== libraryId)
 
             return {
@@ -83,6 +108,8 @@ export const useFunctionStore = create<FunctionState>((set) => ({
                 selectedFunctionId: functions.some((fn) => fn.id === state.selectedFunctionId)
                     ? state.selectedFunctionId
                     : null,
+
+                expandedNodes: state.expandedNodes.filter((id) => !removedNodes.has(id)),
             }
         }),
 

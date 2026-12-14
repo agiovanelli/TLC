@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react"
+
 import type { ReactNode } from "react"
 
 import { ThemeContext } from "./ThemeContext"
+
 import type { Theme, ResolvedTheme } from "./ThemeContext"
 
 interface ThemeProviderProps {
@@ -18,20 +20,34 @@ function resolveTheme(theme: Theme): ResolvedTheme {
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
 }
 
-export function ThemeProvider({
-    children,
-    defaultTheme = "dark",
-    storageKey = "workspace-theme",
-}: ThemeProviderProps) {
-    const [theme, setTheme] = useState<Theme>(() => {
+function getStoredTheme(storageKey: string, fallback: Theme): Theme {
+    try {
         const storedTheme = localStorage.getItem(storageKey)
 
         if (storedTheme === "light" || storedTheme === "dark" || storedTheme === "system") {
             return storedTheme
         }
+    } catch (error) {
+        console.warn("Unable to read theme preference", error)
+    }
 
-        return defaultTheme
-    })
+    return fallback
+}
+
+function storeTheme(storageKey: string, theme: Theme): void {
+    try {
+        localStorage.setItem(storageKey, theme)
+    } catch (error) {
+        console.warn("Unable to store theme preference", error)
+    }
+}
+
+export function ThemeProvider({
+    children,
+    defaultTheme = "dark",
+    storageKey = "workspace-theme",
+}: ThemeProviderProps) {
+    const [theme, setTheme] = useState<Theme>(() => getStoredTheme(storageKey, defaultTheme))
 
     const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() => resolveTheme("system"))
 
@@ -55,13 +71,14 @@ export function ThemeProvider({
         const root = document.documentElement
 
         root.classList.remove("light", "dark")
+
         root.classList.add(resolvedTheme)
 
         root.style.colorScheme = resolvedTheme
     }, [resolvedTheme])
 
     useEffect(() => {
-        localStorage.setItem(storageKey, theme)
+        storeTheme(storageKey, theme)
     }, [theme, storageKey])
 
     return (

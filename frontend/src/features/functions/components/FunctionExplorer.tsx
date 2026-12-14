@@ -1,6 +1,6 @@
-import { Braces, ListCollapse, ListTree, Package, SearchX, CircleAlert, X } from "lucide-react"
+import { Braces, ListCollapse, ListTree, Package, SearchX } from "lucide-react"
 
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 
 import { Button } from "@/components/ui/button"
 
@@ -23,8 +23,6 @@ import {
 } from "../utils/functionUtils"
 
 export function FunctionExplorer() {
-    const [insertError, setInsertError] = useState(false)
-
     const libraries = useLibraryStore((state) => state.libraries)
 
     const functions = useFunctionStore((state) => state.functions)
@@ -39,7 +37,7 @@ export function FunctionExplorer() {
 
     const collapseAll = useFunctionStore((state) => state.collapseAll)
 
-    const setActiveSidebar = useWorkspaceStore((state) => state.setActiveSidebar)
+    const openSidebar = useWorkspaceStore((state) => state.openSidebar)
 
     const selectedFunction = functions.find(
         (fn) =>
@@ -70,14 +68,8 @@ export function FunctionExplorer() {
         expandNodes(ids)
     }
 
-    function handleInsertError() {
-        setInsertError(true)
-    }
-
     return (
         <div className="flex w-full min-w-0 flex-col overflow-hidden">
-            {/* Search */}
-
             <div className="space-y-3 p-3">
                 <SearchInput
                     value={searchQuery}
@@ -87,8 +79,6 @@ export function FunctionExplorer() {
                     className="h-8"
                 />
             </div>
-
-            {/* Registry header */}
 
             <header className="flex h-9 min-w-0 items-center justify-between border-y px-3">
                 <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -114,31 +104,6 @@ export function FunctionExplorer() {
                 </div>
             </header>
 
-            {/* Insert error */}
-
-            {insertError && (
-                <div
-                    role="alert"
-                    className="mx-3 mt-3 flex items-start gap-2 rounded-md border border-error/20 bg-error/10 p-2 text-[11px] text-error"
-                >
-                    <CircleAlert className="size-4 shrink-0" />
-
-                    <span className="min-w-0 flex-1">
-                        The editor is not ready. Please try again.
-                    </span>
-
-                    <IconButton
-                        icon={X}
-                        label="Dismiss error"
-                        tooltip={false}
-                        iconClassName="size-3"
-                        onClick={() => setInsertError(false)}
-                    />
-                </div>
-            )}
-
-            {/* Registry content */}
-
             {libraries.length === 0 ? (
                 <EmptyState
                     icon={Package}
@@ -148,11 +113,7 @@ export function FunctionExplorer() {
                     iconClassName="size-12 rounded-xl bg-muted p-3"
                     iconColor="text-muted-foreground"
                 >
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setActiveSidebar("libraries")}
-                    >
+                    <Button variant="outline" size="sm" onClick={() => openSidebar("libraries")}>
                         Go to libraries
                     </Button>
                 </EmptyState>
@@ -177,23 +138,13 @@ export function FunctionExplorer() {
                     ) : null}
 
                     {groups.length > 0 && (
-                        <FunctionTree
-                            groups={groups}
-                            isSearching={isSearching}
-                            onInsertError={handleInsertError}
-                        />
+                        <FunctionTree groups={groups} isSearching={isSearching} />
                     )}
                 </>
             )}
 
-            {/* Selected function */}
-
             {selectedFunction && (
-                <FunctionDetails
-                    key={selectedFunction.id}
-                    fn={selectedFunction}
-                    onInsertError={handleInsertError}
-                />
+                <FunctionDetails key={selectedFunction.id} fn={selectedFunction} />
             )}
         </div>
     )

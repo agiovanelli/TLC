@@ -13,13 +13,13 @@ import { createCallTemplate } from "../utils/functionUtils"
 
 import type { FunctionDescriptor } from "@/types/function"
 
+import { notify } from "@/services/notificationService"
+
 interface FunctionDetailsProps {
     fn: FunctionDescriptor
-
-    onInsertError: () => void
 }
 
-export function FunctionDetails({ fn, onInsertError }: FunctionDetailsProps) {
+export function FunctionDetails({ fn }: FunctionDetailsProps) {
     const [copied, setCopied] = useState(false)
 
     const [copyError, setCopyError] = useState(false)
@@ -48,7 +48,7 @@ export function FunctionDetails({ fn, onInsertError }: FunctionDetailsProps) {
         const success = insertTextAtCursor(callTemplate)
 
         if (!success) {
-            onInsertError()
+            notify.error("Unable to insert function", "The editor is not ready. Please try again.")
         }
     }
 

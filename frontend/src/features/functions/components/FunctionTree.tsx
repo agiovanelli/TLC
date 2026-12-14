@@ -10,13 +10,10 @@ import type { FunctionLibraryGroup } from "@/types/function"
 
 interface FunctionTreeProps {
     groups: FunctionLibraryGroup[]
-
     isSearching: boolean
-
-    onInsertError: () => void
 }
 
-export function FunctionTree({ groups, isSearching, onInsertError }: FunctionTreeProps) {
+export function FunctionTree({ groups, isSearching }: FunctionTreeProps) {
     const expandedNodes = useFunctionStore((state) => state.expandedNodes)
 
     const toggleNode = useFunctionStore((state) => state.toggleNode)
@@ -162,13 +159,7 @@ export function FunctionTree({ groups, isSearching, onInsertError }: FunctionTre
                                                                border-l border-border pl-1"
                                                 >
                                                     {cls.functions.map((fn) => (
-                                                        <FunctionItem
-                                                            key={fn.id}
-
-                                                            fn={fn}
-
-                                                            onInsertError={onInsertError}
-                                                        />
+                                                        <FunctionItem key={fn.id} fn={fn} />
                                                     ))}
                                                 </div>
                                             )}

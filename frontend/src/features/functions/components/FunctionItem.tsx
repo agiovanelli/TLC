@@ -8,6 +8,7 @@ import { useFunctionStore } from "@/stores/functionStore"
 import { useDocumentStore } from "@/stores/documentStore"
 
 import { insertTextAtCursor } from "@/services/editorService"
+import { notify } from "@/services/notificationService"
 
 import { createCallTemplate } from "../utils/functionUtils"
 
@@ -15,10 +16,9 @@ import type { FunctionDescriptor } from "@/types/function"
 
 interface FunctionItemProps {
     fn: FunctionDescriptor
-    onInsertError: () => void
 }
 
-export function FunctionItem({ fn, onInsertError }: FunctionItemProps) {
+export function FunctionItem({ fn }: FunctionItemProps) {
     const selectedFunctionId = useFunctionStore((state) => state.selectedFunctionId)
 
     const setSelectedFunction = useFunctionStore((state) => state.setSelectedFunction)
@@ -33,7 +33,7 @@ export function FunctionItem({ fn, onInsertError }: FunctionItemProps) {
         const success = insertTextAtCursor(createCallTemplate(fn))
 
         if (!success) {
-            onInsertError()
+            notify.error("Unable to insert function", "The editor is not ready. Please try again.")
         }
     }
 

@@ -118,3 +118,20 @@ export function groupFunctions(
         }
     })
 }
+
+export function getValidFunctionNodeIds(
+    functions: FunctionDescriptor[],
+    libraries: JarLibrary[],
+): Set<string> {
+    const libraryIds = new Set(libraries.map((library) => library.id))
+
+    const nodeIds = new Set(libraries.map((library) => getLibraryNodeId(library.id)))
+
+    for (const fn of functions) {
+        if (libraryIds.has(fn.libraryId)) {
+            nodeIds.add(getClassNodeId(fn.libraryId, fn.className))
+        }
+    }
+
+    return nodeIds
+}

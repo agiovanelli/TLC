@@ -10,10 +10,16 @@ interface WorkspaceState {
     activeAnalysisTab: AnalysisTab
 
     toggleSidebar: () => void
+
     toggleBottomPanel: () => void
 
     setActiveSidebar: (section: SidebarSection) => void
+
+    openSidebar: (section: SidebarSection) => void
+
     setActiveAnalysisTab: (tab: AnalysisTab) => void
+
+    openAnalysisTab: (tab: AnalysisTab) => void
 }
 
 export const useWorkspaceStore = create<WorkspaceState>((set) => ({
@@ -36,11 +42,24 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
     setActiveSidebar: (section) =>
         set((state) => ({
             activeSidebar: section,
+
             sidebarOpen: state.activeSidebar === section ? !state.sidebarOpen : true,
         })),
+
+    openSidebar: (section) =>
+        set({
+            activeSidebar: section,
+            sidebarOpen: true,
+        }),
 
     setActiveAnalysisTab: (tab) =>
         set({
             activeAnalysisTab: tab,
+        }),
+
+    openAnalysisTab: (tab) =>
+        set({
+            activeAnalysisTab: tab,
+            bottomPanelOpen: true,
         }),
 }))

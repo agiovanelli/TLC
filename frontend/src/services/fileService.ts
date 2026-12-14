@@ -6,6 +6,8 @@ import { getDocumentModel, disposeDocumentModel } from "@/features/editor/monaco
 import { isDocumentDirty } from "@/lib/documentUtils"
 import { openFilePicker } from "@/lib/fileUtils"
 
+import { notify } from "@/services/notificationService"
+
 export function openSourceFiles() {
     openFilePicker({
         accept: ".test,.txt",
@@ -15,14 +17,26 @@ export function openSourceFiles() {
 }
 
 export async function importSourceFiles(files: File[]) {
+    let importedCount = 0
+
     for (const file of files) {
         try {
             const content = await file.text()
 
             useDocumentStore.getState().openDocument(file.name, content)
-        } catch {
-            window.alert(`Unable to open ${file.name}`)
+
+            importedCount++
+        } catch (error) {
+            console.error("Unable to open file", error)
+
+            notify.error("Unable to open file", file.name)
         }
+    }
+
+    if (importedCount > 0) {
+        notify.success(
+            importedCount === 1 ? "Document opened" : `${importedCount} documents opened`,
+        )
     }
 }
 
@@ -66,15 +80,21 @@ export function saveSourceDocument(id: string): boolean {
 }
 
 export function saveActiveDocument() {
-    const { activeDocumentId } = useDocumentStore.getState()
+    const state = useDocumentStore.getState()
 
-    if (!activeDocumentId) {
+    const source = state.documents.find((document) => document.id === state.activeDocumentId)
+
+    if (!source) {
         return
     }
 
-    if (!saveSourceDocument(activeDocumentId)) {
-        window.alert("Unable to export the document.")
+    if (!saveSourceDocument(source.id)) {
+        notify.error("Unable to export document", source.name)
+
+        return
     }
+
+    notify.success("Download started", source.name)
 }
 
 export function closeSourceDocument(id: string) {
@@ -118,11 +138,15 @@ export function discardAndCloseDocument(id: string) {
 }
 
 export function saveAndCloseDocument(id: string): boolean {
-    if (!saveSourceDocument(id)) {
+    const source = useDocumentStore.getState().documents.find((document) => document.id === id)
+
+    if (!source || !saveSourceDocument(id)) {
         return false
     }
 
     discardAndCloseDocument(id)
+
+    notify.success("Download started", source.name)
 
     return true
 }

@@ -35,76 +35,68 @@ export function Toolbar() {
     const toggleBottomPanel = useWorkspaceStore((state) => state.toggleBottomPanel)
 
     return (
-        <header className="flex h-(--toolbar-height) shrink-0 items-center gap-3 border-b bg-toolbar px-3">
-            {/* Application */}
+        <header className="flex h-(--toolbar-height) min-w-0 shrink-0 items-center gap-3 border-b bg-toolbar px-3">
+            <div className="flex h-full min-w-0 flex-1 items-center gap-3 overflow-x-auto overflow-y-hidden scrollbar-none">
+                <div className="flex shrink-0 items-center gap-2">
+                    <SquareTerminal className="size-5 text-primary" />
 
-            <div className="flex items-center gap-2">
-                <SquareTerminal className="size-5 text-primary" />
+                    <span className="whitespace-nowrap text-sm font-semibold">Workspace</span>
+                </div>
 
-                <span className="text-sm font-semibold">Workspace</span>
+                <Separator orientation="vertical" className="h-6 shrink-0" />
+
+                <div className="flex shrink-0 items-center gap-1">
+                    <IconButton
+                        icon={FilePlus}
+                        label="New file"
+                        size="icon"
+                        iconClassName="size-4"
+                        tooltipSide="bottom"
+                        onClick={createDocument}
+                    />
+
+                    <IconButton
+                        icon={FolderOpen}
+                        label="Open file"
+                        size="icon"
+                        iconClassName="size-4"
+                        tooltipSide="bottom"
+                        onClick={openSourceFiles}
+                    />
+
+                    <IconButton
+                        icon={Save}
+                        label="Save file"
+                        tooltip="Save file (Ctrl + S)"
+                        size="icon"
+                        iconClassName="size-4"
+                        tooltipSide="bottom"
+                        disabled={!activeDocumentId}
+                        onClick={saveActiveDocument}
+                    />
+                </div>
+
+                <Separator orientation="vertical" className="h-6 shrink-0" />
+
+                <div className="flex shrink-0 items-center gap-1">
+                    <Button variant="ghost" size="sm" disabled>
+                        <ScanSearch className="size-4" />
+                        Analyze
+                    </Button>
+
+                    <Button variant="ghost" size="sm" disabled>
+                        <ListChecks className="size-4" />
+                        Generate
+                    </Button>
+
+                    <Button size="sm" disabled>
+                        <Play className="size-4" />
+                        Run
+                    </Button>
+                </div>
             </div>
 
-            <Separator orientation="vertical" className="h-6" />
-
-            {/* File operations */}
-
-            <div className="flex items-center gap-1">
-                <IconButton
-                    icon={FilePlus}
-                    label="New file"
-                    size="icon"
-                    iconClassName="size-4"
-                    tooltipSide="bottom"
-                    onClick={createDocument}
-                />
-
-                <IconButton
-                    icon={FolderOpen}
-                    label="Open file"
-                    size="icon"
-                    iconClassName="size-4"
-                    tooltipSide="bottom"
-                    onClick={openSourceFiles}
-                />
-
-                <IconButton
-                    icon={Save}
-                    label="Save file"
-                    tooltip="Save file (Ctrl + S)"
-                    size="icon"
-                    iconClassName="size-4"
-                    tooltipSide="bottom"
-                    disabled={!activeDocumentId}
-                    onClick={saveActiveDocument}
-                />
-            </div>
-
-            <Separator orientation="vertical" className="h-6" />
-
-            {/* Compiler operations */}
-
-            <div className="flex items-center gap-1">
-                <Button variant="ghost" size="sm" disabled>
-                    <ScanSearch className="size-4" />
-                    Analyze
-                </Button>
-
-                <Button variant="ghost" size="sm" disabled>
-                    <ListChecks className="size-4" />
-                    Generate
-                </Button>
-
-                <Button size="sm" disabled>
-                    <Play className="size-4" />
-                    Run
-                </Button>
-            </div>
-
-            <div className="flex-1" />
-
-            {/* Layout controls */}
-
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
                 <IconButton
                     icon={PanelLeft}
                     label="Toggle sidebar"
@@ -128,7 +120,7 @@ export function Toolbar() {
                 />
             </div>
 
-            <Separator orientation="vertical" className="h-6" />
+            <Separator orientation="vertical" className="h-6 shrink-0" />
 
             <ThemeToggle />
         </header>

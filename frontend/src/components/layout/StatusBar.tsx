@@ -32,13 +32,7 @@ export function StatusBar() {
     const cursorPosition = useDocumentStore((state) => state.cursorPosition)
 
     function openDiagnostics() {
-        const workspace = useWorkspaceStore.getState()
-
-        workspace.setActiveAnalysisTab("diagnostics")
-
-        if (!workspace.bottomPanelOpen) {
-            workspace.toggleBottomPanel()
-        }
+        useWorkspaceStore.getState().openAnalysisTab("diagnostics")
     }
 
     return (
