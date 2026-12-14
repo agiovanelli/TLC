@@ -1,4 +1,5 @@
 import type { SourceRange } from "./source"
+import type { AnalysisReport } from "./analysis"
 
 export type DiagnosticSeverity = "error" | "warning" | "info"
 
@@ -7,23 +8,14 @@ export type DiagnosticPhase =
 
 export interface Diagnostic {
     id: string
-
     code: string
-
     severity: DiagnosticSeverity
-
     phase: DiagnosticPhase
-
     message: string
-
     range?: SourceRange
 }
 
-export interface DiagnosticReport {
-    documentId: string
-
-    sourceContent: string
-
+export interface DiagnosticReport extends AnalysisReport {
     diagnostics: Diagnostic[]
 }
 

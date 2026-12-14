@@ -1,10 +1,4 @@
-import type {
-    SymbolDescriptor,
-    SymbolReport,
-    SymbolKind,
-    SymbolKindFilter,
-    SymbolType,
-} from "@/types/symbol"
+import type { SymbolDescriptor, SymbolKind, SymbolKindFilter, SymbolType } from "@/types/symbol"
 
 export const EMPTY_SYMBOLS: SymbolDescriptor[] = []
 
@@ -28,22 +22,6 @@ export const SYMBOL_TYPE_COLORS: Record<SymbolType, string> = {
     NULL: "text-violet-600 dark:text-violet-400",
 
     UNKNOWN: "text-muted-foreground",
-}
-
-// --------------------------------------------
-// Current report
-// --------------------------------------------
-
-export function getCurrentSymbols(
-    report: SymbolReport | undefined,
-
-    content: string,
-): SymbolDescriptor[] {
-    if (!report || report.sourceContent !== content) {
-        return EMPTY_SYMBOLS
-    }
-
-    return report.symbols
 }
 
 // --------------------------------------------

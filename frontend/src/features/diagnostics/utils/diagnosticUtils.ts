@@ -1,9 +1,4 @@
-import type {
-    Diagnostic,
-    DiagnosticPhase,
-    DiagnosticFilter,
-    DiagnosticReport,
-} from "@/types/diagnostic"
+import type { Diagnostic, DiagnosticPhase, DiagnosticFilter } from "@/types/diagnostic"
 
 export const EMPTY_DIAGNOSTICS: Diagnostic[] = []
 
@@ -89,16 +84,4 @@ export function sortDiagnostics(diagnostics: Diagnostic[]): Diagnostic[] {
 
         return (a.range?.start.column ?? 0) - (b.range?.start.column ?? 0)
     })
-}
-
-export function getCurrentDiagnostics(
-    report: DiagnosticReport | undefined,
-
-    content: string,
-): Diagnostic[] {
-    if (!report || report.sourceContent !== content) {
-        return EMPTY_DIAGNOSTICS
-    }
-
-    return report.diagnostics
 }

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { SearchInput } from "@/components/common/SearchInput"
 
 import { cn } from "@/lib/utils"
-import { useDiagnosticStore } from "@/stores/diagnosticStore"
+import { useViewerPreferencesStore } from "@/stores/viewerPreferencesStore"
 
 import type { Diagnostic, DiagnosticFilter } from "@/types/diagnostic"
 
@@ -52,13 +52,11 @@ interface DiagnosticToolbarProps {
 }
 
 export function DiagnosticToolbar({ diagnostics, disabled }: DiagnosticToolbarProps) {
-    const severityFilter = useDiagnosticStore((state) => state.severityFilter)
+    const { severityFilter, searchQuery } = useViewerPreferencesStore((state) => state.diagnostics)
 
-    const setSeverityFilter = useDiagnosticStore((state) => state.setSeverityFilter)
+    const setSeverityFilter = useViewerPreferencesStore((state) => state.setSeverityFilter)
 
-    const searchQuery = useDiagnosticStore((state) => state.searchQuery)
-
-    const setSearchQuery = useDiagnosticStore((state) => state.setSearchQuery)
+    const setSearchQuery = useViewerPreferencesStore((state) => state.setDiagnosticSearchQuery)
 
     const counts = getDiagnosticCounts(diagnostics)
 

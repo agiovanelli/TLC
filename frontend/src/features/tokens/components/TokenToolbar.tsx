@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { SearchInput } from "@/components/common/SearchInput"
 
 import { cn } from "@/lib/utils"
-import { useTokenStore } from "@/stores/tokenStore"
+import { useViewerPreferencesStore } from "@/stores/viewerPreferencesStore"
 
 import { getTokenCounts } from "../utils/tokenUtils"
 
@@ -16,13 +16,11 @@ interface TokenToolbarProps {
 }
 
 export function TokenToolbar({ tokens, disabled }: TokenToolbarProps) {
-    const searchQuery = useTokenStore((state) => state.searchQuery)
+    const { searchQuery, showHiddenTokens } = useViewerPreferencesStore((state) => state.tokens)
 
-    const setSearchQuery = useTokenStore((state) => state.setSearchQuery)
+    const setSearchQuery = useViewerPreferencesStore((state) => state.setTokenSearchQuery)
 
-    const showHiddenTokens = useTokenStore((state) => state.showHiddenTokens)
-
-    const setShowHiddenTokens = useTokenStore((state) => state.setShowHiddenTokens)
+    const setShowHiddenTokens = useViewerPreferencesStore((state) => state.setShowHiddenTokens)
 
     const counts = getTokenCounts(tokens)
 

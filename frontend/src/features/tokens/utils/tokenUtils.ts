@@ -1,26 +1,10 @@
-import type { LexerToken, TokenReport } from "@/types/token"
+import type { LexerToken } from "@/types/token"
 
 export const DEFAULT_CHANNEL = 0
 
 export const HIDDEN_CHANNEL = 99
 
 export const EMPTY_TOKENS: LexerToken[] = []
-
-// --------------------------------------------
-// Current report
-// --------------------------------------------
-
-export function getCurrentTokens(
-    report: TokenReport | undefined,
-
-    content: string,
-): LexerToken[] {
-    if (!report || report.sourceContent !== content) {
-        return EMPTY_TOKENS
-    }
-
-    return report.tokens
-}
 
 // --------------------------------------------
 // Channel label

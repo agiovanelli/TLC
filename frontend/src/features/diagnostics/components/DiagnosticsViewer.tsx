@@ -7,34 +7,25 @@ import { EmptyState } from "@/components/common/EmptyState"
 import { DiagnosticToolbar } from "./DiagnosticToolbar"
 import { DiagnosticTable } from "./DiagnosticTable"
 
-import { useActiveDocument } from "@/hooks/useActiveDocument"
-import { useDiagnosticStore } from "@/stores/diagnosticStore"
+import { useDocumentAnalysis } from "@/hooks/useDocumentAnalysis"
+import { useViewerPreferencesStore } from "@/stores/viewerPreferencesStore"
 
-import { getCurrentDiagnostics, filterDiagnostics, sortDiagnostics } from "../utils/diagnosticUtils"
+import { EMPTY_DIAGNOSTICS, filterDiagnostics, sortDiagnostics } from "../utils/diagnosticUtils"
 
 export function DiagnosticsViewer() {
-    const activeDocument = useActiveDocument()
+    const { activeDocument, report, currentReport, isStale, hasCurrentReport } =
+        useDocumentAnalysis("diagnostics")
 
-    const report = useDiagnosticStore((state) =>
-        activeDocument ? state.reports[activeDocument.id] : undefined,
-    )
+    const { severityFilter, searchQuery } = useViewerPreferencesStore((state) => state.diagnostics)
 
-    const severityFilter = useDiagnosticStore((state) => state.severityFilter)
-
-    const searchQuery = useDiagnosticStore((state) => state.searchQuery)
-
-    const isStale = Boolean(
-        activeDocument && report && report.sourceContent !== activeDocument.content,
-    )
-
-    const diagnostics = getCurrentDiagnostics(report, activeDocument?.content ?? "")
+    const diagnostics = currentReport?.diagnostics ?? EMPTY_DIAGNOSTICS
 
     const visibleDiagnostics = useMemo(
         () => sortDiagnostics(filterDiagnostics(diagnostics, severityFilter, searchQuery)),
         [diagnostics, severityFilter, searchQuery],
     )
 
-    const canFilter = Boolean(activeDocument && report && !isStale && diagnostics.length > 0)
+    const canFilter = hasCurrentReport && diagnostics.length > 0
 
     return (
         <section className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">

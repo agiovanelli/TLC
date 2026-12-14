@@ -1,20 +1,10 @@
 import { useLibraryStore } from "@/stores/libraryStore"
 import { useFunctionStore } from "@/stores/functionStore"
-import { useDiagnosticStore } from "@/stores/diagnosticStore"
-import { useSymbolStore } from "@/stores/symbolStore"
+import { useAnalysisStore } from "@/stores/analysisStore"
 
 import { openFilePicker } from "@/lib/fileUtils"
 
 import type { JarLibrary, LibraryImportError } from "@/types/library"
-
-// --------------------------------------------
-// Invalidate library-dependent reports
-// --------------------------------------------
-
-function invalidateLibraryDependentReports() {
-    useDiagnosticStore.getState().clearAllReports()
-    useSymbolStore.getState().clearAllReports()
-}
 
 // --------------------------------------------
 // Import libraries
@@ -76,7 +66,7 @@ export function importLibraries(files: FileList | File[]) {
     }
 
     if (hasImportedLibraries) {
-        invalidateLibraryDependentReports()
+        useAnalysisStore.getState().invalidateLibraryDependentReports()
     }
 
     useLibraryStore.getState().setImportErrors(errors)
@@ -125,5 +115,5 @@ export function confirmLibraryRemoval() {
 
     state.removeLibrary(libraryId)
 
-    invalidateLibraryDependentReports()
+    useAnalysisStore.getState().invalidateLibraryDependentReports()
 }

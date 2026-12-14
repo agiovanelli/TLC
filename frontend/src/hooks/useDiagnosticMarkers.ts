@@ -5,20 +5,22 @@ import { monaco } from "@/features/editor/monaco/monacoSetup"
 import { getDocumentModel, isWorkspaceModel } from "@/features/editor/monaco/monacoUtils"
 
 import { useDocumentStore } from "@/stores/documentStore"
-import { useDiagnosticStore } from "@/stores/diagnosticStore"
+import { useAnalysisStore } from "@/stores/analysisStore"
 
 import { applyDiagnosticMarkers, clearDiagnosticMarkers } from "@/services/diagnosticService"
 
-import { getCurrentDiagnostics } from "@/features/diagnostics/utils/diagnosticUtils"
+import { getCurrentReport } from "@/lib/analysisUtils"
+
+import { EMPTY_DIAGNOSTICS } from "@/features/diagnostics/utils/diagnosticUtils"
 
 export function useDiagnosticMarkers() {
     const documents = useDocumentStore((state) => state.documents)
 
-    const reports = useDiagnosticStore((state) => state.reports)
+    const reports = useAnalysisStore((state) => state.reports)
 
     useEffect(() => {
         function synchronizeModel(model: monaco.editor.ITextModel) {
-            if (!isWorkspaceModel(model)) {
+            if (!isWorkspaceModel(model) || model.isDisposed()) {
                 return
             }
 
@@ -30,9 +32,9 @@ export function useDiagnosticMarkers() {
                 return
             }
 
-            const report = reports[source.id]
+            const report = getCurrentReport(reports[source.id]?.diagnostics, source)
 
-            const diagnostics = getCurrentDiagnostics(report, source.content)
+            const diagnostics = report?.diagnostics ?? EMPTY_DIAGNOSTICS
 
             applyDiagnosticMarkers(model, diagnostics)
         }

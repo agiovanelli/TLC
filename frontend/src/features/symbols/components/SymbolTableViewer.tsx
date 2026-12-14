@@ -7,34 +7,20 @@ import { EmptyState } from "@/components/common/EmptyState"
 import { SymbolToolbar } from "./SymbolToolbar"
 import { SymbolTable } from "./SymbolTable"
 
-import { useActiveDocument } from "@/hooks/useActiveDocument"
-import { useSymbolStore } from "@/stores/symbolStore"
+import { useDocumentAnalysis } from "@/hooks/useDocumentAnalysis"
+import { useViewerPreferencesStore } from "@/stores/viewerPreferencesStore"
 
-import {
-    getCurrentSymbols,
-    getSymbolScopes,
-    filterSymbols,
-    sortSymbols,
-} from "../utils/symbolUtils"
+import { EMPTY_SYMBOLS, getSymbolScopes, filterSymbols, sortSymbols } from "../utils/symbolUtils"
 
 export function SymbolTableViewer() {
-    const activeDocument = useActiveDocument()
+    const { activeDocument, report, currentReport, isStale, hasCurrentReport } =
+        useDocumentAnalysis("symbols")
 
-    const report = useSymbolStore((state) =>
-        activeDocument ? state.reports[activeDocument.id] : undefined,
+    const { searchQuery, kindFilter, scopeFilter } = useViewerPreferencesStore(
+        (state) => state.symbols,
     )
 
-    const searchQuery = useSymbolStore((state) => state.searchQuery)
-
-    const kindFilter = useSymbolStore((state) => state.kindFilter)
-
-    const scopeFilter = useSymbolStore((state) => state.scopeFilter)
-
-    const isStale = Boolean(
-        activeDocument && report && report.sourceContent !== activeDocument.content,
-    )
-
-    const symbols = getCurrentSymbols(report, activeDocument?.content ?? "")
+    const symbols = currentReport?.symbols ?? EMPTY_SYMBOLS
 
     const visibleSymbols = useMemo(() => {
         const scopes = getSymbolScopes(symbols)
@@ -43,8 +29,6 @@ export function SymbolTableViewer() {
 
         return sortSymbols(filterSymbols(symbols, searchQuery, kindFilter, effectiveScope))
     }, [symbols, searchQuery, kindFilter, scopeFilter])
-
-    const hasCurrentReport = Boolean(activeDocument && report && !isStale)
 
     return (
         <section className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">

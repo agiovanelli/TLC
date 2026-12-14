@@ -3,7 +3,7 @@ import { Table2, RotateCcw } from "lucide-react"
 import { IconButton } from "@/components/common/IconButton"
 import { SearchInput } from "@/components/common/SearchInput"
 
-import { useSymbolStore } from "@/stores/symbolStore"
+import { useViewerPreferencesStore } from "@/stores/viewerPreferencesStore"
 
 import { getSymbolCounts, getSymbolScopes } from "../utils/symbolUtils"
 
@@ -15,19 +15,17 @@ interface SymbolToolbarProps {
 }
 
 export function SymbolToolbar({ symbols, disabled }: SymbolToolbarProps) {
-    const searchQuery = useSymbolStore((state) => state.searchQuery)
+    const { searchQuery, kindFilter, scopeFilter } = useViewerPreferencesStore(
+        (state) => state.symbols,
+    )
 
-    const setSearchQuery = useSymbolStore((state) => state.setSearchQuery)
+    const setSearchQuery = useViewerPreferencesStore((state) => state.setSymbolSearchQuery)
 
-    const kindFilter = useSymbolStore((state) => state.kindFilter)
+    const setKindFilter = useViewerPreferencesStore((state) => state.setKindFilter)
 
-    const setKindFilter = useSymbolStore((state) => state.setKindFilter)
+    const setScopeFilter = useViewerPreferencesStore((state) => state.setScopeFilter)
 
-    const scopeFilter = useSymbolStore((state) => state.scopeFilter)
-
-    const setScopeFilter = useSymbolStore((state) => state.setScopeFilter)
-
-    const resetFilters = useSymbolStore((state) => state.resetFilters)
+    const resetFilters = useViewerPreferencesStore((state) => state.resetSymbolFilters)
 
     const counts = getSymbolCounts(symbols)
     const scopes = getSymbolScopes(symbols)

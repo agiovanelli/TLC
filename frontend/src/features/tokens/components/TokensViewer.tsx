@@ -7,34 +7,23 @@ import { EmptyState } from "@/components/common/EmptyState"
 import { TokenToolbar } from "./TokenToolbar"
 import { TokenTable } from "./TokenTable"
 
-import { useActiveDocument } from "@/hooks/useActiveDocument"
-import { useTokenStore } from "@/stores/tokenStore"
+import { useDocumentAnalysis } from "@/hooks/useDocumentAnalysis"
+import { useViewerPreferencesStore } from "@/stores/viewerPreferencesStore"
 
-import { getCurrentTokens, filterTokens } from "../utils/tokenUtils"
+import { EMPTY_TOKENS, filterTokens } from "../utils/tokenUtils"
 
 export function TokensViewer() {
-    const activeDocument = useActiveDocument()
+    const { activeDocument, report, currentReport, isStale, hasCurrentReport } =
+        useDocumentAnalysis("tokens")
 
-    const report = useTokenStore((state) =>
-        activeDocument ? state.reports[activeDocument.id] : undefined,
-    )
+    const { searchQuery, showHiddenTokens } = useViewerPreferencesStore((state) => state.tokens)
 
-    const searchQuery = useTokenStore((state) => state.searchQuery)
-
-    const showHiddenTokens = useTokenStore((state) => state.showHiddenTokens)
-
-    const isStale = Boolean(
-        activeDocument && report && report.sourceContent !== activeDocument.content,
-    )
-
-    const tokens = getCurrentTokens(report, activeDocument?.content ?? "")
+    const tokens = currentReport?.tokens ?? EMPTY_TOKENS
 
     const visibleTokens = useMemo(
         () => filterTokens(tokens, searchQuery, showHiddenTokens),
         [tokens, searchQuery, showHiddenTokens],
     )
-
-    const hasCurrentReport = Boolean(activeDocument && report && !isStale)
 
     return (
         <section className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">

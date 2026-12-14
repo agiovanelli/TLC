@@ -1,7 +1,5 @@
 import { useDocumentStore } from "@/stores/documentStore"
-import { useDiagnosticStore } from "@/stores/diagnosticStore"
-import { useTokenStore } from "@/stores/tokenStore"
-import { useSymbolStore } from "@/stores/symbolStore"
+import { useAnalysisStore } from "@/stores/analysisStore"
 
 import { getDocumentModel } from "@/features/editor/monaco/monacoUtils"
 
@@ -130,17 +128,13 @@ export function discardAndCloseDocument(id: string) {
 
     state.closeDocument(id)
 
-    // Clear associated analysis reports.
-    useDiagnosticStore.getState().clearReport(id)
-    useTokenStore.getState().clearReport(id)
-    useSymbolStore.getState().clearReport(id)
+    // Clear all analysis reports associated with the document.
+    useAnalysisStore.getState().clearDocumentAnalysis(id)
 
-    // Close pending confirmation dialog.
     if (state.pendingCloseDocumentId === id) {
         state.setPendingCloseDocument(null)
     }
 
-    // Dispose the Monaco model.
     if (!model || model.isDisposed()) {
         return
     }

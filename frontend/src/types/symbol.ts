@@ -1,5 +1,6 @@
 import type { InferredType } from "./language"
 import type { SourceRange } from "./source"
+import type { AnalysisReport } from "./analysis"
 
 export type SymbolKind = "variable" | "input" | "loop-index"
 
@@ -19,8 +20,6 @@ export interface SymbolDescriptor {
     declaration?: SourceRange
 }
 
-export interface SymbolReport {
-    documentId: string
-    sourceContent: string
+export interface SymbolReport extends AnalysisReport {
     symbols: SymbolDescriptor[]
 }
