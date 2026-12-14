@@ -7,6 +7,10 @@ import type { GraphDirection } from "@/types/graph"
 
 import type { DataFlowViewMode } from "@/types/dataFlow"
 
+import type { ExecutionStatusFilter } from "@/types/execution"
+
+import type { CoverageKindFilter, CoverageStatusFilter, ResultsViewMode } from "@/types/coverage"
+
 interface DiagnosticsPreferences {
     searchQuery: string
     severityFilter: DiagnosticFilter
@@ -23,6 +27,24 @@ interface SymbolsPreferences {
     scopeFilter: string | null
 }
 
+interface ResultsPreferences {
+    searchQuery: string
+
+    selectedTestId: string | null
+
+    statusFilter: ExecutionStatusFilter
+}
+
+interface CoveragePreferences {
+    searchQuery: string
+
+    selectedTestId: string | null
+
+    kindFilter: CoverageKindFilter
+
+    statusFilter: CoverageStatusFilter
+}
+
 interface ViewerPreferencesState {
     diagnostics: DiagnosticsPreferences
     tokens: TokensPreferences
@@ -30,6 +52,25 @@ interface ViewerPreferencesState {
     ast: GraphViewerPreferences
     cfg: CFGPreferences
     dataFlow: DataFlowPreferences
+    results: ResultsPreferences
+    resultsViewMode: ResultsViewMode
+    coverage: CoveragePreferences
+
+    setResultsViewMode: (mode: ResultsViewMode) => void
+
+    setCoverageSearchQuery: (query: string) => void
+
+    setCoverageSelectedTest: (testId: string | null) => void
+
+    setCoverageKindFilter: (kind: CoverageKindFilter) => void
+
+    setCoverageStatusFilter: (status: CoverageStatusFilter) => void
+
+    setResultsSearchQuery: (query: string) => void
+
+    setResultsSelectedTest: (testId: string | null) => void
+
+    setResultsStatusFilter: (status: ExecutionStatusFilter) => void
 
     setDataFlowSearchQuery: (query: string) => void
 
@@ -134,6 +175,24 @@ const DEFAULT_DATA_FLOW_PREFERENCES: DataFlowPreferences = {
     viewMode: "graph",
 }
 
+const DEFAULT_RESULTS_PREFERENCES: ResultsPreferences = {
+    searchQuery: "",
+
+    selectedTestId: null,
+
+    statusFilter: "all",
+}
+
+const DEFAULT_COVERAGE_PREFERENCES: CoveragePreferences = {
+    searchQuery: "",
+
+    selectedTestId: null,
+
+    kindFilter: "all",
+
+    statusFilter: "all",
+}
+
 export const useViewerPreferencesStore = create<ViewerPreferencesState>((set) => ({
     diagnostics: DEFAULT_DIAGNOSTICS_PREFERENCES,
 
@@ -151,6 +210,16 @@ export const useViewerPreferencesStore = create<ViewerPreferencesState>((set) =>
 
     dataFlow: {
         ...DEFAULT_DATA_FLOW_PREFERENCES,
+    },
+
+    results: {
+        ...DEFAULT_RESULTS_PREFERENCES,
+    },
+
+    resultsViewMode: "execution",
+
+    coverage: {
+        ...DEFAULT_COVERAGE_PREFERENCES,
     },
 
     setDiagnosticSearchQuery: (query) =>
@@ -318,6 +387,67 @@ export const useViewerPreferencesStore = create<ViewerPreferencesState>((set) =>
             dataFlow: {
                 ...state.dataFlow,
                 viewMode: mode,
+            },
+        })),
+
+    setResultsSearchQuery: (query) =>
+        set((state) => ({
+            results: {
+                ...state.results,
+                searchQuery: query,
+            },
+        })),
+
+    setResultsSelectedTest: (testId) =>
+        set((state) => ({
+            results: {
+                ...state.results,
+                selectedTestId: testId,
+            },
+        })),
+
+    setResultsStatusFilter: (status) =>
+        set((state) => ({
+            results: {
+                ...state.results,
+                statusFilter: status,
+            },
+        })),
+
+    setResultsViewMode: (mode) =>
+        set({
+            resultsViewMode: mode,
+        }),
+
+    setCoverageSearchQuery: (query) =>
+        set((state) => ({
+            coverage: {
+                ...state.coverage,
+                searchQuery: query,
+            },
+        })),
+
+    setCoverageSelectedTest: (testId) =>
+        set((state) => ({
+            coverage: {
+                ...state.coverage,
+                selectedTestId: testId,
+            },
+        })),
+
+    setCoverageKindFilter: (kind) =>
+        set((state) => ({
+            coverage: {
+                ...state.coverage,
+                kindFilter: kind,
+            },
+        })),
+
+    setCoverageStatusFilter: (status) =>
+        set((state) => ({
+            coverage: {
+                ...state.coverage,
+                statusFilter: status,
             },
         })),
 }))

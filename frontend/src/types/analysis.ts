@@ -6,6 +6,8 @@ import type { CFGReport } from "./cfg"
 import type { DataFlowReport } from "./dataFlow"
 import type { TestDefinitionReport } from "./test"
 import type { GenerationReport } from "./generation"
+import type { ExecutionReport } from "./execution"
+import type { CoverageReport } from "./coverage"
 
 export interface AnalysisReport {
     documentId: string
@@ -21,6 +23,8 @@ export interface AnalysisReportMap {
     "data-flow": DataFlowReport
     tests: TestDefinitionReport
     generation: GenerationReport
+    execution: ExecutionReport
+    coverage: CoverageReport
 }
 
 export type AnalysisKind = keyof AnalysisReportMap

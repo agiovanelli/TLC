@@ -31,6 +31,8 @@ import { CFGViewer } from "@/features/cfg/components/CFGViewer"
 
 import { DataFlowViewer } from "@/features/data-flow/components/DataFlowViewer"
 
+import { ResultsPanel } from "@/features/results/components/ResultsPanel"
+
 interface AnalysisItem {
     id: AnalysisTab
     label: string
@@ -87,6 +89,7 @@ const analysisTabs: AnalysisItem[] = [
         label: "Results",
         icon: FlaskConical,
         message: "No test results available",
+        viewer: ResultsPanel,
     },
 ]
 
