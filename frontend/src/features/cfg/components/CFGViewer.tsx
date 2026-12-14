@@ -14,7 +14,7 @@ import { useViewerPreferencesStore } from "@/stores/viewerPreferencesStore"
 
 import { searchGraphNodes } from "@/lib/graphUtils"
 
-import { CFGTestSelector } from "./CFGTestSelector"
+import { TestSelector } from "@/components/analysis/TestSelector"
 
 import { createCFGGraphModel, getCFGNodeDetails } from "../utils/cfgUtils"
 
@@ -108,8 +108,10 @@ export function CFGViewer() {
 
                     disabled={!hasCurrentReport || graph.nodes.length === 0}
                 >
-                    <CFGTestSelector
-                        graphs={graphs}
+                    <div className="h-4 w-px bg-border" />
+
+                    <TestSelector
+                        tests={graphs}
                         selectedTestId={effectiveTestId}
                         onSelect={setSelectedTest}
                         disabled={!hasCurrentReport}

@@ -29,6 +29,8 @@ import { ASTViewer } from "@/features/ast/components/ASTViewer"
 
 import { CFGViewer } from "@/features/cfg/components/CFGViewer"
 
+import { DataFlowViewer } from "@/features/data-flow/components/DataFlowViewer"
+
 interface AnalysisItem {
     id: AnalysisTab
     label: string
@@ -77,7 +79,8 @@ const analysisTabs: AnalysisItem[] = [
         id: "data-flow",
         label: "Data Flow",
         icon: Workflow,
-        message: "No data-flow analysis available",
+        message: "No data flow analysis available",
+        viewer: DataFlowViewer,
     },
     {
         id: "results",

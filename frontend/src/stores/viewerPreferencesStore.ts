@@ -5,6 +5,8 @@ import type { SymbolKindFilter } from "@/types/symbol"
 
 import type { GraphDirection } from "@/types/graph"
 
+import type { DataFlowViewMode } from "@/types/dataFlow"
+
 interface DiagnosticsPreferences {
     searchQuery: string
     severityFilter: DiagnosticFilter
@@ -27,6 +29,19 @@ interface ViewerPreferencesState {
     symbols: SymbolsPreferences
     ast: GraphViewerPreferences
     cfg: CFGPreferences
+    dataFlow: DataFlowPreferences
+
+    setDataFlowSearchQuery: (query: string) => void
+
+    setDataFlowDirection: (direction: GraphDirection) => void
+
+    setDataFlowShowMinimap: (show: boolean) => void
+
+    setDataFlowSelectedTest: (testId: string | null) => void
+
+    setDataFlowSelectedSymbol: (symbolId: string | null) => void
+
+    setDataFlowViewMode: (mode: DataFlowViewMode) => void
 
     setDiagnosticSearchQuery: (query: string) => void
 
@@ -71,6 +86,14 @@ interface CFGPreferences extends GraphViewerPreferences {
     selectedTestId: string | null
 }
 
+interface DataFlowPreferences extends GraphViewerPreferences {
+    selectedTestId: string | null
+
+    selectedSymbolId: string | null
+
+    viewMode: DataFlowViewMode
+}
+
 const DEFAULT_DIAGNOSTICS_PREFERENCES: DiagnosticsPreferences = {
     searchQuery: "",
     severityFilter: "all",
@@ -101,6 +124,16 @@ const DEFAULT_CFG_PREFERENCES: CFGPreferences = {
     selectedTestId: null,
 }
 
+const DEFAULT_DATA_FLOW_PREFERENCES: DataFlowPreferences = {
+    ...DEFAULT_GRAPH_PREFERENCES,
+
+    selectedTestId: null,
+
+    selectedSymbolId: null,
+
+    viewMode: "graph",
+}
+
 export const useViewerPreferencesStore = create<ViewerPreferencesState>((set) => ({
     diagnostics: DEFAULT_DIAGNOSTICS_PREFERENCES,
 
@@ -114,6 +147,10 @@ export const useViewerPreferencesStore = create<ViewerPreferencesState>((set) =>
 
     cfg: {
         ...DEFAULT_CFG_PREFERENCES,
+    },
+
+    dataFlow: {
+        ...DEFAULT_DATA_FLOW_PREFERENCES,
     },
 
     setDiagnosticSearchQuery: (query) =>
@@ -230,6 +267,57 @@ export const useViewerPreferencesStore = create<ViewerPreferencesState>((set) =>
             cfg: {
                 ...state.cfg,
                 selectedTestId: testId,
+            },
+        })),
+
+    setDataFlowSearchQuery: (query) =>
+        set((state) => ({
+            dataFlow: {
+                ...state.dataFlow,
+                searchQuery: query,
+            },
+        })),
+
+    setDataFlowDirection: (direction) =>
+        set((state) => ({
+            dataFlow: {
+                ...state.dataFlow,
+                direction,
+            },
+        })),
+
+    setDataFlowShowMinimap: (show) =>
+        set((state) => ({
+            dataFlow: {
+                ...state.dataFlow,
+                showMinimap: show,
+            },
+        })),
+
+    setDataFlowSelectedTest: (testId) =>
+        set((state) => ({
+            dataFlow: {
+                ...state.dataFlow,
+
+                selectedTestId: testId,
+
+                selectedSymbolId: null,
+            },
+        })),
+
+    setDataFlowSelectedSymbol: (symbolId) =>
+        set((state) => ({
+            dataFlow: {
+                ...state.dataFlow,
+                selectedSymbolId: symbolId,
+            },
+        })),
+
+    setDataFlowViewMode: (mode) =>
+        set((state) => ({
+            dataFlow: {
+                ...state.dataFlow,
+                viewMode: mode,
             },
         })),
 }))

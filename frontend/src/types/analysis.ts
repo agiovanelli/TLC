@@ -3,9 +3,11 @@ import type { TokenReport } from "./token"
 import type { SymbolReport } from "./symbol"
 import type { ASTReport } from "./ast"
 import type { CFGReport } from "./cfg"
+import type { DataFlowReport } from "./dataFlow"
 
 export interface AnalysisReport {
     documentId: string
+
     sourceContent: string
 }
 
@@ -19,6 +21,8 @@ export interface AnalysisReportMap {
     ast: ASTReport
 
     cfg: CFGReport
+
+    "data-flow": DataFlowReport
 }
 
 export type AnalysisKind = keyof AnalysisReportMap
