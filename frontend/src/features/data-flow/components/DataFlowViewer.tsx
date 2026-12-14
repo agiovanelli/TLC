@@ -8,6 +8,7 @@ import { AnalysisFooter } from "@/components/analysis/AnalysisFooter"
 import { GraphInspector } from "@/components/graph/GraphInspector"
 
 import { useDocumentAnalysis } from "@/hooks/useDocumentAnalysis"
+import { useGraphCoverage } from "@/hooks/useGraphCoverage"
 
 import { useViewerPreferencesStore } from "@/stores/viewerPreferencesStore"
 
@@ -35,8 +36,15 @@ export function DataFlowViewer() {
     const { activeDocument, report, currentReport, isStale, hasCurrentReport } =
         useDocumentAnalysis("data-flow")
 
-    const { searchQuery, direction, showMinimap, selectedTestId, selectedSymbolId, viewMode } =
-        useViewerPreferencesStore((state) => state.dataFlow)
+    const {
+        searchQuery,
+        direction,
+        showMinimap,
+        selectedTestId,
+        selectedSymbolId,
+        viewMode,
+        showCoverage,
+    } = useViewerPreferencesStore((state) => state.dataFlow)
 
     const setSearchQuery = useViewerPreferencesStore((state) => state.setDataFlowSearchQuery)
 
@@ -50,9 +58,13 @@ export function DataFlowViewer() {
 
     const setViewMode = useViewerPreferencesStore((state) => state.setDataFlowViewMode)
 
+    const setShowCoverage = useViewerPreferencesStore((state) => state.setDataFlowShowCoverage)
+
     const tests = currentReport?.tests ?? EMPTY_TESTS
 
     const selectedTest = tests.find((test) => test.testId === selectedTestId) ?? tests[0]
+
+    const coverage = useGraphCoverage(selectedTest?.testId ?? null, "DEF_USE")
 
     const variables = selectedTest?.variables ?? EMPTY_VARIABLES
 
@@ -70,6 +82,9 @@ export function DataFlowViewer() {
     )
 
     const { graph, chainRows } = model
+
+    const coverageAvailable =
+        coverage.available && graph.edges.some((edge) => coverage.overlay?.edges.has(edge.id))
 
     const highlightedNodeIds = useMemo(
         () => (viewMode === "graph" ? searchGraphNodes(graph, searchQuery) : undefined),
@@ -142,79 +157,63 @@ export function DataFlowViewer() {
     return (
         <AnalysisViewer
             hasDocument={Boolean(activeDocument)}
-
             hasReport={Boolean(report)}
-
             isStale={isStale}
-
             isEmpty={totalCount === 0}
-
             hasMatchingItems={viewMode === "graph" || visibleCount > 0}
 
             noDocumentMessage={{
                 title: "No document selected",
-
                 description: "Open or create a source file to view its data flow analysis.",
             }}
 
             noReportMessage={{
                 icon: Workflow,
-
                 title: "No data flow analysis available",
-
                 description: "Analyze the source document to discover definitions and uses.",
             }}
 
             emptyMessage={{
                 icon: Workflow,
-
                 title: "No data flow results",
-
                 description: "No results are available for the selected test, variable and view.",
             }}
 
             noMatchesMessage={{
                 title: "No matching results",
-
                 description: "Try changing your search or filters.",
             }}
 
             toolbar={
                 <DataFlowToolbar
                     tests={tests}
-
                     selectedTestId={selectedTest?.testId ?? null}
-
                     onTestSelect={setSelectedTest}
 
                     variables={variables}
-
                     selectedSymbolId={effectiveSymbolId}
-
                     onSymbolSelect={setSelectedSymbol}
 
                     viewMode={viewMode}
-
                     onViewModeChange={setViewMode}
 
                     direction={direction}
-
                     onDirectionChange={setDirection}
 
                     showMinimap={showMinimap}
-
                     onShowMinimapChange={setShowMinimap}
 
-                    searchQuery={searchQuery}
+                    showCoverage={showCoverage}
+                    coverageAvailable={coverageAvailable}
+                    onShowCoverageChange={setShowCoverage}
 
+                    searchQuery={searchQuery}
                     onSearchQueryChange={setSearchQuery}
 
                     nodeCount={graph.nodes.length}
-
                     edgeCount={graph.edges.length}
 
                     chainCount={chainRows.length}
-
                     blockCount={blocks.length}
 
                     disabled={!hasCurrentReport}
@@ -224,11 +223,8 @@ export function DataFlowViewer() {
             footer={
                 <AnalysisFooter
                     documentName={activeDocument?.name ?? ""}
-
                     visibleCount={visibleCount}
-
                     totalCount={totalCount}
-
                     itemLabel={itemLabel}
                 />
             }
@@ -238,26 +234,20 @@ export function DataFlowViewer() {
                     key={JSON.stringify([currentReport.documentId, selectedTest.testId])}
 
                     graph={graph}
-
                     direction={direction}
-
                     showMinimap={showMinimap}
-
                     highlightedNodeIds={highlightedNodeIds}
-
                     getNodeDetails={getNodeDetails}
+
+                    coverageOverlay={
+                        showCoverage && coverageAvailable ? coverage.overlay : undefined
+                    }
                 />
             )}
 
             {viewMode === "chains" && <DataFlowChainsTable chains={visibleChains} />}
 
-            {viewMode === "blocks" && (
-                <DataFlowBlocksTable
-                    blocks={visibleBlocks}
-
-                    model={model}
-                />
-            )}
+            {viewMode === "blocks" && <DataFlowBlocksTable blocks={visibleBlocks} model={model} />}
         </AnalysisViewer>
     )
 }

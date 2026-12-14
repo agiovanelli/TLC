@@ -7,9 +7,9 @@ import type { GraphDirection } from "@/types/graph"
 
 import type { DataFlowViewMode } from "@/types/dataFlow"
 
-import type { ExecutionStatusFilter } from "@/types/execution"
-
 import type { CoverageKindFilter, CoverageStatusFilter, ResultsViewMode } from "@/types/coverage"
+
+import type { ExecutionStatusFilter, ExecutionInspection } from "@/types/execution"
 
 interface DiagnosticsPreferences {
     searchQuery: string
@@ -55,6 +55,11 @@ interface ViewerPreferencesState {
     results: ResultsPreferences
     resultsViewMode: ResultsViewMode
     coverage: CoveragePreferences
+    executionInspection: ExecutionInspection | null
+
+    setExecutionInspection: (inspection: ExecutionInspection | null) => void
+
+    inspectExecutionCase: (inspection: ExecutionInspection) => void
 
     setResultsViewMode: (mode: ResultsViewMode) => void
 
@@ -113,26 +118,28 @@ interface ViewerPreferencesState {
     setCFGShowMinimap: (show: boolean) => void
 
     setCFGSelectedTest: (testId: string | null) => void
+
+    setCFGShowCoverage: (showCoverage: boolean) => void
+
+    setDataFlowShowCoverage: (showCoverage: boolean) => void
 }
 
 interface GraphViewerPreferences {
     searchQuery: string
-
     direction: GraphDirection
-
     showMinimap: boolean
 }
 
 interface CFGPreferences extends GraphViewerPreferences {
     selectedTestId: string | null
+    showCoverage: boolean
 }
 
 interface DataFlowPreferences extends GraphViewerPreferences {
     selectedTestId: string | null
-
     selectedSymbolId: string | null
-
     viewMode: DataFlowViewMode
+    showCoverage: boolean
 }
 
 const DEFAULT_DIAGNOSTICS_PREFERENCES: DiagnosticsPreferences = {
@@ -161,18 +168,16 @@ const DEFAULT_GRAPH_PREFERENCES: GraphViewerPreferences = {
 
 const DEFAULT_CFG_PREFERENCES: CFGPreferences = {
     ...DEFAULT_GRAPH_PREFERENCES,
-
     selectedTestId: null,
+    showCoverage: false,
 }
 
 const DEFAULT_DATA_FLOW_PREFERENCES: DataFlowPreferences = {
     ...DEFAULT_GRAPH_PREFERENCES,
-
     selectedTestId: null,
-
     selectedSymbolId: null,
-
     viewMode: "graph",
+    showCoverage: false,
 }
 
 const DEFAULT_RESULTS_PREFERENCES: ResultsPreferences = {
@@ -221,6 +226,8 @@ export const useViewerPreferencesStore = create<ViewerPreferencesState>((set) =>
     coverage: {
         ...DEFAULT_COVERAGE_PREFERENCES,
     },
+
+    executionInspection: null,
 
     setDiagnosticSearchQuery: (query) =>
         set((state) => ({
@@ -448,6 +455,44 @@ export const useViewerPreferencesStore = create<ViewerPreferencesState>((set) =>
             coverage: {
                 ...state.coverage,
                 statusFilter: status,
+            },
+        })),
+
+    setExecutionInspection: (inspection) =>
+        set({
+            executionInspection: inspection,
+        }),
+
+    inspectExecutionCase: (inspection) =>
+        set((state) => ({
+            executionInspection: inspection,
+
+            resultsViewMode: "execution",
+
+            results: {
+                ...state.results,
+
+                selectedTestId: inspection.testId,
+
+                statusFilter: "all",
+
+                searchQuery: "",
+            },
+        })),
+
+    setCFGShowCoverage: (showCoverage) =>
+        set((state) => ({
+            cfg: {
+                ...state.cfg,
+                showCoverage,
+            },
+        })),
+
+    setDataFlowShowCoverage: (showCoverage) =>
+        set((state) => ({
+            dataFlow: {
+                ...state.dataFlow,
+                showCoverage,
             },
         })),
 }))

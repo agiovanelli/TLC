@@ -5,6 +5,8 @@ import { GraphNodeDetails } from "./GraphNodeDetails"
 
 import { revealSourceRange } from "@/services/editorService"
 
+import type { GraphCoverageOverlay } from "@/types/graphCoverage"
+
 import type {
     GraphDescriptor,
     GraphDirection,
@@ -16,21 +18,16 @@ import type { GraphNodeDetailsDescriptor } from "@/types/graphDetails"
 
 interface GraphInspectorProps {
     graph: GraphDescriptor
-
     direction: GraphDirection
-
     showMinimap: boolean
-
     highlightedNodeIds?: ReadonlySet<string>
-
     getNodeDetails: (nodeId: string) => GraphNodeDetailsDescriptor | undefined
+    coverageOverlay?: GraphCoverageOverlay
 }
 
 interface GraphSelection {
     graph: GraphDescriptor
-
     nodeId: string
-
     focusRequest: GraphFocusRequest | null
 }
 
@@ -40,6 +37,7 @@ export function GraphInspector({
     showMinimap,
     highlightedNodeIds,
     getNodeDetails,
+    coverageOverlay,
 }: GraphInspectorProps) {
     const [selection, setSelection] = useState<GraphSelection | null>(null)
 
@@ -103,6 +101,7 @@ export function GraphInspector({
                 focusRequest={validSelection?.focusRequest ?? null}
                 onNodeSelect={handleNodeSelect}
                 onNodeNavigate={handleNodeNavigate}
+                coverageOverlay={coverageOverlay}
             />
 
             {details && (

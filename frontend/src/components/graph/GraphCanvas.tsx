@@ -21,8 +21,9 @@ import { useTheme } from "@/hooks/useTheme"
 import { useGraphLayout } from "@/hooks/useGraphLayout"
 
 import { GraphNode, type GraphFlowNode } from "./GraphNode"
-
 import { GraphViewportFocus } from "./GraphViewportFocus"
+
+import type { GraphCoverageOverlay } from "@/types/graphCoverage"
 
 import type {
     GraphDescriptor,
@@ -45,20 +46,14 @@ const edgeColors: Record<GraphEdgeTone, string> = {
 
 interface GraphCanvasProps {
     graph: GraphDescriptor
-
     direction: GraphDirection
-
     showMinimap?: boolean
-
     selectedNodeId?: string | null
-
     highlightedNodeIds?: ReadonlySet<string>
-
     focusRequest?: GraphFocusRequest | null
-
     onNodeSelect?: (node: GraphNodeDescriptor | null) => void
-
     onNodeNavigate?: (node: GraphNodeDescriptor) => void
+    coverageOverlay?: GraphCoverageOverlay
 }
 
 export function GraphCanvas({
@@ -70,6 +65,7 @@ export function GraphCanvas({
     focusRequest = null,
     onNodeSelect,
     onNodeNavigate,
+    coverageOverlay,
 }: GraphCanvasProps) {
     const { resolvedTheme } = useTheme()
 
@@ -82,7 +78,10 @@ export function GraphCanvas({
 
                 type: "analysis-node",
 
-                position: layout?.positions[descriptor.id] ?? { x: 0, y: 0 },
+                position: layout?.positions[descriptor.id] ?? {
+                    x: 0,
+                    y: 0,
+                },
 
                 selected: descriptor.id === selectedNodeId,
 
@@ -105,52 +104,76 @@ export function GraphCanvas({
         [graph, layout, direction, selectedNodeId, highlightedNodeIds],
     )
 
-    const edges = useMemo<Edge[]>(
-        () =>
-            graph.edges.map((edge) => {
-                const tone = edge.tone ?? "default"
+    const edges: Edge[] = graph.edges.map((edge) => {
+        const tone = edge.tone ?? "default"
 
-                const color = edgeColors[tone]
+        const coverageStatus = coverageOverlay?.edges.get(edge.id)
 
-                return {
-                    id: edge.id,
+        const staticColor = edgeColors[tone]
 
-                    source: edge.source,
-                    target: edge.target,
+        const color =
+            coverageStatus === "covered"
+                ? "var(--success)"
+                : coverageStatus === "uncovered"
+                  ? "var(--error)"
+                  : coverageOverlay
+                    ? "var(--muted-foreground)"
+                    : staticColor
 
-                    label: edge.label,
+        const strokeWidth = coverageStatus ? 2.5 : 1.5
 
-                    type: "smoothstep",
+        const strokeDasharray =
+            coverageStatus === "uncovered"
+                ? "5 3"
+                : coverageStatus === "covered"
+                  ? undefined
+                  : tone === "loop"
+                    ? "6 4"
+                    : undefined
 
-                    selectable: false,
-                    deletable: false,
-                    reconnectable: false,
+        const label =
+            coverageStatus === "covered"
+                ? `${edge.label ?? ""} ✓`.trim()
+                : coverageStatus === "uncovered"
+                  ? `${edge.label ?? ""} ×`.trim()
+                  : edge.label
 
-                    markerEnd: {
-                        type: MarkerType.ArrowClosed,
-                        color,
-                    },
+        return {
+            id: edge.id,
 
-                    style: {
-                        stroke: color,
-                        strokeWidth: 1.5,
+            source: edge.source,
+            target: edge.target,
 
-                        strokeDasharray: tone === "loop" ? "6 4" : undefined,
-                    },
+            label,
 
-                    labelStyle: {
-                        fill: color,
-                        fontSize: 10,
-                        fontWeight: 600,
-                    },
+            type: "smoothstep",
 
-                    labelBgStyle: {
-                        fill: "var(--background)",
-                    },
-                }
-            }),
-        [graph.edges],
-    )
+            selectable: false,
+            deletable: false,
+            reconnectable: false,
+
+            markerEnd: {
+                type: MarkerType.ArrowClosed,
+                color,
+            },
+
+            style: {
+                stroke: color,
+                strokeWidth,
+                strokeDasharray,
+            },
+
+            labelStyle: {
+                fill: color,
+                fontSize: 10,
+                fontWeight: 600,
+            },
+
+            labelBgStyle: {
+                fill: "var(--background)",
+            },
+        }
+    })
 
     const handleNodesChange: OnNodesChange<GraphFlowNode> = useCallback(
         (changes) => {
@@ -165,6 +188,7 @@ export function GraphCanvas({
 
                 if (node) {
                     onNodeSelect?.(node)
+
                     return
                 }
             }
@@ -210,36 +234,24 @@ export function GraphCanvas({
                 edges={edges}
                 nodeTypes={nodeTypes}
                 onNodesChange={handleNodesChange}
-
                 forceColorMode={resolvedTheme}
-
                 fitView
                 fitViewOptions={{
                     padding: "20%",
                     maxZoom: 1.25,
                 }}
-
                 minZoom={0.05}
                 maxZoom={3}
-
                 nodesDraggable={false}
                 nodesConnectable={false}
-
                 edgesReconnectable={false}
-
                 deleteKeyCode={null}
-
                 multiSelectionKeyCode={null}
                 selectionKeyCode={null}
-
                 onPaneClick={() => onNodeSelect?.(null)}
-
                 onNodeClick={(_, node) => onNodeSelect?.(node.data.descriptor)}
-
                 onNodeDoubleClick={(_, node) => onNodeNavigate?.(node.data.descriptor)}
-
                 zoomOnDoubleClick={false}
-
                 proOptions={{
                     hideAttribution: false,
                 }}

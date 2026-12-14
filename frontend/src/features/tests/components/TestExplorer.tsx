@@ -15,6 +15,10 @@ import { SearchInput } from "@/components/common/SearchInput"
 
 import { GenerationSettings } from "@/features/generation/components/GenerationSettings"
 import { GeneratedCaseDetails } from "@/features/generation/components/GeneratedCaseDetails"
+import { TestExecutionSummary } from "@/features/results/components/TestExecutionSummary"
+import { CaseExecutionSummary } from "@/features/results/components/CaseExecutionSummary"
+
+import { getCaseExecutionResult } from "@/features/results/utils/resultUtils"
 
 import {
     GENERATION_STRATEGY_LABELS,
@@ -133,6 +137,24 @@ export function TestExplorer() {
 
     const setCFGSelectedTest = useViewerPreferencesStore((state) => state.setCFGSelectedTest)
 
+    const setResultsViewMode = useViewerPreferencesStore((state) => state.setResultsViewMode)
+
+    const setResultsSelectedTest = useViewerPreferencesStore(
+        (state) => state.setResultsSelectedTest,
+    )
+
+    const setResultsStatusFilter = useViewerPreferencesStore(
+        (state) => state.setResultsStatusFilter,
+    )
+
+    const setResultsSearchQuery = useViewerPreferencesStore((state) => state.setResultsSearchQuery)
+
+    const setExecutionInspection = useViewerPreferencesStore(
+        (state) => state.setExecutionInspection,
+    )
+
+    const inspectExecutionCase = useViewerPreferencesStore((state) => state.inspectExecutionCase)
+
     const setDataFlowSelectedTest = useViewerPreferencesStore(
         (state) => state.setDataFlowSelectedTest,
     )
@@ -230,6 +252,21 @@ export function TestExplorer() {
         selection?.kind === "case" && generationReport?.generationId === selection.generationId
             ? generationResult?.cases.find((testCase) => testCase === selection.testCase)
             : undefined
+
+    const executionReport = selectedGroup?.executionReport
+
+    const selectedExecutionStatistics = selectedEntry?.executionStatistics
+
+    const selectedExecutionResult =
+        selectedGroup && selectedTest && selectedCase
+            ? getCaseExecutionResult(
+                  selectedGroup.executionResults,
+                  selectedTest.testId,
+                  selectedCase.caseId,
+              )
+            : undefined
+
+    const hasExecution = Boolean(executionReport)
 
     const selectedTestKey =
         selection?.kind === "test" && selectedGroup && selectedTest
@@ -387,6 +424,50 @@ export function TestExplorer() {
         openAnalysisTab("data-flow")
     }
 
+    function openTestResults() {
+        if (!selectedDocument || !selectedTest || !executionReport) {
+            return
+        }
+
+        setActiveDocument(selectedDocument.id)
+
+        setResultsSelectedTest(selectedTest.testId)
+
+        setResultsStatusFilter("all")
+
+        setResultsSearchQuery("")
+
+        setExecutionInspection(null)
+
+        setResultsViewMode("execution")
+
+        openAnalysisTab("results")
+    }
+
+    function openCaseResults() {
+        if (
+            !selectedDocument ||
+            !selectedTest ||
+            !selectedCase ||
+            !generationReport ||
+            !executionReport
+        ) {
+            return
+        }
+
+        setActiveDocument(selectedDocument.id)
+
+        inspectExecutionCase({
+            documentId: selectedDocument.id,
+            generationId: generationReport.generationId,
+            executionId: executionReport.executionId,
+            testId: selectedTest.testId,
+            caseId: selectedCase.caseId,
+        })
+
+        openAnalysisTab("results")
+    }
+
     return (
         <div className="flex w-full min-w-0 flex-col overflow-hidden">
             <div className="space-y-2 border-b p-2">
@@ -501,18 +582,35 @@ export function TestExplorer() {
                     {generationReport && generationResult && (
                         <GenerationSummary report={generationReport} result={generationResult} />
                     )}
+
+                    {selectedExecutionStatistics && (
+                        <TestExecutionSummary
+                            statistics={selectedExecutionStatistics}
+                            hasExecution={hasExecution}
+                            onOpenResults={openTestResults}
+                        />
+                    )}
                 </>
             )}
 
             {selection?.kind === "case" && selectedGroup && selectedTest && selectedCase && (
-                <GeneratedCaseDetails
-                    testCase={selectedCase}
-                    testName={selectedTest.testName}
-                    documentName={selectedGroup.documentName}
-                    objectivesById={objectivesById}
-                    isActiveDocument={isActiveDocument}
-                    onClose={() => setSelection(null)}
-                />
+                <>
+                    <GeneratedCaseDetails
+                        testCase={selectedCase}
+                        testName={selectedTest.testName}
+                        documentName={selectedGroup.documentName}
+                        objectivesById={objectivesById}
+                        isActiveDocument={isActiveDocument}
+                        onClose={() => setSelection(null)}
+                    />
+
+                    <CaseExecutionSummary
+                        result={selectedExecutionResult}
+                        hasExecution={hasExecution}
+                        isActiveDocument={isActiveDocument}
+                        onOpenResults={openCaseResults}
+                    />
+                </>
             )}
         </div>
     )

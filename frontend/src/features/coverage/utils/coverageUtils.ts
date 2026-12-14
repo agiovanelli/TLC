@@ -12,6 +12,11 @@ import type { GenerationReport } from "@/types/generation"
 
 import { isExecutionForGeneration } from "@/features/results/utils/resultUtils"
 
+import type {
+    GraphCoverageOverlay,
+    GraphCoverageStatus,
+} from "@/types/graphCoverage"
+
 export const COVERAGE_KIND_LABELS: Record<CoverageKind, string> = {
     STATEMENT: "Statement coverage",
     BRANCH: "Branch coverage",
@@ -208,4 +213,48 @@ export function formatCoveragePercentage(
     }
 
     return `${Number(percentage.toFixed(1))}%`
+}
+
+export function createGraphCoverageOverlay(
+    report: CoverageReport,
+    testId: string,
+    kind: "BRANCH" | "DEF_USE",
+): GraphCoverageOverlay | undefined {
+    const test = report.tests.find(
+        (item) => item.testId === testId,
+    )
+
+    const metric = test?.metrics.find(
+        (item) => item.kind === kind,
+    )
+
+    if (!metric) {
+        return undefined
+    }
+
+    const edges = new Map<string, GraphCoverageStatus>()
+
+    for (const target of metric.targets) {
+        if (!target.targetId) {
+            continue
+        }
+
+        const previous = edges.get(target.targetId)
+
+        const covered =
+            target.covered || previous === "covered"
+
+        edges.set(
+            target.targetId,
+            covered ? "covered" : "uncovered",
+        )
+    }
+
+    if (edges.size === 0) {
+        return undefined
+    }
+
+    return {
+        edges,
+    }
 }

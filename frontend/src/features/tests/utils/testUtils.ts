@@ -9,16 +9,37 @@ import type { TestDefinition, IntegerInputDomain } from "@/types/test"
 
 import type { GeneratedTestCase, GenerationReport, TestGenerationResult } from "@/types/generation"
 
+import {
+    createExecutionResultIndex,
+    getTestExecutionRows,
+    getExecutionStatistics,
+    isExecutionForGeneration,
+    type ExecutionStatistics,
+} from "@/features/results/utils/resultUtils"
+
+import type { ExecutionReport, CaseExecutionResult } from "@/types/execution"
+
 export interface TestTreeEntry {
     definition: TestDefinition
+
     generation?: TestGenerationResult
+
     visibleCases: readonly GeneratedTestCase[]
+
+    executionStatistics: ExecutionStatistics
 }
 
 export interface TestDocumentGroup {
     documentId: string
+
     documentName: string
+
     generationReport?: GenerationReport
+
+    executionReport?: ExecutionReport
+
+    executionResults: ReadonlyMap<string, CaseExecutionResult>
+
     tests: TestTreeEntry[]
 }
 
@@ -56,6 +77,17 @@ export function getTestDocumentGroups(
 
         const generationReport = getCurrentReport(analysis?.generation, document)
 
+        const currentExecutionReport = getCurrentReport(analysis?.execution, document)
+
+        const executionReport =
+            generationReport &&
+            currentExecutionReport &&
+            isExecutionForGeneration(currentExecutionReport, generationReport)
+                ? currentExecutionReport
+                : undefined
+
+        const executionResults = createExecutionResultIndex(generationReport, executionReport)
+
         const generationByTestId = new Map(
             generationReport?.tests.map((result) => [result.testId, result] as const),
         )
@@ -63,17 +95,35 @@ export function getTestDocumentGroups(
         const tests = report.tests.map((definition) => {
             const generation = generationByTestId.get(definition.testId)
 
+            const cases = generation?.cases ?? []
+
+            const executionRows = getTestExecutionRows(
+                definition.testId,
+                definition.testName,
+                cases,
+                executionResults,
+            )
+
             return {
                 definition,
                 generation,
-                visibleCases: generation?.cases ?? [],
+                visibleCases: cases,
+
+                executionStatistics: getExecutionStatistics(executionRows),
             }
         })
 
         groups.push({
             documentId: document.id,
+
             documentName: document.name,
+
             generationReport,
+
+            executionReport,
+
+            executionResults,
+
             tests,
         })
     }

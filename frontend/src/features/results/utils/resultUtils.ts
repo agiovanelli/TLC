@@ -84,32 +84,10 @@ export function createExecutionRows(
         return []
     }
 
-    const resultsByKey = new Map(
-        execution.results.map(
-            (result) => [getGeneratedCaseKey(result.testId, result.caseId), result] as const,
-        ),
-    )
+    const resultsByKey = createExecutionResultIndex(generation, execution)
 
     return generation.tests.flatMap((test) =>
-        test.cases.map((testCase) => {
-            const key = getGeneratedCaseKey(test.testId, testCase.caseId)
-
-            const result = resultsByKey.get(key)
-
-            return {
-                key,
-
-                testId: test.testId,
-
-                testName: test.testName,
-
-                testCase,
-
-                status: result?.status ?? "NOT_EXECUTED",
-
-                result,
-            }
-        }),
+        getTestExecutionRows(test.testId, test.testName, test.cases, resultsByKey),
     )
 }
 
@@ -249,4 +227,103 @@ export function formatDuration(durationMs: number | undefined): string {
 
 export function getPassedAssertionCount(assertions: readonly AssertionResult[]): number {
     return assertions.reduce((count, assertion) => count + (assertion.status === "PASS" ? 1 : 0), 0)
+}
+
+export function createExecutionResultIndex(
+    generation: GenerationReport | undefined,
+    execution: ExecutionReport | undefined,
+): ReadonlyMap<string, CaseExecutionResult> {
+    if (!generation || !execution || !isExecutionForGeneration(execution, generation)) {
+        return new Map()
+    }
+
+    return new Map(
+        execution.results.map(
+            (result) => [getGeneratedCaseKey(result.testId, result.caseId), result] as const,
+        ),
+    )
+}
+
+export function getCaseExecutionResult(
+    results: ReadonlyMap<string, CaseExecutionResult>,
+    testId: string,
+    caseId: string,
+): CaseExecutionResult | undefined {
+    return results.get(getGeneratedCaseKey(testId, caseId))
+}
+
+export function getTestExecutionRows(
+    testId: string,
+    testName: string,
+    cases: readonly GeneratedTestCase[],
+    results: ReadonlyMap<string, CaseExecutionResult>,
+): ExecutionResultRow[] {
+    return cases.map((testCase) => {
+        const key = getGeneratedCaseKey(testId, testCase.caseId)
+
+        const result = results.get(key)
+
+        return {
+            key,
+            testId,
+            testName,
+            testCase,
+            status: result?.status ?? "NOT_EXECUTED",
+            result,
+        }
+    })
+}
+
+export function getAggregateExecutionStatus(statistics: ExecutionStatistics): ExecutionStatus {
+    if (statistics.errorCount > 0) {
+        return "ERROR"
+    }
+
+    if (statistics.failedCount > 0) {
+        return "FAIL"
+    }
+
+    if (statistics.totalCount === 0 || statistics.notExecutedCount > 0) {
+        return "NOT_EXECUTED"
+    }
+
+    if (statistics.noAssertionsCount > 0) {
+        return "NO_ASSERTIONS"
+    }
+
+    return "PASS"
+}
+
+export function formatExecutionStatistics(statistics: ExecutionStatistics): string {
+    if (statistics.totalCount === 0) {
+        return "No cases"
+    }
+
+    if (statistics.executedCount === 0) {
+        return `${statistics.totalCount} not executed`
+    }
+
+    const parts: string[] = []
+
+    if (statistics.passedCount > 0) {
+        parts.push(`${statistics.passedCount} passed`)
+    }
+
+    if (statistics.failedCount > 0) {
+        parts.push(`${statistics.failedCount} failed`)
+    }
+
+    if (statistics.errorCount > 0) {
+        parts.push(`${statistics.errorCount} errors`)
+    }
+
+    if (statistics.noAssertionsCount > 0) {
+        parts.push(`${statistics.noAssertionsCount} without assertions`)
+    }
+
+    if (statistics.notExecutedCount > 0) {
+        parts.push(`${statistics.notExecutedCount} pending`)
+    }
+
+    return parts.join(" · ")
 }

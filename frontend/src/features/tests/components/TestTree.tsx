@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronRight, FileCode, FlaskConical, FileText } from "lucide-react"
 
 import { SelectionCheckbox } from "@/components/common/SelectionCheckbox"
+import { ExecutionStatus } from "@/components/common/ExecutionStatus"
 
 import { cn } from "@/lib/utils"
 
@@ -16,6 +17,12 @@ import {
     getCaseSelectionKey,
     type TestDocumentGroup,
 } from "../utils/testUtils"
+
+import {
+    getAggregateExecutionStatus,
+    getCaseExecutionResult,
+    formatExecutionStatistics,
+} from "@/features/results/utils/resultUtils"
 
 interface TestTreeProps {
     groups: readonly TestDocumentGroup[]
@@ -102,7 +109,15 @@ export function TestTree({
 
                         {isDocumentExpanded &&
                             group.tests.map((entry) => {
-                                const { definition: test, generation, visibleCases } = entry
+                                const {
+                                    definition: test,
+                                    generation,
+                                    visibleCases,
+                                    executionStatistics,
+                                } = entry
+
+                                const aggregateStatus =
+                                    getAggregateExecutionStatus(executionStatistics)
 
                                 const testKey = getTestSelectionKey(group.documentId, test.testId)
 
@@ -183,12 +198,32 @@ export function TestTree({
                                                         {test.testName}
                                                     </p>
 
-                                                    <p className="text-[10px] text-muted-foreground">
+                                                    <p
+                                                        title={
+                                                            generation
+                                                                ? formatExecutionStatistics(
+                                                                      executionStatistics,
+                                                                  )
+                                                                : undefined
+                                                        }
+                                                        className="truncate text-[10px] text-muted-foreground"
+                                                    >
                                                         {generation
-                                                            ? `${generation.cases.length} cases`
+                                                            ? group.executionReport
+                                                                ? formatExecutionStatistics(
+                                                                      executionStatistics,
+                                                                  )
+                                                                : `${generation.cases.length} cases`
                                                             : `${test.inputs.length} inputs · ${test.assertionCount} assertions`}
                                                     </p>
                                                 </div>
+
+                                                {hasCases && (
+                                                    <ExecutionStatus
+                                                        status={aggregateStatus}
+                                                        iconOnly
+                                                    />
+                                                )}
                                             </button>
                                         </div>
 
@@ -212,6 +247,15 @@ export function TestTree({
                                                 const isChecked = !excludedCases.has(caseKey)
 
                                                 const inputSummary = formatCaseInputs(testCase)
+
+                                                const executionResult = getCaseExecutionResult(
+                                                    group.executionResults,
+                                                    test.testId,
+                                                    testCase.caseId,
+                                                )
+
+                                                const executionStatus =
+                                                    executionResult?.status ?? "NOT_EXECUTED"
 
                                                 return (
                                                     <div
@@ -265,6 +309,11 @@ export function TestTree({
                                                                     {inputSummary}
                                                                 </p>
                                                             </div>
+
+                                                            <ExecutionStatus
+                                                                status={executionStatus}
+                                                                iconOnly
+                                                            />
                                                         </button>
                                                     </div>
                                                 )

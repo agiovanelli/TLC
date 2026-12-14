@@ -62,3 +62,15 @@ export interface ExecutionReport extends AnalysisReport {
 
     results: CaseExecutionResult[]
 }
+
+export interface ExecutionInspection {
+    documentId: string
+
+    generationId: string
+
+    executionId: string
+
+    testId: string
+
+    caseId: string
+}

@@ -4,6 +4,7 @@ import { AnalysisToolbar } from "@/components/analysis/AnalysisToolbar"
 import { TestSelector } from "@/components/analysis/TestSelector"
 
 import { GraphToolbar } from "@/components/graph/GraphToolbar"
+import { GraphCoverageControl } from "@/components/graph/GraphCoverageControl"
 
 import { SearchInput } from "@/components/common/SearchInput"
 import { Button } from "@/components/ui/button"
@@ -38,6 +39,12 @@ interface DataFlowToolbarProps {
     showMinimap: boolean
 
     onShowMinimapChange: (show: boolean) => void
+
+    showCoverage: boolean
+
+    coverageAvailable: boolean
+
+    onShowCoverageChange: (show: boolean) => void
 
     searchQuery: string
 
@@ -85,6 +92,9 @@ export function DataFlowToolbar({
     onDirectionChange,
     showMinimap,
     onShowMinimapChange,
+    showCoverage,
+    coverageAvailable,
+    onShowCoverageChange,
     searchQuery,
     onSearchQueryChange,
     nodeCount,
@@ -141,9 +151,8 @@ export function DataFlowToolbar({
                     return (
                         <Button
                             key={mode.id}
-
+                            type="button"
                             variant="ghost"
-
                             size="sm"
 
                             aria-pressed={isActive}
@@ -167,23 +176,31 @@ export function DataFlowToolbar({
             {viewMode === "graph" ? (
                 <GraphToolbar
                     nodeCount={nodeCount}
-
                     edgeCount={edgeCount}
 
                     direction={direction}
-
                     onDirectionChange={onDirectionChange}
 
                     showMinimap={showMinimap}
-
                     onShowMinimapChange={onShowMinimapChange}
 
                     searchQuery={searchQuery}
-
                     onSearchQueryChange={onSearchQueryChange}
 
                     disabled={disabled || nodeCount === 0}
                 >
+                    <div className="h-4 w-px bg-border" />
+
+                    <GraphCoverageControl
+                        enabled={showCoverage}
+
+                        available={!disabled && nodeCount > 0 && coverageAvailable}
+
+                        onChange={onShowCoverageChange}
+                    />
+
+                    <div className="h-4 w-px bg-border" />
+
                     {selectors}
                 </GraphToolbar>
             ) : (
