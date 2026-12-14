@@ -1,6 +1,7 @@
 import { monaco } from "./monacoSetup"
 
 import type { SourceDocument } from "@/types/document"
+import type { SourceRange } from "@/types/source"
 
 export function getDocumentPath(document: SourceDocument): string {
     return `inmemory://workspace/${document.id}/${encodeURIComponent(document.name)}`
@@ -16,4 +17,52 @@ export function getDocumentModel(document: SourceDocument) {
 
 export function isWorkspaceModel(model: monaco.editor.ITextModel): boolean {
     return model.uri.scheme === "inmemory" && model.uri.authority === "workspace"
+}
+
+export function getModelDocumentId(model: monaco.editor.ITextModel): string | undefined {
+    if (!isWorkspaceModel(model)) {
+        return undefined
+    }
+
+    return model.uri.path.split("/")[1] || undefined
+}
+
+export function validateSourceRange(model: monaco.editor.ITextModel, range: SourceRange) {
+    return model.validateRange({
+        startLineNumber: range.start.line,
+        startColumn: range.start.column,
+        endLineNumber: range.end.line,
+        endColumn: range.end.column,
+    })
+}
+
+export function disposeDocumentModel(model: monaco.editor.ITextModel | null): void {
+    if (!model || model.isDisposed()) {
+        return
+    }
+
+    if (!model.isAttachedToEditor()) {
+        model.dispose()
+        return
+    }
+
+    const attachmentListener = model.onDidChangeAttached(() => {
+        if (model.isAttachedToEditor()) {
+            return
+        }
+
+        attachmentListener.dispose()
+        disposalListener.dispose()
+
+        queueMicrotask(() => {
+            if (!model.isDisposed() && !model.isAttachedToEditor()) {
+                model.dispose()
+            }
+        })
+    })
+
+    const disposalListener = model.onWillDispose(() => {
+        attachmentListener.dispose()
+        disposalListener.dispose()
+    })
 }

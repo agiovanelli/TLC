@@ -6,7 +6,9 @@ import { LANGUAGE_ID, registerLanguage } from "../monaco/monacoLanguage"
 
 import { DARK_EDITOR_THEME, LIGHT_EDITOR_THEME, registerEditorThemes } from "../monaco/monacoTheme"
 
-import { getDocumentPath } from "../monaco/monacoUtils"
+import { getDocumentPath, getModelDocumentId } from "../monaco/monacoUtils"
+
+import { MONACO_EDITOR_OPTIONS } from "../monaco/monacoOptions"
 
 import { useDocumentStore } from "@/stores/documentStore"
 
@@ -15,46 +17,71 @@ import { useActiveDocument } from "@/hooks/useActiveDocument"
 
 import { saveActiveDocument } from "@/services/fileService"
 
+const handleBeforeMount: BeforeMount = (monaco) => {
+    registerLanguage(monaco)
+    registerEditorThemes(monaco)
+}
+
+const handleMount: OnMount = (editor, monaco) => {
+    let disposed = false
+
+    function synchronizeCursor() {
+        if (disposed) {
+            return
+        }
+
+        const model = editor.getModel()
+        const position = editor.getPosition()
+
+        if (!model || !position) {
+            return
+        }
+
+        const state = useDocumentStore.getState()
+        const documentId = getModelDocumentId(model)
+
+        if (documentId !== state.activeDocumentId) {
+            return
+        }
+
+        if (
+            state.cursorPosition.line === position.lineNumber &&
+            state.cursorPosition.column === position.column
+        ) {
+            return
+        }
+
+        state.setCursorPosition({
+            line: position.lineNumber,
+            column: position.column,
+        })
+    }
+
+    const cursorListener = editor.onDidChangeCursorPosition(synchronizeCursor)
+
+    const modelListener = editor.onDidChangeModel(() => {
+        queueMicrotask(synchronizeCursor)
+    })
+
+    editor.onDidDispose(() => {
+        disposed = true
+
+        cursorListener.dispose()
+        modelListener.dispose()
+    })
+
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, saveActiveDocument)
+
+    synchronizeCursor()
+    editor.focus()
+}
+
 export function SourceEditor() {
     const activeDocument = useActiveDocument()
 
     const updateDocument = useDocumentStore((state) => state.updateDocument)
 
-    const setCursorPosition = useDocumentStore((state) => state.setCursorPosition)
-
     const { resolvedTheme } = useTheme()
-
-    const handleBeforeMount: BeforeMount = (monaco) => {
-        registerLanguage(monaco)
-        registerEditorThemes(monaco)
-    }
-
-    const handleMount: OnMount = (editor, monaco) => {
-        function updateCursorPosition() {
-            const position = editor.getPosition()
-
-            if (position) {
-                setCursorPosition({
-                    line: position.lineNumber,
-                    column: position.column,
-                })
-            }
-        }
-
-        const cursorListener = editor.onDidChangeCursorPosition(updateCursorPosition)
-
-        const modelListener = editor.onDidChangeModel(updateCursorPosition)
-
-        editor.onDidDispose(() => {
-            cursorListener.dispose()
-            modelListener.dispose()
-        })
-
-        editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, saveActiveDocument)
-
-        updateCursorPosition()
-        editor.focus()
-    }
 
     if (!activeDocument) {
         return null
@@ -81,66 +108,7 @@ export function SourceEditor() {
                         Loading editor...
                     </div>
                 }
-                options={{
-                    automaticLayout: true,
-
-                    fontFamily: '"Consolas", "Menlo", monospace',
-                    fontSize: 14,
-                    lineHeight: 23,
-
-                    tabSize: 4,
-                    insertSpaces: true,
-                    detectIndentation: false,
-
-                    autoIndent: "full",
-
-                    lineNumbers: "on",
-                    lineNumbersMinChars: 4,
-
-                    minimap: {
-                        enabled: true,
-                        renderCharacters: false,
-                        maxColumn: 80,
-                    },
-
-                    scrollBeyondLastLine: false,
-                    smoothScrolling: true,
-
-                    cursorSmoothCaretAnimation: "on",
-                    cursorBlinking: "smooth",
-
-                    renderLineHighlight: "all",
-
-                    folding: true,
-
-                    bracketPairColorization: {
-                        enabled: true,
-                    },
-
-                    guides: {
-                        indentation: true,
-                        bracketPairs: true,
-                    },
-
-                    padding: {
-                        top: 12,
-                        bottom: 12,
-                    },
-
-                    scrollbar: {
-                        verticalScrollbarSize: 10,
-                        horizontalScrollbarSize: 10,
-                    },
-
-                    wordWrap: "off",
-
-                    quickSuggestions: false,
-                    suggestOnTriggerCharacters: false,
-                    wordBasedSuggestions: "off",
-
-                    contextmenu: true,
-                    glyphMargin: true,
-                }}
+                options={MONACO_EDITOR_OPTIONS}
             />
         </div>
     )

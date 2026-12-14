@@ -1,5 +1,7 @@
 import { monaco } from "@/features/editor/monaco/monacoSetup"
 
+import { validateSourceRange } from "@/features/editor/monaco/monacoUtils"
+
 import { PHASE_LABELS } from "@/features/diagnostics/utils/diagnosticUtils"
 
 import type { Diagnostic, DiagnosticSeverity } from "@/types/diagnostic"
@@ -21,9 +23,8 @@ function getMarkerSeverity(severity: DiagnosticSeverity) {
 
 export function applyDiagnosticMarkers(
     model: monaco.editor.ITextModel,
-
-    diagnostics: Diagnostic[],
-) {
+    diagnostics: readonly Diagnostic[],
+): void {
     if (model.isDisposed()) {
         return
     }
@@ -35,15 +36,7 @@ export function applyDiagnosticMarkers(
             continue
         }
 
-        const range = model.validateRange({
-            startLineNumber: diagnostic.range.start.line,
-
-            startColumn: diagnostic.range.start.column,
-
-            endLineNumber: diagnostic.range.end.line,
-
-            endColumn: diagnostic.range.end.column,
-        })
+        const range = validateSourceRange(model, diagnostic.range)
 
         markers.push({
             severity: getMarkerSeverity(diagnostic.severity),
@@ -55,32 +48,20 @@ export function applyDiagnosticMarkers(
             source: PHASE_LABELS[diagnostic.phase],
 
             startLineNumber: range.startLineNumber,
-
             startColumn: range.startColumn,
 
             endLineNumber: range.endLineNumber,
-
             endColumn: range.endColumn,
         })
     }
 
-    monaco.editor.setModelMarkers(
-        model,
-
-        MARKER_OWNER,
-
-        markers,
-    )
+    monaco.editor.setModelMarkers(model, MARKER_OWNER, markers)
 }
 
-export function clearDiagnosticMarkers(model: monaco.editor.ITextModel) {
-    if (!model.isDisposed()) {
-        monaco.editor.setModelMarkers(
-            model,
-
-            MARKER_OWNER,
-
-            [],
-        )
+export function clearDiagnosticMarkers(model: monaco.editor.ITextModel): void {
+    if (model.isDisposed()) {
+        return
     }
+
+    monaco.editor.setModelMarkers(model, MARKER_OWNER, [])
 }

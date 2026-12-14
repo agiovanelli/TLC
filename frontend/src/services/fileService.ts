@@ -1,14 +1,10 @@
 import { useDocumentStore } from "@/stores/documentStore"
 import { useAnalysisStore } from "@/stores/analysisStore"
 
-import { getDocumentModel } from "@/features/editor/monaco/monacoUtils"
+import { getDocumentModel, disposeDocumentModel } from "@/features/editor/monaco/monacoUtils"
 
 import { isDocumentDirty } from "@/lib/documentUtils"
 import { openFilePicker } from "@/lib/fileUtils"
-
-// --------------------------------------------
-// Open files
-// --------------------------------------------
 
 export function openSourceFiles() {
     openFilePicker({
@@ -29,10 +25,6 @@ export async function importSourceFiles(files: File[]) {
         }
     }
 }
-
-// --------------------------------------------
-// Save a specific document
-// --------------------------------------------
 
 export function saveSourceDocument(id: string): boolean {
     const state = useDocumentStore.getState()
@@ -73,10 +65,6 @@ export function saveSourceDocument(id: string): boolean {
     }
 }
 
-// --------------------------------------------
-// Save active document
-// --------------------------------------------
-
 export function saveActiveDocument() {
     const { activeDocumentId } = useDocumentStore.getState()
 
@@ -88,10 +76,6 @@ export function saveActiveDocument() {
         window.alert("Unable to export the document.")
     }
 }
-
-// --------------------------------------------
-// Request document closure
-// --------------------------------------------
 
 export function closeSourceDocument(id: string) {
     const state = useDocumentStore.getState()
@@ -111,10 +95,6 @@ export function closeSourceDocument(id: string) {
     discardAndCloseDocument(id)
 }
 
-// --------------------------------------------
-// Close document
-// --------------------------------------------
-
 export function discardAndCloseDocument(id: string) {
     const state = useDocumentStore.getState()
 
@@ -128,39 +108,14 @@ export function discardAndCloseDocument(id: string) {
 
     state.closeDocument(id)
 
-    // Clear all analysis reports associated with the document.
     useAnalysisStore.getState().clearDocumentAnalysis(id)
 
     if (state.pendingCloseDocumentId === id) {
         state.setPendingCloseDocument(null)
     }
 
-    if (!model || model.isDisposed()) {
-        return
-    }
-
-    if (!model.isAttachedToEditor()) {
-        model.dispose()
-
-        return
-    }
-
-    const listener = model.onDidChangeAttached(() => {
-        if (!model.isAttachedToEditor()) {
-            listener.dispose()
-
-            queueMicrotask(() => {
-                if (!model.isDisposed() && !model.isAttachedToEditor()) {
-                    model.dispose()
-                }
-            })
-        }
-    })
+    disposeDocumentModel(model)
 }
-
-// --------------------------------------------
-// Save and close document
-// --------------------------------------------
 
 export function saveAndCloseDocument(id: string): boolean {
     if (!saveSourceDocument(id)) {

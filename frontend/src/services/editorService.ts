@@ -1,16 +1,12 @@
 import { monaco } from "@/features/editor/monaco/monacoSetup"
 
-import { getDocumentModel } from "@/features/editor/monaco/monacoUtils"
+import { getDocumentModel, validateSourceRange } from "@/features/editor/monaco/monacoUtils"
 
 import { useDocumentStore } from "@/stores/documentStore"
 
 import { findActiveDocument } from "@/lib/documentUtils"
 
 import type { SourceRange } from "@/types/source"
-
-// --------------------------------------------
-// Get active editor
-// --------------------------------------------
 
 export function getActiveEditor() {
     const state = useDocumentStore.getState()
@@ -23,16 +19,12 @@ export function getActiveEditor() {
 
     const model = getDocumentModel(source)
 
-    if (!model) {
+    if (!model || model.isDisposed()) {
         return null
     }
 
     return monaco.editor.getEditors().find((editor) => editor.getModel() === model) ?? null
 }
-
-// --------------------------------------------
-// Insert text at current cursor position
-// --------------------------------------------
 
 export function insertTextAtCursor(text: string): boolean {
     const editor = getActiveEditor()
@@ -66,24 +58,23 @@ export function insertTextAtCursor(text: string): boolean {
     return success
 }
 
-// --------------------------------------------
-// Navigate to source range
-// --------------------------------------------
-
 export function revealSourceRange(range: SourceRange): boolean {
     const editor = getActiveEditor()
     const model = editor?.getModel()
 
-    if (!editor || !model) {
+    if (!editor || !model || model.isDisposed()) {
         return false
     }
 
-    const validatedRange = model.validateRange({
-        startLineNumber: range.start.line,
-        startColumn: range.start.column,
-        endLineNumber: range.end.line,
-        endColumn: range.end.column,
-    })
+    const state = useDocumentStore.getState()
+
+    const source = findActiveDocument(state.documents, state.activeDocumentId)
+
+    if (!source || model.getValue() !== source.content) {
+        return false
+    }
+
+    const validatedRange = validateSourceRange(model, range)
 
     editor.setSelection(validatedRange)
     editor.revealRangeInCenter(validatedRange)
