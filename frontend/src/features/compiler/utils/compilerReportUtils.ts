@@ -4,7 +4,7 @@ import type { AnalysisStatus, CompilerSource, StaticAnalysisReports } from "@/ty
 
 import type { GenerationReport } from "@/types/generation"
 
-import type { ExecutionReport } from "@/types/execution"
+import type { ExecutionReportData } from "@/types/execution"
 
 import type { CoverageReport } from "@/types/coverage"
 
@@ -59,7 +59,7 @@ export function isGenerationCompatible(
 }
 
 export function isExecutionCompatible(
-    execution: ExecutionReport,
+    execution: ExecutionReportData,
     generation: GenerationReport | undefined,
 ): boolean {
     if (!generation) {
@@ -75,7 +75,7 @@ export function isExecutionCompatible(
 
 export function isCoverageCompatible(
     coverage: CoverageReport,
-    execution: ExecutionReport,
+    execution: ExecutionReportData,
 ): boolean {
     return (
         coverage.documentId === execution.documentId &&
@@ -90,10 +90,6 @@ export function createLibraryIndependentAnalysis(analysis: DocumentAnalysis): Do
 
     if (analysis.tokens) {
         result.tokens = analysis.tokens
-    }
-
-    if (analysis.ast) {
-        result.ast = analysis.ast
     }
 
     return result

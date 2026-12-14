@@ -1,5 +1,7 @@
 import { create } from "zustand"
 
+import { invalidateLibraryDependentState } from "@/services/libraryStateService"
+
 import type { CompilerClient } from "@/services/compiler/compilerClient"
 
 interface CompilerClientState {
@@ -10,16 +12,30 @@ interface CompilerClientState {
     clearClient: () => void
 }
 
-export const useCompilerClientStore = create<CompilerClientState>((set) => ({
+export const useCompilerClientStore = create<CompilerClientState>((set, get) => ({
     client: null,
 
-    setClient: (client) =>
+    setClient: (client) => {
+        if (get().client === client) {
+            return
+        }
+
         set({
             client,
-        }),
+        })
 
-    clearClient: () =>
+        invalidateLibraryDependentState()
+    },
+
+    clearClient: () => {
+        if (get().client === null) {
+            return
+        }
+
         set({
             client: null,
-        }),
+        })
+
+        invalidateLibraryDependentState()
+    },
 }))

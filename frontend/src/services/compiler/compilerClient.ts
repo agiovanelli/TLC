@@ -1,4 +1,6 @@
 import type {
+    LibraryDiscoveryRequest,
+    LibraryDiscoveryResponse,
     AnalyzeRequest,
     AnalyzeResponse,
     GenerateRequest,
@@ -12,6 +14,11 @@ export interface CompilerClientOptions {
 }
 
 export interface CompilerClient {
+    discoverLibraries(
+        request: LibraryDiscoveryRequest,
+        options?: CompilerClientOptions,
+    ): Promise<LibraryDiscoveryResponse>
+
     analyze(request: AnalyzeRequest, options?: CompilerClientOptions): Promise<AnalyzeResponse>
 
     generate(request: GenerateRequest, options?: CompilerClientOptions): Promise<GenerateResponse>

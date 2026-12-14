@@ -1,6 +1,6 @@
 import { create } from "zustand"
 
-import type { JarLibrary, LibraryImportError } from "@/types/library"
+import type { JarLibrary, LibraryImportError, LibraryAnalysisResult } from "@/types/library"
 
 interface LibraryState {
     libraries: JarLibrary[]
@@ -18,9 +18,15 @@ interface LibraryState {
     clearImportErrors: () => void
 
     setPendingRemoveLibrary: (id: string | null) => void
+
+    startLibraryAnalysis: () => void
+
+    applyLibraryAnalysisResults: (results: readonly LibraryAnalysisResult[]) => boolean
+
+    resetLibraryAnalysis: () => void
 }
 
-export const useLibraryStore = create<LibraryState>((set) => ({
+export const useLibraryStore = create<LibraryState>((set, get) => ({
     libraries: [],
 
     importErrors: [],
@@ -54,4 +60,88 @@ export const useLibraryStore = create<LibraryState>((set) => ({
         set({
             pendingRemoveLibraryId: id,
         }),
+
+    startLibraryAnalysis: () =>
+        set((state) => ({
+            libraries: state.libraries.map((library) => ({
+                ...library,
+
+                status: "LOADING",
+
+                diagnostics: [],
+            })),
+        })),
+
+    applyLibraryAnalysisResults: (results) => {
+        const libraries = get().libraries
+
+        if (libraries.length === 0 || results.length !== libraries.length) {
+            return false
+        }
+
+        if (libraries.some((library) => library.status !== "LOADING")) {
+            return false
+        }
+
+        const resultsById = new Map(results.map((result) => [result.libraryId, result]))
+
+        if (resultsById.size !== results.length) {
+            return false
+        }
+
+        for (const library of libraries) {
+            const result = resultsById.get(library.id)
+
+            if (!result) {
+                return false
+            }
+
+            const hasErrors = result.diagnostics.some(
+                (diagnostic) => diagnostic.severity === "error",
+            )
+
+            if (result.status !== "READY" && result.status !== "ERROR") {
+                return false
+            }
+
+            if (result.status === "READY" && hasErrors) {
+                return false
+            }
+
+            if (result.status === "ERROR" && !hasErrors) {
+                return false
+            }
+        }
+
+        set((state) => ({
+            libraries: state.libraries.map((library) => {
+                const result = resultsById.get(library.id)
+
+                if (!result) {
+                    return library
+                }
+
+                return {
+                    ...library,
+
+                    status: result.status,
+
+                    diagnostics: [...result.diagnostics],
+                }
+            }),
+        }))
+
+        return true
+    },
+
+    resetLibraryAnalysis: () =>
+        set((state) => ({
+            libraries: state.libraries.map((library) => ({
+                ...library,
+
+                status: "PENDING",
+
+                diagnostics: [],
+            })),
+        })),
 }))

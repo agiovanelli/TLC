@@ -13,6 +13,12 @@ export type AssertionStatus = "PASS" | "FAIL"
 
 export type RuntimeValue = string | number | boolean | null
 
+export interface ExecutionCaseReference {
+    testId: string
+
+    caseId: string
+}
+
 export interface AssertionResult {
     id: string
 
@@ -53,7 +59,7 @@ export interface CaseExecutionResult {
     error?: ExecutionError
 }
 
-export interface ExecutionReport extends AnalysisReport {
+export interface ExecutionReportData extends AnalysisReport {
     executionId: string
 
     generationId: string
@@ -61,6 +67,10 @@ export interface ExecutionReport extends AnalysisReport {
     durationMs: number
 
     results: CaseExecutionResult[]
+}
+
+export interface ExecutionReport extends ExecutionReportData {
+    requestedCases: readonly ExecutionCaseReference[]
 }
 
 export interface ExecutionInspection {

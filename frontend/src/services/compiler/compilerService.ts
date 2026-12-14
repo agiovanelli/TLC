@@ -14,6 +14,8 @@ import { createCompilerContext, isCompilerContextCurrent } from "./compilerConte
 
 import { getCompilerAvailability } from "./compilerAvailability"
 
+import { useLibraryStore } from "@/stores/libraryStore"
+
 import {
     validateAnalyzeResponse,
     validateGenerateResponse,
@@ -91,7 +93,9 @@ function getDocumentAvailability(documentId: string) {
 
         clientAvailable: useCompilerClientStore.getState().client !== null,
 
-        isBusy: useCompilerOperationStore.getState().isOperationRunning(),
+        isBusy:
+            useCompilerOperationStore.getState().isOperationRunning() ||
+            useLibraryStore.getState().libraries.some((library) => library.status === "LOADING"),
 
         excludedCaseKeys,
     })
@@ -456,7 +460,7 @@ export async function runDocumentTests(documentId: string): Promise<boolean> {
             return false
         }
 
-        const applied = useAnalysisStore.getState().applyRunResponse(response)
+        const applied = useAnalysisStore.getState().applyRunResponse(request, response)
 
         if (!applied) {
             failInvalidResponse(

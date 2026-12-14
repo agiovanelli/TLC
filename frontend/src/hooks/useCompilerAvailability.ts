@@ -2,6 +2,7 @@ import { useActiveDocument } from "@/hooks/useActiveDocument"
 
 import { useAnalysisStore } from "@/stores/analysisStore"
 import { useGenerationStore } from "@/stores/generationStore"
+import { useLibraryStore } from "@/stores/libraryStore"
 
 import { useCompilerClientStore } from "@/stores/compilerClientStore"
 import { useCompilerOperationStore } from "@/stores/compilerOperationStore"
@@ -32,7 +33,11 @@ export function useCompilerAvailability(): CompilerAvailability {
 
     const clientAvailable = useCompilerClientStore((state) => state.client !== null)
 
-    const isBusy = useCompilerOperationStore((state) => state.operation?.status === "running")
+    const compilerBusy = useCompilerOperationStore((state) => state.operation?.status === "running")
+
+    const libraryDiscoveryBusy = useLibraryStore((state) =>
+        state.libraries.some((library) => library.status === "LOADING"),
+    )
 
     const generationId = analysis?.generation?.generationId
 
@@ -50,7 +55,7 @@ export function useCompilerAvailability(): CompilerAvailability {
 
         clientAvailable,
 
-        isBusy,
+        isBusy: compilerBusy || libraryDiscoveryBusy,
 
         excludedCaseKeys,
     })

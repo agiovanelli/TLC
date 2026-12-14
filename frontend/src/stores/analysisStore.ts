@@ -11,8 +11,11 @@ import type {
     AnalysisStatus,
     AnalyzeResponse,
     GenerateResponse,
+    RunRequest,
     RunResponse,
 } from "@/types/compiler"
+
+import type { ExecutionReport } from "@/types/execution"
 
 import {
     areStaticReportsConsistent,
@@ -22,6 +25,8 @@ import {
     isExecutionCompatible,
     isCoverageCompatible,
 } from "@/features/compiler/utils/compilerReportUtils"
+
+import { getGeneratedCaseKey } from "@/features/generation/utils/generationUtils"
 
 interface AnalysisState {
     reports: AnalysisReports
@@ -36,7 +41,7 @@ interface AnalysisState {
 
     applyGenerateResponse: (response: GenerateResponse) => boolean
 
-    applyRunResponse: (response: RunResponse) => boolean
+    applyRunResponse: (request: RunRequest, response: RunResponse) => boolean
 
     invalidateGenerationReports: (documentId: string) => void
 
@@ -137,14 +142,32 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
         return true
     },
 
-    applyRunResponse: (response) => {
+    applyRunResponse: (request, response) => {
         const { execution, coverage } = response
 
         const documentId = execution.documentId
 
-        const currentAnalysis = get().reports[documentId]
+        const state = get()
 
-        if (!currentAnalysis || !isExecutionCompatible(execution, currentAnalysis.generation)) {
+        const currentAnalysis = state.reports[documentId]
+
+        const generation = currentAnalysis?.generation
+
+        if (!currentAnalysis || !generation) {
+            return false
+        }
+
+        if (
+            request.requestId !== response.requestId ||
+            request.context.source.documentId !== documentId ||
+            request.context.source.sourceContent !== execution.sourceContent ||
+            request.context.libraryRevision !== state.libraryRevision ||
+            request.generationId !== execution.generationId
+        ) {
+            return false
+        }
+
+        if (!isExecutionCompatible(execution, generation)) {
             return false
         }
 
@@ -152,10 +175,54 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
             return false
         }
 
+        const generatedCaseKeys = new Set(
+            generation.tests.flatMap((test) =>
+                test.cases.map((testCase) => getGeneratedCaseKey(test.testId, testCase.caseId)),
+            ),
+        )
+
+        const requestedCaseKeys = new Set<string>()
+
+        for (const testCase of request.cases) {
+            const key = getGeneratedCaseKey(testCase.testId, testCase.caseId)
+
+            if (!generatedCaseKeys.has(key) || requestedCaseKeys.has(key)) {
+                return false
+            }
+
+            requestedCaseKeys.add(key)
+        }
+
+        if (requestedCaseKeys.size === 0) {
+            return false
+        }
+
+        const executedCaseKeys = new Set<string>()
+
+        for (const result of execution.results) {
+            const key = getGeneratedCaseKey(result.testId, result.caseId)
+
+            if (!requestedCaseKeys.has(key) || executedCaseKeys.has(key)) {
+                return false
+            }
+
+            executedCaseKeys.add(key)
+        }
+
+        const executionReport: ExecutionReport = {
+            ...execution,
+
+            requestedCases: request.cases.map((testCase) => ({
+                testId: testCase.testId,
+
+                caseId: testCase.caseId,
+            })),
+        }
+
         const nextAnalysis: DocumentAnalysis = {
             ...currentAnalysis,
 
-            execution,
+            execution: executionReport,
         }
 
         if (coverage) {

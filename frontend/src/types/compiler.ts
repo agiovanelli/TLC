@@ -2,9 +2,15 @@ import type { AnalysisReportMap } from "./analysis"
 
 import type { GenerationConfiguration, GenerationReport } from "./generation"
 
-import type { ExecutionReport } from "./execution"
+import type { ExecutionCaseReference, ExecutionReportData } from "./execution"
 
 import type { CoverageReport } from "./coverage"
+
+import type { LibraryAnalysisResult } from "./library"
+
+import type { FunctionDescriptor } from "./function"
+
+export type { ExecutionCaseReference } from "./execution"
 
 export interface CompilerSource {
     documentId: string
@@ -36,6 +42,32 @@ export interface CompilerRequest {
     context: CompilerContext
 }
 
+// --------------------------------------------
+// Library Discovery
+// --------------------------------------------
+
+export interface LibraryDiscoveryRequest {
+    requestId: string
+
+    libraryRevision: number
+
+    libraries: readonly CompilerLibrary[]
+}
+
+export interface LibraryDiscoveryResponse {
+    requestId: string
+
+    libraryRevision: number
+
+    libraries: LibraryAnalysisResult[]
+
+    functions: FunctionDescriptor[]
+}
+
+// --------------------------------------------
+// Static Analysis
+// --------------------------------------------
+
 export type StaticAnalysisKind =
     "diagnostics" | "tokens" | "ast" | "symbols" | "cfg" | "data-flow" | "tests"
 
@@ -54,6 +86,10 @@ export interface AnalyzeResponse {
     reports: StaticAnalysisReports
 }
 
+// --------------------------------------------
+// Test Generation
+// --------------------------------------------
+
 export interface GenerateRequest extends CompilerRequest {
     configuration: GenerationConfiguration
 }
@@ -64,11 +100,9 @@ export interface GenerateResponse {
     report: GenerationReport
 }
 
-export interface ExecutionCaseReference {
-    testId: string
-
-    caseId: string
-}
+// --------------------------------------------
+// Test Execution
+// --------------------------------------------
 
 export interface RunRequest extends CompilerRequest {
     generationId: string
@@ -79,7 +113,7 @@ export interface RunRequest extends CompilerRequest {
 export interface RunResponse {
     requestId: string
 
-    execution: ExecutionReport
+    execution: ExecutionReportData
 
     coverage?: CoverageReport
 }
