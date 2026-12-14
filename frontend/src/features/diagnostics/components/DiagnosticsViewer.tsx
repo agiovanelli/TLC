@@ -17,13 +17,18 @@ export function DiagnosticsViewer() {
     const { activeDocument, report, currentReport, isStale, hasCurrentReport } =
         useDocumentAnalysis("diagnostics")
 
-    const { severityFilter, searchQuery } = useViewerPreferencesStore((state) => state.diagnostics)
+    const { severityFilter, searchQuery, categoryFilter } = useViewerPreferencesStore(
+        (state) => state.diagnostics,
+    )
 
     const diagnostics = currentReport?.diagnostics ?? EMPTY_DIAGNOSTICS
 
     const visibleDiagnostics = useMemo(
-        () => sortDiagnostics(filterDiagnostics(diagnostics, severityFilter, searchQuery)),
-        [diagnostics, severityFilter, searchQuery],
+        () =>
+            sortDiagnostics(
+                filterDiagnostics(diagnostics, severityFilter, searchQuery, categoryFilter),
+            ),
+        [diagnostics, severityFilter, searchQuery, categoryFilter],
     )
 
     return (
@@ -49,7 +54,7 @@ export function DiagnosticsViewer() {
             }}
             noMatchesMessage={{
                 title: "No matching diagnostics",
-                description: "Try changing your search or severity filter.",
+                description: "Try changing your search, severity or category filter.",
             }}
             toolbar={
                 <>

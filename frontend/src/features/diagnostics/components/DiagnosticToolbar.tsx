@@ -1,4 +1,4 @@
-import { List, CircleX, TriangleAlert, Info } from "lucide-react"
+import { List, CircleX, TriangleAlert, Info, ScanSearch } from "lucide-react"
 
 import type { LucideIcon } from "lucide-react"
 
@@ -8,9 +8,15 @@ import { SearchInput } from "@/components/common/SearchInput"
 import { cn } from "@/lib/utils"
 import { useViewerPreferencesStore } from "@/stores/viewerPreferencesStore"
 
-import type { Diagnostic, DiagnosticFilter } from "@/types/diagnostic"
+import type { Diagnostic, DiagnosticFilter, DiagnosticCategoryFilter } from "@/types/diagnostic"
 
-import { getDiagnosticCounts } from "../utils/diagnosticUtils"
+import {
+    CATEGORY_LABELS,
+    DIAGNOSTIC_CATEGORY_ORDER,
+    getDiagnosticCounts,
+    getDiagnosticCategory,
+    getQualityWarningCount,
+} from "../utils/diagnosticUtils"
 
 import { AnalysisToolbar } from "@/components/analysis/AnalysisToolbar"
 
@@ -54,13 +60,26 @@ interface DiagnosticToolbarProps {
 }
 
 export function DiagnosticToolbar({ diagnostics, disabled }: DiagnosticToolbarProps) {
-    const { severityFilter, searchQuery } = useViewerPreferencesStore((state) => state.diagnostics)
+    const { severityFilter, searchQuery, categoryFilter } = useViewerPreferencesStore(
+        (state) => state.diagnostics,
+    )
 
     const setSeverityFilter = useViewerPreferencesStore((state) => state.setSeverityFilter)
 
     const setSearchQuery = useViewerPreferencesStore((state) => state.setDiagnosticSearchQuery)
 
+    const setCategoryFilter = useViewerPreferencesStore(
+        (state) => state.setDiagnosticCategoryFilter,
+    )
+
     const counts = getDiagnosticCounts(diagnostics)
+    const qualityWarnings = getQualityWarningCount(diagnostics)
+
+    function selectQualityWarnings() {
+        setCategoryFilter(categoryFilter === "test-quality" ? "all" : "test-quality")
+        setSeverityFilter("all")
+        setSearchQuery("")
+    }
 
     return (
         <AnalysisToolbar>
@@ -92,6 +111,46 @@ export function DiagnosticToolbar({ diagnostics, disabled }: DiagnosticToolbarPr
                     )
                 })}
             </div>
+
+            <Button
+                variant="ghost"
+                size="sm"
+                disabled={disabled}
+                aria-pressed={categoryFilter === "test-quality"}
+                onClick={selectQualityWarnings}
+                className={cn(
+                    "h-7 gap-1.5 px-2 text-xs text-warning",
+                    categoryFilter === "test-quality" && "bg-selection",
+                )}
+                title="Show quality warnings (W001–W008)"
+            >
+                <ScanSearch className="size-3.5" />
+                Test Quality
+                <span className="tabular-nums">{qualityWarnings}</span>
+            </Button>
+
+            <select
+                aria-label="Diagnostic category"
+                value={categoryFilter}
+                disabled={disabled}
+                onChange={(event) =>
+                    setCategoryFilter(event.target.value as DiagnosticCategoryFilter)
+                }
+                className="h-7 max-w-full rounded-md border bg-background px-2 text-xs text-foreground disabled:opacity-50"
+            >
+                <option value="all">All categories</option>
+                {DIAGNOSTIC_CATEGORY_ORDER.map((category) => (
+                    <option key={category} value={category}>
+                        {CATEGORY_LABELS[category]} (
+                        {
+                            diagnostics.filter(
+                                (diagnostic) => getDiagnosticCategory(diagnostic) === category,
+                            ).length
+                        }
+                        )
+                    </option>
+                ))}
+            </select>
 
             <div className="flex-1" />
 

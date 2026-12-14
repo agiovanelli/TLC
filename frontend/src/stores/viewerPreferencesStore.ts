@@ -1,6 +1,6 @@
 import { create } from "zustand"
 
-import type { DiagnosticFilter } from "@/types/diagnostic"
+import type { DiagnosticCategoryFilter, DiagnosticFilter } from "@/types/diagnostic"
 import type { SymbolKindFilter } from "@/types/symbol"
 
 import type { GraphDirection } from "@/types/graph"
@@ -14,6 +14,7 @@ import type { ExecutionStatusFilter, ExecutionInspection } from "@/types/executi
 interface DiagnosticsPreferences {
     searchQuery: string
     severityFilter: DiagnosticFilter
+    categoryFilter: DiagnosticCategoryFilter
 }
 
 interface TokensPreferences {
@@ -93,6 +94,8 @@ interface ViewerPreferencesState {
 
     setSeverityFilter: (filter: DiagnosticFilter) => void
 
+    setDiagnosticCategoryFilter: (filter: DiagnosticCategoryFilter) => void
+
     setTokenSearchQuery: (query: string) => void
 
     setShowHiddenTokens: (show: boolean) => void
@@ -145,6 +148,7 @@ interface DataFlowPreferences extends GraphViewerPreferences {
 const DEFAULT_DIAGNOSTICS_PREFERENCES: DiagnosticsPreferences = {
     searchQuery: "",
     severityFilter: "all",
+    categoryFilter: "all",
 }
 
 const DEFAULT_TOKENS_PREFERENCES: TokensPreferences = {
@@ -242,6 +246,14 @@ export const useViewerPreferencesStore = create<ViewerPreferencesState>((set) =>
             diagnostics: {
                 ...state.diagnostics,
                 severityFilter: filter,
+            },
+        })),
+
+    setDiagnosticCategoryFilter: (filter) =>
+        set((state) => ({
+            diagnostics: {
+                ...state.diagnostics,
+                categoryFilter: filter,
             },
         })),
 

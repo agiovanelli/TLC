@@ -53,8 +53,13 @@ export const MONACO_EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions 
 
     wordWrap: "off",
 
-    quickSuggestions: false,
-    suggestOnTriggerCharacters: false,
+    quickSuggestions: {
+        other: true,
+        comments: false,
+        strings: false,
+    },
+    snippetSuggestions: "inline",
+    suggestOnTriggerCharacters: true,
     wordBasedSuggestions: "off",
 
     contextmenu: true,

@@ -2,6 +2,27 @@ import type * as Monaco from "monaco-editor"
 
 export const LANGUAGE_ID = "test-language"
 
+export const LANGUAGE_KEYWORDS = [
+    "TEST",
+    "END",
+    "INPUT",
+    "IN",
+    "SET",
+    "CALL",
+    "AS",
+    "ASTRUE",
+    "ASFALSE",
+    "ASNULL",
+    "IF",
+    "THEN",
+    "ELSE",
+    "FOR",
+    "TO",
+] as const
+
+export const LANGUAGE_LOGICAL_OPERATORS = ["AND", "OR", "NOT"] as const
+export const LANGUAGE_CONSTANTS = ["TRUE", "FALSE", "NULL"] as const
+
 let registered = false
 
 export function registerLanguage(monaco: typeof Monaco) {
@@ -18,27 +39,11 @@ export function registerLanguage(monaco: typeof Monaco) {
     monaco.languages.setMonarchTokensProvider(LANGUAGE_ID, {
         ignoreCase: false,
 
-        keywords: [
-            "TEST",
-            "END",
-            "INPUT",
-            "IN",
-            "SET",
-            "CALL",
-            "AS",
-            "ASTRUE",
-            "ASFALSE",
-            "ASNULL",
-            "IF",
-            "THEN",
-            "ELSE",
-            "FOR",
-            "TO",
-        ],
+        keywords: [...LANGUAGE_KEYWORDS],
 
-        logicalOperators: ["AND", "OR", "NOT"],
+        logicalOperators: [...LANGUAGE_LOGICAL_OPERATORS],
 
-        constants: ["TRUE", "FALSE", "NULL"],
+        constants: [...LANGUAGE_CONSTANTS],
 
         tokenizer: {
             root: [
@@ -94,6 +99,8 @@ export function registerLanguage(monaco: typeof Monaco) {
     })
 
     monaco.languages.setLanguageConfiguration(LANGUAGE_ID, {
+        wordPattern: /[a-zA-Z_][a-zA-Z0-9_]*|\d+(?:\.\d+)?/g,
+
         comments: {
             lineComment: "??",
         },

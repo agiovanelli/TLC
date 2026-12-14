@@ -3,6 +3,7 @@ import Editor from "@monaco-editor/react"
 import type { BeforeMount, OnMount } from "@monaco-editor/react"
 
 import { LANGUAGE_ID, registerLanguage } from "../monaco/monacoLanguage"
+import { registerLanguageCompletion } from "../monaco/monacoCompletion"
 
 import { DARK_EDITOR_THEME, LIGHT_EDITOR_THEME, registerEditorThemes } from "../monaco/monacoTheme"
 
@@ -19,6 +20,7 @@ import { saveActiveDocument } from "@/services/fileService"
 
 const handleBeforeMount: BeforeMount = (monaco) => {
     registerLanguage(monaco)
+    registerLanguageCompletion(monaco)
     registerEditorThemes(monaco)
 }
 

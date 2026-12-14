@@ -6,7 +6,7 @@ import { SourceLocationButton } from "@/components/analysis/SourceLocationButton
 
 import { cn } from "@/lib/utils"
 
-import { PHASE_LABELS } from "../utils/diagnosticUtils"
+import { CATEGORY_LABELS, PHASE_LABELS, getDiagnosticCategory } from "../utils/diagnosticUtils"
 
 import type { Diagnostic } from "@/types/diagnostic"
 
@@ -54,11 +54,23 @@ const columns: AnalysisColumn<Diagnostic>[] = [
         render: (diagnostic) => <span className="break-words">{diagnostic.message}</span>,
     },
     {
-        id: "phase",
-        header: "Phase",
+        id: "category",
+        header: "Category",
         headerClassName: "w-32",
-        cellClassName: "align-top text-muted-foreground",
-        render: (diagnostic) => PHASE_LABELS[diagnostic.phase],
+        cellClassName: "align-top",
+        render: (diagnostic) => {
+            const category = getDiagnosticCategory(diagnostic)
+            return (
+                <span
+                    title={`Analysis phase: ${PHASE_LABELS[diagnostic.phase]}`}
+                    className={
+                        category === "test-quality" ? "text-warning" : "text-muted-foreground"
+                    }
+                >
+                    {CATEGORY_LABELS[category]}
+                </span>
+            )
+        },
     },
     {
         id: "position",

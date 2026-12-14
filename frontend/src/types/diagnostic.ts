@@ -41,3 +41,7 @@ export interface DiagnosticReport extends AnalysisReport {
 }
 
 export type DiagnosticFilter = "all" | DiagnosticSeverity
+
+export type DiagnosticCategory = DiagnosticPhase | "test-quality"
+
+export type DiagnosticCategoryFilter = "all" | DiagnosticCategory
