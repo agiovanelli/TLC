@@ -1,25 +1,16 @@
-import {
-    SquareTerminal,
-    FilePlus,
-    FolderOpen,
-    Save,
-    ScanSearch,
-    ListChecks,
-    Play,
-    PanelLeft,
-    PanelBottom,
-} from "lucide-react"
+import { SquareTerminal, FilePlus, FolderOpen, Save, PanelLeft, PanelBottom } from "lucide-react"
 
 import { useDocumentStore } from "@/stores/documentStore"
 import { useWorkspaceStore } from "@/stores/workspaceStore"
 
 import { openSourceFiles, saveActiveDocument } from "@/services/fileService"
 
-import { Button } from "@/components/ui/button"
+import { IconButton } from "@/components/common/IconButton"
+
 import { Separator } from "@/components/ui/separator"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 
-import { IconButton } from "@/components/common/IconButton"
+import { CompilerActions } from "@/features/compiler/components/CompilerActions"
 
 export function Toolbar() {
     const sidebarOpen = useWorkspaceStore((state) => state.sidebarOpen)
@@ -36,11 +27,11 @@ export function Toolbar() {
 
     return (
         <header className="flex h-(--toolbar-height) min-w-0 shrink-0 items-center gap-3 border-b bg-toolbar px-3">
-            <div className="flex h-full min-w-0 flex-1 items-center gap-3 overflow-x-auto overflow-y-hidden scrollbar-none">
+            <div className="scrollbar-none flex min-w-0 flex-1 items-center gap-3 overflow-x-auto">
                 <div className="flex shrink-0 items-center gap-2">
                     <SquareTerminal className="size-5 text-primary" />
 
-                    <span className="whitespace-nowrap text-sm font-semibold">Workspace</span>
+                    <span className="text-sm font-semibold">Workspace</span>
                 </div>
 
                 <Separator orientation="vertical" className="h-6 shrink-0" />
@@ -50,18 +41,16 @@ export function Toolbar() {
                         icon={FilePlus}
                         label="New file"
                         size="icon"
-                        iconClassName="size-4"
-                        tooltipSide="bottom"
                         onClick={createDocument}
+                        iconClassName="size-4"
                     />
 
                     <IconButton
                         icon={FolderOpen}
                         label="Open file"
                         size="icon"
-                        iconClassName="size-4"
-                        tooltipSide="bottom"
                         onClick={openSourceFiles}
+                        iconClassName="size-4"
                     />
 
                     <IconButton
@@ -69,31 +58,15 @@ export function Toolbar() {
                         label="Save file"
                         tooltip="Save file (Ctrl + S)"
                         size="icon"
-                        iconClassName="size-4"
-                        tooltipSide="bottom"
                         disabled={!activeDocumentId}
                         onClick={saveActiveDocument}
+                        iconClassName="size-4"
                     />
                 </div>
 
                 <Separator orientation="vertical" className="h-6 shrink-0" />
 
-                <div className="flex shrink-0 items-center gap-1">
-                    <Button variant="ghost" size="sm" disabled>
-                        <ScanSearch className="size-4" />
-                        Analyze
-                    </Button>
-
-                    <Button variant="ghost" size="sm" disabled>
-                        <ListChecks className="size-4" />
-                        Generate
-                    </Button>
-
-                    <Button size="sm" disabled>
-                        <Play className="size-4" />
-                        Run
-                    </Button>
-                </div>
+                <CompilerActions />
             </div>
 
             <div className="flex shrink-0 items-center gap-1">
@@ -101,10 +74,9 @@ export function Toolbar() {
                     icon={PanelLeft}
                     label="Toggle sidebar"
                     size="icon"
-                    iconClassName="size-4"
-                    tooltipSide="bottom"
                     aria-pressed={sidebarOpen}
                     onClick={toggleSidebar}
+                    iconClassName="size-4"
                     className={sidebarOpen ? "text-primary" : ""}
                 />
 
@@ -112,17 +84,16 @@ export function Toolbar() {
                     icon={PanelBottom}
                     label="Toggle bottom panel"
                     size="icon"
-                    iconClassName="size-4"
-                    tooltipSide="bottom"
                     aria-pressed={bottomPanelOpen}
                     onClick={toggleBottomPanel}
+                    iconClassName="size-4"
                     className={bottomPanelOpen ? "text-primary" : ""}
                 />
+
+                <Separator orientation="vertical" className="mx-2 h-6" />
+
+                <ThemeToggle />
             </div>
-
-            <Separator orientation="vertical" className="h-6 shrink-0" />
-
-            <ThemeToggle />
         </header>
     )
 }

@@ -1,6 +1,6 @@
-import { Circle, Code2, PanelBottom, Package, Braces, CircleX, TriangleAlert } from "lucide-react"
+import { Code2, Package, Braces, CircleX, TriangleAlert, PanelBottom } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { IconButton } from "@/components/common/IconButton"
 
 import { useWorkspaceStore } from "@/stores/workspaceStore"
 import { useDocumentStore } from "@/stores/documentStore"
@@ -9,42 +9,40 @@ import { useFunctionStore } from "@/stores/functionStore"
 
 import { useDocumentAnalysis } from "@/hooks/useDocumentAnalysis"
 
-import {
-    EMPTY_DIAGNOSTICS,
-    getDiagnosticCounts,
-} from "@/features/diagnostics/utils/diagnosticUtils"
+import { CompilerOperationStatus } from "@/features/compiler/components/CompilerOperationStatus"
+
+import { getDiagnosticCounts } from "@/features/diagnostics/utils/diagnosticUtils"
+
+import { cn } from "@/lib/utils"
 
 export function StatusBar() {
+    const { activeDocument, currentReport, hasCurrentReport } = useDocumentAnalysis("diagnostics")
+
     const toggleBottomPanel = useWorkspaceStore((state) => state.toggleBottomPanel)
 
-    const { currentReport, hasCurrentReport } = useDocumentAnalysis("diagnostics")
+    const bottomPanelOpen = useWorkspaceStore((state) => state.bottomPanelOpen)
 
-    const diagnostics = currentReport?.diagnostics ?? EMPTY_DIAGNOSTICS
-
-    const counts = getDiagnosticCounts(diagnostics)
+    const openAnalysisTab = useWorkspaceStore((state) => state.openAnalysisTab)
 
     const functionCount = useFunctionStore((state) => state.functions.length)
 
     const libraryCount = useLibraryStore((state) => state.libraries.length)
 
-    const activeDocumentId = useDocumentStore((state) => state.activeDocumentId)
-
     const cursorPosition = useDocumentStore((state) => state.cursorPosition)
 
-    function openDiagnostics() {
-        useWorkspaceStore.getState().openAnalysisTab("diagnostics")
-    }
+    const counts = getDiagnosticCounts(currentReport?.diagnostics ?? [])
 
     return (
-        <footer className="flex h-(--status-bar-height) shrink-0 items-center justify-between border-t bg-status-bar px-3 text-[11px] text-muted-foreground">
-            <div className="flex items-center gap-2">
-                <Circle className="size-2 fill-current" />
+        <footer className="flex h-(--status-bar-height) min-w-0 shrink-0 items-center justify-between gap-3 border-t bg-status-bar px-3 text-[11px] text-muted-foreground">
+            <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+                <CompilerOperationStatus />
 
-                <span>Ready</span>
+                <div className="mx-1 h-3 w-px shrink-0 bg-border" />
 
-                <div className="mx-1 h-3 w-px bg-border" />
-
-                <div className="flex items-center gap-1.5">
+                <div
+                    className="flex shrink-0 items-center gap-1.5"
+                    title={`${libraryCount} imported libraries`}
+                >
                     <Package className="size-3" />
 
                     <span>
@@ -52,9 +50,12 @@ export function StatusBar() {
                     </span>
                 </div>
 
-                <div className="mx-1 h-3 w-px bg-border" />
+                <div className="mx-1 h-3 w-px shrink-0 bg-border" />
 
-                <div className="flex items-center gap-1.5">
+                <div
+                    className="flex shrink-0 items-center gap-1.5"
+                    title={`${functionCount} available functions`}
+                >
                     <Braces className="size-3" />
 
                     <span>
@@ -62,19 +63,17 @@ export function StatusBar() {
                     </span>
                 </div>
 
-                <div className="mx-1 h-3 w-px bg-border" />
+                <div className="mx-1 h-3 w-px shrink-0 bg-border" />
 
                 <button
                     type="button"
                     aria-label="Open diagnostics"
-                    onClick={openDiagnostics}
-                    className="flex h-full items-center gap-3 px-1 hover:bg-muted"
+                    onClick={() => openAnalysisTab("diagnostics")}
                     title={hasCurrentReport ? "View diagnostics" : "No current analysis"}
+                    className="flex h-full shrink-0 items-center gap-3 rounded-sm px-1 hover:bg-muted"
                 >
                     <div className="flex items-center gap-1">
-                        <CircleX
-                            className={counts.error > 0 ? "size-3.5 text-error" : "size-3.5"}
-                        />
+                        <CircleX className={cn("size-3.5", counts.error > 0 && "text-error")} />
 
                         <span className="tabular-nums">
                             {hasCurrentReport ? counts.error : "—"}
@@ -83,7 +82,7 @@ export function StatusBar() {
 
                     <div className="flex items-center gap-1">
                         <TriangleAlert
-                            className={counts.warning > 0 ? "size-3.5 text-warning" : "size-3.5"}
+                            className={cn("size-3.5", counts.warning > 0 && "text-warning")}
                         />
 
                         <span className="tabular-nums">
@@ -93,34 +92,33 @@ export function StatusBar() {
                 </button>
             </div>
 
-            <div className="flex h-full items-center gap-4">
-                {activeDocumentId && (
+            <div className="flex h-full shrink-0 items-center gap-4">
+                {activeDocument && (
                     <>
-                        <span className="tabular-nums">
+                        <span className="whitespace-nowrap tabular-nums">
                             Ln {cursorPosition.line}, Col {cursorPosition.column}
                         </span>
 
-                        <span>Spaces: 4</span>
+                        <span className="hidden whitespace-nowrap md:inline">Spaces: 4</span>
 
-                        <span>UTF-8</span>
+                        <span className="hidden sm:inline">UTF-8</span>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="hidden items-center gap-1.5 lg:flex">
                             <Code2 className="size-3" />
 
-                            <span>Test Language</span>
+                            <span className="whitespace-nowrap">Test Language</span>
                         </div>
                     </>
                 )}
 
-                <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label="Toggle bottom panel"
+                <IconButton
+                    icon={PanelBottom}
+                    label="Toggle bottom panel"
+                    aria-pressed={bottomPanelOpen}
                     onClick={toggleBottomPanel}
                     className="size-5"
-                >
-                    <PanelBottom className="size-3.5" />
-                </Button>
+                    iconClassName="size-3.5"
+                />
             </div>
         </footer>
     )
