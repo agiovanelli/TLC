@@ -53,15 +53,17 @@ export const useAnalysisStore = create<AnalysisState>((set) => ({
             const reports: AnalysisReports = {}
 
             for (const [documentId, analysis] of Object.entries(state.reports)) {
-                if (analysis.tokens) {
+                if (analysis.tokens || analysis.ast) {
                     reports[documentId] = {
                         tokens: analysis.tokens,
+                        ast: analysis.ast,
                     }
                 }
             }
 
             return {
                 reports,
+
                 libraryRevision: state.libraryRevision + 1,
             }
         }),

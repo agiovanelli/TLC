@@ -25,6 +25,10 @@ import { useWorkspaceStore } from "@/stores/workspaceStore"
 
 import type { AnalysisTab } from "@/types/workspace"
 
+import { ASTViewer } from "@/features/ast/components/ASTViewer"
+
+import { CFGViewer } from "@/features/cfg/components/CFGViewer"
+
 interface AnalysisItem {
     id: AnalysisTab
     label: string
@@ -53,6 +57,7 @@ const analysisTabs: AnalysisItem[] = [
         label: "AST",
         icon: GitFork,
         message: "No abstract syntax tree available",
+        viewer: ASTViewer,
     },
     {
         id: "symbols",
@@ -66,6 +71,7 @@ const analysisTabs: AnalysisItem[] = [
         label: "CFG",
         icon: GitBranch,
         message: "No control-flow graph available",
+        viewer: CFGViewer,
     },
     {
         id: "data-flow",
