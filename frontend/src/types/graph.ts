@@ -21,6 +21,10 @@ export interface GraphNodeDescriptor {
     description?: string
     tone?: GraphNodeTone
     range?: SourceRange
+    subtree?: {
+        collapsed: boolean
+        descendantCount: number
+    }
 }
 
 export interface GraphEdgeDescriptor {

@@ -11,11 +11,21 @@ import { Button } from "@/components/ui/button"
 
 import { cn } from "@/lib/utils"
 
-import type { DataFlowViewMode, DataFlowVariable, TestDataFlow } from "@/types/dataFlow"
+import type {
+    BlockAnalysisKind,
+    DataFlowViewMode,
+    DataFlowVariable,
+    TestDataFlow,
+} from "@/types/dataFlow"
 
 import type { GraphDirection } from "@/types/graph"
 
+import { BLOCK_ANALYSIS_OPTIONS } from "../utils/blockAnalysisUtils"
+
 interface DataFlowToolbarProps {
+    blockAnalysisKind: BlockAnalysisKind
+
+    onBlockAnalysisKindChange: (kind: BlockAnalysisKind) => void
     tests: readonly TestDataFlow[]
 
     selectedTestId: string | null
@@ -101,6 +111,8 @@ export function DataFlowToolbar({
     edgeCount,
     chainCount,
     blockCount,
+    blockAnalysisKind,
+    onBlockAnalysisKindChange,
     disabled,
 }: DataFlowToolbarProps) {
     const selectors = (
@@ -111,6 +123,27 @@ export function DataFlowToolbar({
                 onSelect={onTestSelect}
                 disabled={disabled}
             />
+
+            {viewMode === "blocks" && (
+                <select
+                    aria-label="Block analysis type"
+                    value={blockAnalysisKind}
+                    disabled={disabled}
+                    onChange={(event) => {
+                        const option = BLOCK_ANALYSIS_OPTIONS.find(
+                            (item) => item.id === event.target.value,
+                        )
+                        if (option) onBlockAnalysisKindChange(option.id)
+                    }}
+                    className="h-7 min-w-36 rounded-md border bg-workspace px-2 text-xs outline-none focus:border-ring disabled:opacity-50"
+                >
+                    {BLOCK_ANALYSIS_OPTIONS.map((option) => (
+                        <option key={option.id} value={option.id}>
+                            {option.label}
+                        </option>
+                    ))}
+                </select>
+            )}
 
             {viewMode !== "blocks" && (
                 <div className="flex min-w-0 items-center gap-2">

@@ -1,6 +1,7 @@
 import type {
     GeneratedTestCase,
     GenerationObjectiveKind,
+    GenerationObjectiveStatus,
     GenerationReport,
     GenerationStrategy,
     TestGenerationResult,
@@ -85,4 +86,34 @@ export function getCaseSelectionState(
 
         indeterminate: selectedCount > 0 && selectedCount < totalCount,
     }
+}
+
+export const GENERATION_OBJECTIVE_STATUS_LABELS: Record<GenerationObjectiveStatus, string> = {
+    TARGETED: "Targeted",
+    UNRESOLVED: "Unresolved",
+    LIMIT_REACHED: "Limit reached",
+}
+
+export function getGenerationObjectiveSummary(result: TestGenerationResult) {
+    const caseCounts = new Map<string, number>()
+
+    for (const testCase of result.cases) {
+        for (const id of new Set(testCase.objectiveIds)) {
+            caseCounts.set(id, (caseCounts.get(id) ?? 0) + 1)
+        }
+    }
+
+    const counts: Record<GenerationObjectiveStatus, number> = {
+        TARGETED: 0,
+        UNRESOLVED: 0,
+        LIMIT_REACHED: 0,
+    }
+
+    const rows = result.objectives.map((objective) => {
+        counts[objective.status] += 1
+
+        return { objective, caseCount: caseCounts.get(objective.id) ?? 0 }
+    })
+
+    return { counts, rows }
 }

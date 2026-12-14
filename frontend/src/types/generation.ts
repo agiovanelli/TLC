@@ -11,12 +11,19 @@ export interface GenerationConfiguration {
 
 export type GenerationObjectiveKind = "BOUNDARY" | "BRANCH" | "DEF_USE"
 
+// Generation intent is independent of observed runtime coverage.
+export type GenerationObjectiveStatus = "TARGETED" | "UNRESOLVED" | "LIMIT_REACHED"
+
 export interface GenerationObjective {
     id: string
 
     kind: GenerationObjectiveKind
 
     description: string
+
+    status: GenerationObjectiveStatus
+
+    reason?: string
 
     targetId?: string
 

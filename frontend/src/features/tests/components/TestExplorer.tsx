@@ -1,18 +1,12 @@
 import { useMemo, useState } from "react"
 
-import {
-    FlaskConical,
-    FileCode,
-    ListTree,
-    ListCollapse,
-    SearchX,
-    TriangleAlert,
-} from "lucide-react"
+import { FlaskConical, FileCode, ListTree, ListCollapse, SearchX } from "lucide-react"
 
 import { EmptyState } from "@/components/common/EmptyState"
 import { IconButton } from "@/components/common/IconButton"
 import { SearchInput } from "@/components/common/SearchInput"
 
+import { GenerationSummary } from "@/features/generation/components/GenerationSummary"
 import { GenerationSettings } from "@/features/generation/components/GenerationSettings"
 import { GeneratedCaseDetails } from "@/features/generation/components/GeneratedCaseDetails"
 import { TestExecutionSummary } from "@/features/results/components/TestExecutionSummary"
@@ -24,7 +18,6 @@ import {
 } from "@/features/results/utils/resultUtils"
 
 import {
-    GENERATION_STRATEGY_LABELS,
     EMPTY_EXCLUDED_CASE_KEYS,
     getTestCaseKeys,
     getCaseSelectionState,
@@ -52,12 +45,7 @@ import {
 
 import type { TestDefinition } from "@/types/test"
 
-import type {
-    GeneratedTestCase,
-    GenerationObjective,
-    GenerationReport,
-    TestGenerationResult,
-} from "@/types/generation"
+import type { GeneratedTestCase, GenerationObjective } from "@/types/generation"
 
 type ExplorerSelection =
     | {
@@ -76,52 +64,6 @@ type ExplorerSelection =
 const EMPTY_OBJECTIVES_BY_ID: ReadonlyMap<string, GenerationObjective> = new Map()
 
 const EMPTY_EXCLUDED_CASES: ReadonlySet<string> = new Set()
-
-interface GenerationSummaryProps {
-    report: GenerationReport
-    result: TestGenerationResult
-}
-
-function GenerationSummary({ report, result }: GenerationSummaryProps) {
-    return (
-        <section className="min-w-0 space-y-2 border-t bg-panel p-3">
-            <h3 className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Generation summary
-            </h3>
-
-            <div className="space-y-1 text-xs">
-                <p className="text-muted-foreground">Strategy</p>
-
-                <p className="font-medium">
-                    {GENERATION_STRATEGY_LABELS[report.configuration.strategy]}
-                </p>
-            </div>
-
-            <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-muted-foreground">Generated cases</span>
-
-                <span className="tabular-nums">{result.cases.length}</span>
-            </div>
-
-            <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-muted-foreground">Case limit</span>
-
-                <span className="tabular-nums">{report.configuration.maxCasesPerTest}</span>
-            </div>
-
-            {result.warnings.map((warning, index) => (
-                <div
-                    key={index}
-                    className="flex items-start gap-2 rounded-md border border-warning/20 bg-warning/10 p-2"
-                >
-                    <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-warning" />
-
-                    <p className="min-w-0 break-words text-xs">{warning}</p>
-                </div>
-            ))}
-        </section>
-    )
-}
 
 export function TestExplorer() {
     const documents = useDocumentStore((state) => state.documents)
@@ -583,7 +525,16 @@ export function TestExplorer() {
                     />
 
                     {generationReport && generationResult && (
-                        <GenerationSummary report={generationReport} result={generationResult} />
+                        <GenerationSummary
+                            key={JSON.stringify([
+                                generationReport.documentId,
+                                generationReport.generationId,
+                                generationResult.testId,
+                            ])}
+                            report={generationReport}
+                            result={generationResult}
+                            isActiveDocument={selectedGroup.documentId === activeDocumentId}
+                        />
                     )}
 
                     {selectedExecutionStatistics && (

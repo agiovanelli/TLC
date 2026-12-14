@@ -86,6 +86,8 @@ export function validateGenerateResponse(
             return false
         }
 
+        const targetedObjectiveIds = new Set<string>()
+
         for (const testCase of test.cases) {
             if (caseIds.has(testCase.caseId)) {
                 return false
@@ -97,8 +99,37 @@ export function validateGenerateResponse(
                 objectiveIds.has(objectiveId),
             )
 
-            if (!validObjectives) {
+            if (
+                !validObjectives ||
+                new Set(testCase.objectiveIds).size !== testCase.objectiveIds.length
+            ) {
                 return false
+            }
+
+            for (const objectiveId of testCase.objectiveIds) {
+                targetedObjectiveIds.add(objectiveId)
+            }
+        }
+
+        for (const objective of test.objectives) {
+            if (!objective.id.trim() || !objective.description.trim()) {
+                return false
+            }
+
+            switch (objective.status) {
+                case "TARGETED":
+                    if (!targetedObjectiveIds.has(objective.id)) {
+                        return false
+                    }
+                    break
+                case "UNRESOLVED":
+                case "LIMIT_REACHED":
+                    if (targetedObjectiveIds.has(objective.id) || !objective.reason?.trim()) {
+                        return false
+                    }
+                    break
+                default:
+                    return false
             }
         }
     }

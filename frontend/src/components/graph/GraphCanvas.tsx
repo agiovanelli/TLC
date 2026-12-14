@@ -54,6 +54,7 @@ interface GraphCanvasProps {
     onNodeSelect?: (node: GraphNodeDescriptor | null) => void
     onNodeNavigate?: (node: GraphNodeDescriptor) => void
     coverageOverlay?: GraphCoverageOverlay
+    onToggleSubtree?: (nodeId: string) => void
 }
 
 export function GraphCanvas({
@@ -66,6 +67,7 @@ export function GraphCanvas({
     onNodeSelect,
     onNodeNavigate,
     coverageOverlay,
+    onToggleSubtree,
 }: GraphCanvasProps) {
     const { resolvedTheme } = useTheme()
 
@@ -94,6 +96,7 @@ export function GraphCanvas({
                 data: {
                     descriptor,
                     direction,
+                    onToggleSubtree,
 
                     highlighted: highlightedNodeIds?.has(descriptor.id) ?? false,
 
@@ -101,7 +104,7 @@ export function GraphCanvas({
                         highlightedNodeIds !== undefined && !highlightedNodeIds.has(descriptor.id),
                 },
             })),
-        [graph, layout, direction, selectedNodeId, highlightedNodeIds],
+        [graph, layout, direction, selectedNodeId, highlightedNodeIds, onToggleSubtree],
     )
 
     const edges: Edge[] = graph.edges.map((edge) => {

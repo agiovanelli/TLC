@@ -248,3 +248,104 @@ export function getASTNodeDetails(
         ],
     }
 }
+
+/** Counts all descendants in the original tree, independently of visibility. */
+export function getASTDescendantCounts(model: ASTGraphModel): ReadonlyMap<string, number> {
+    const counts = new Map<string, number>()
+
+    // createASTGraphModel emits parents before their children.
+    for (let index = model.graph.nodes.length - 1; index >= 0; index--) {
+        const { id } = model.graph.nodes[index]
+        const parentId = model.parentById.get(id)
+
+        if (parentId !== undefined) {
+            counts.set(parentId, (counts.get(parentId) ?? 0) + 1 + (counts.get(id) ?? 0))
+        }
+    }
+
+    return counts
+}
+
+/** Search opens the ancestors of matches without modifying the saved collapse state. */
+export function getASTSearchExpandedIds(
+    model: ASTGraphModel,
+    matches: ReadonlySet<string> | undefined,
+): ReadonlySet<string> {
+    const expanded = new Set<string>()
+
+    if (!matches) {
+        return expanded
+    }
+
+    for (const id of matches) {
+        let parentId = model.parentById.get(id)
+
+        while (parentId !== undefined && !expanded.has(parentId)) {
+            expanded.add(parentId)
+            parentId = model.parentById.get(parentId)
+        }
+    }
+
+    return expanded
+}
+
+export function expandASTAncestors(
+    model: ASTGraphModel,
+    collapsedIds: ReadonlySet<string>,
+    nodeId: string,
+): ReadonlySet<string> {
+    const next = new Set(collapsedIds)
+    let parentId = model.parentById.get(nodeId)
+
+    while (parentId !== undefined) {
+        next.delete(parentId)
+        parentId = model.parentById.get(parentId)
+    }
+
+    return next
+}
+
+/** Projects the original AST into the visible graph used by React Flow and ELK. */
+export function createVisibleASTGraph(
+    model: ASTGraphModel,
+    descendantCounts: ReadonlyMap<string, number>,
+    collapsedIds: ReadonlySet<string>,
+    searchExpandedIds: ReadonlySet<string>,
+): GraphDescriptor {
+    const visibleIds = new Set<string>()
+    const closedIds = new Set<string>()
+    const nodes: GraphNodeDescriptor[] = []
+
+    for (const descriptor of model.graph.nodes) {
+        const parentId = model.parentById.get(descriptor.id)
+
+        if (parentId !== undefined && (!visibleIds.has(parentId) || closedIds.has(parentId))) {
+            continue
+        }
+
+        visibleIds.add(descriptor.id)
+
+        const descendantCount = descendantCounts.get(descriptor.id) ?? 0
+        const collapsed =
+            descendantCount > 0 &&
+            collapsedIds.has(descriptor.id) &&
+            !searchExpandedIds.has(descriptor.id)
+
+        if (collapsed) {
+            closedIds.add(descriptor.id)
+        }
+
+        nodes.push(
+            descendantCount > 0
+                ? { ...descriptor, subtree: { collapsed, descendantCount } }
+                : descriptor,
+        )
+    }
+
+    return {
+        nodes,
+        edges: model.graph.edges.filter(
+            (edge) => visibleIds.has(edge.source) && visibleIds.has(edge.target),
+        ),
+    }
+}

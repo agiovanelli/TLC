@@ -23,6 +23,9 @@ interface GraphInspectorProps {
     highlightedNodeIds?: ReadonlySet<string>
     getNodeDetails: (nodeId: string) => GraphNodeDetailsDescriptor | undefined
     coverageOverlay?: GraphCoverageOverlay
+    selectionScope?: GraphDescriptor
+    onToggleSubtree?: (nodeId: string) => void
+    onRevealNode?: (nodeId: string) => boolean
 }
 
 interface GraphSelection {
@@ -38,10 +41,16 @@ export function GraphInspector({
     highlightedNodeIds,
     getNodeDetails,
     coverageOverlay,
+    selectionScope = graph,
+    onToggleSubtree,
+    onRevealNode,
 }: GraphInspectorProps) {
     const [selection, setSelection] = useState<GraphSelection | null>(null)
 
-    const validSelection = selection?.graph === graph ? selection : null
+    const nodeIds = useMemo(() => new Set(graph.nodes.map((node) => node.id)), [graph.nodes])
+
+    const validSelection =
+        selection?.graph === selectionScope && nodeIds.has(selection.nodeId) ? selection : null
 
     const selectedNodeId = validSelection?.nodeId ?? null
 
@@ -50,23 +59,28 @@ export function GraphInspector({
         [selectedNodeId, getNodeDetails],
     )
 
-    const nodeIds = useMemo(() => new Set(graph.nodes.map((node) => node.id)), [graph.nodes])
-
     const selectNode = useCallback(
         (nodeId: string | null, shouldFocus = false) => {
-            if (nodeId === null || !nodeIds.has(nodeId)) {
+            if (
+                nodeId === null ||
+                (!nodeIds.has(nodeId) && !(shouldFocus && onRevealNode?.(nodeId)))
+            ) {
                 setSelection(null)
 
                 return
             }
 
             setSelection((previous) => {
-                if (!shouldFocus && previous?.graph === graph && previous.nodeId === nodeId) {
+                if (
+                    !shouldFocus &&
+                    previous?.graph === selectionScope &&
+                    previous.nodeId === nodeId
+                ) {
                     return previous
                 }
 
                 return {
-                    graph,
+                    graph: selectionScope,
 
                     nodeId,
 
@@ -74,7 +88,7 @@ export function GraphInspector({
                 }
             })
         },
-        [graph, nodeIds],
+        [selectionScope, nodeIds, onRevealNode],
     )
 
     const handleNodeSelect = useCallback(
@@ -102,6 +116,14 @@ export function GraphInspector({
                 onNodeSelect={handleNodeSelect}
                 onNodeNavigate={handleNodeNavigate}
                 coverageOverlay={coverageOverlay}
+                onToggleSubtree={
+                    onToggleSubtree
+                        ? (nodeId) => {
+                              selectNode(nodeId)
+                              onToggleSubtree(nodeId)
+                          }
+                        : undefined
+                }
             />
 
             {details && (

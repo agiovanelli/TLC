@@ -4,7 +4,10 @@ import { IconButton } from "@/components/common/IconButton"
 
 import { SourceLocationButton } from "@/components/analysis/SourceLocationButton"
 
-import { GENERATION_OBJECTIVE_LABELS } from "../utils/generationUtils"
+import {
+    GENERATION_OBJECTIVE_LABELS,
+    GENERATION_OBJECTIVE_STATUS_LABELS,
+} from "../utils/generationUtils"
 
 import type { GeneratedTestCase, GenerationObjective } from "@/types/generation"
 
@@ -90,7 +93,7 @@ export function GeneratedCaseDetails({
 
             <section className="space-y-2 p-3">
                 <h3 className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    Generation objectives
+                    Generation objectives (candidate targets)
                 </h3>
 
                 {testCase.objectiveIds.length === 0 ? (
@@ -129,6 +132,11 @@ export function GeneratedCaseDetails({
 
                                 <p className="break-words text-xs text-muted-foreground">
                                     {objective.description}
+                                </p>
+
+                                <p className="text-[11px] text-primary">
+                                    {GENERATION_OBJECTIVE_STATUS_LABELS[objective.status]} · Not a
+                                    coverage result
                                 </p>
 
                                 {objective.targetId && (

@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react"
+import { useCallback, useMemo, useState } from "react"
 
 import { Workflow } from "lucide-react"
 
@@ -24,7 +24,18 @@ import {
     filterDataFlowChains,
 } from "../utils/dataFlowUtils"
 
-import type { TestDataFlow, DataFlowVariable, DataFlowBlock } from "@/types/dataFlow"
+import {
+    BLOCK_ANALYSIS_OPTIONS,
+    createBlockAnalysisRows,
+    filterBlockAnalysisRows,
+} from "../utils/blockAnalysisUtils"
+
+import type {
+    TestDataFlow,
+    DataFlowVariable,
+    DataFlowBlock,
+    BlockAnalysisKind,
+} from "@/types/dataFlow"
 
 const EMPTY_TESTS: TestDataFlow[] = []
 
@@ -33,6 +44,8 @@ const EMPTY_VARIABLES: DataFlowVariable[] = []
 const EMPTY_BLOCKS: DataFlowBlock[] = []
 
 export function DataFlowViewer() {
+    const [blockAnalysisKind, setBlockAnalysisKind] =
+        useState<BlockAnalysisKind>("reaching-definitions")
     const { activeDocument, report, currentReport, isStale, hasCurrentReport } =
         useDocumentAnalysis("data-flow")
 
@@ -96,41 +109,15 @@ export function DataFlowViewer() {
         [chainRows, searchQuery],
     )
 
-    const visibleBlocks = useMemo(() => {
-        const query = searchQuery.trim().toLowerCase()
-
-        if (!query) {
-            return blocks
-        }
-
-        return blocks.filter((block) =>
-            [
-                block.blockId,
-
-                block.label,
-
-                ...block.gen,
-
-                ...block.kill,
-
-                ...block.in,
-
-                ...block.out,
-            ].some((value) => {
-                if (value.toLowerCase().includes(query)) {
-                    return true
-                }
-
-                const definition = model.occurrencesById.get(value)
-
-                const variable = definition
-                    ? model.variablesById.get(definition.symbolId)
-                    : undefined
-
-                return variable?.name.toLowerCase().includes(query) ?? false
-            }),
-        )
-    }, [blocks, model, searchQuery])
+    const blockRows = useMemo(
+        () => createBlockAnalysisRows(blocks, model, blockAnalysisKind),
+        [blocks, model, blockAnalysisKind],
+    )
+    const visibleBlocks = filterBlockAnalysisRows(blockRows, searchQuery)
+    const analysisDescription = BLOCK_ANALYSIS_OPTIONS.find(
+        (option) => option.id === blockAnalysisKind,
+    )?.description
+    const analysisAvailable = blockRows.some((row) => row.cells.some((cell) => cell !== undefined))
 
     const getNodeDetails = useCallback(
         (nodeId: string) => getDataFlowNodeDetails(model, nodeId),
@@ -215,6 +202,8 @@ export function DataFlowViewer() {
 
                     chainCount={chainRows.length}
                     blockCount={blocks.length}
+                    blockAnalysisKind={blockAnalysisKind}
+                    onBlockAnalysisKindChange={setBlockAnalysisKind}
 
                     disabled={!hasCurrentReport}
                 />
@@ -247,7 +236,15 @@ export function DataFlowViewer() {
 
             {viewMode === "chains" && <DataFlowChainsTable chains={visibleChains} />}
 
-            {viewMode === "blocks" && <DataFlowBlocksTable blocks={visibleBlocks} model={model} />}
+            {viewMode === "blocks" && (
+                <>
+                    <div className="shrink-0 border-b px-3 py-2 text-xs text-muted-foreground">
+                        {analysisDescription}{" "}
+                        {analysisAvailable ? "" : "This analysis was not supplied by the compiler."}
+                    </div>
+                    <DataFlowBlocksTable rows={visibleBlocks} kind={blockAnalysisKind} />
+                </>
+            )}
         </AnalysisViewer>
     )
 }

@@ -1,4 +1,5 @@
 import { Handle, Position } from "@xyflow/react"
+import { Plus, Minus } from "lucide-react"
 
 import type { Node, NodeProps } from "@xyflow/react"
 
@@ -13,6 +14,7 @@ export type GraphNodeData = Record<string, unknown> & {
     direction: GraphDirection
     highlighted: boolean
     dimmed: boolean
+    onToggleSubtree?: (nodeId: string) => void
 }
 
 export type GraphFlowNode = Node<GraphNodeData, "analysis-node">
@@ -38,7 +40,8 @@ const toneStyles: Record<GraphNodeTone, string> = {
 }
 
 export function GraphNode({ data, selected }: NodeProps<GraphFlowNode>) {
-    const { descriptor, direction, highlighted, dimmed } = data
+    const { descriptor, direction, highlighted, dimmed, onToggleSubtree } = data
+    const subtree = descriptor.subtree
 
     const tone = descriptor.tone ?? "default"
 
@@ -70,11 +73,53 @@ export function GraphNode({ data, selected }: NodeProps<GraphFlowNode>) {
                 className="opacity-0"
             />
 
-            <p title={descriptor.label} className="truncate font-mono text-xs font-semibold">
-                {descriptor.label}
-            </p>
+            <div className="flex min-w-0 items-center gap-1">
+                <p
+                    title={descriptor.label}
+                    className="min-w-0 flex-1 truncate font-mono text-xs font-semibold"
+                >
+                    {descriptor.label}
+                </p>
 
-            {descriptor.description && (
+                {subtree && onToggleSubtree && (
+                    <button
+                        type="button"
+                        className="nodrag nopan flex size-5 shrink-0 items-center justify-center rounded border hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
+                        aria-label={`${subtree.collapsed ? "Expand" : "Collapse"} ${descriptor.label}`}
+                        aria-expanded={!subtree.collapsed}
+                        title={
+                            subtree.collapsed
+                                ? `Expand ${subtree.descendantCount} hidden nodes`
+                                : "Collapse subtree"
+                        }
+                        onClick={(event) => {
+                            event.stopPropagation()
+                            onToggleSubtree(descriptor.id)
+                        }}
+                        onDoubleClick={(event) => event.stopPropagation()}
+                        onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                                event.stopPropagation()
+                            }
+                        }}
+                    >
+                        {subtree.collapsed ? (
+                            <Plus className="size-3" />
+                        ) : (
+                            <Minus className="size-3" />
+                        )}
+                    </button>
+                )}
+            </div>
+
+            {subtree?.collapsed && (
+                <p className="truncate text-[10px] font-medium text-primary">
+                    {subtree.descendantCount} hidden{" "}
+                    {subtree.descendantCount === 1 ? "node" : "nodes"}
+                </p>
+            )}
+
+            {descriptor.description && !subtree?.collapsed && (
                 <p
                     title={descriptor.description}
                     className="truncate text-[10px] text-muted-foreground"
