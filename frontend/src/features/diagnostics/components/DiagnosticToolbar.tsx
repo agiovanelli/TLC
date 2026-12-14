@@ -12,6 +12,8 @@ import type { Diagnostic, DiagnosticFilter } from "@/types/diagnostic"
 
 import { getDiagnosticCounts } from "../utils/diagnosticUtils"
 
+import { AnalysisToolbar } from "@/components/analysis/AnalysisToolbar"
+
 interface FilterItem {
     id: DiagnosticFilter
     label: string
@@ -61,7 +63,7 @@ export function DiagnosticToolbar({ diagnostics, disabled }: DiagnosticToolbarPr
     const counts = getDiagnosticCounts(diagnostics)
 
     return (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b bg-panel p-2">
+        <AnalysisToolbar>
             <div className="flex flex-wrap items-center gap-1">
                 {filters.map((filter) => {
                     const Icon = filter.icon
@@ -101,6 +103,6 @@ export function DiagnosticToolbar({ diagnostics, disabled }: DiagnosticToolbarPr
                 disabled={disabled}
                 className="min-w-32"
             />
-        </div>
+        </AnalysisToolbar>
     )
 }

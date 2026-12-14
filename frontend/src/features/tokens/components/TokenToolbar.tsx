@@ -10,6 +10,8 @@ import { getTokenCounts } from "../utils/tokenUtils"
 
 import type { LexerToken } from "@/types/token"
 
+import { AnalysisToolbar } from "@/components/analysis/AnalysisToolbar"
+
 interface TokenToolbarProps {
     tokens: LexerToken[]
     disabled: boolean
@@ -25,7 +27,7 @@ export function TokenToolbar({ tokens, disabled }: TokenToolbarProps) {
     const counts = getTokenCounts(tokens)
 
     return (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b bg-panel p-2">
+        <AnalysisToolbar>
             <div className="flex items-center gap-2 px-2 text-xs text-muted-foreground">
                 <List className="size-4 text-primary" />
 
@@ -61,6 +63,6 @@ export function TokenToolbar({ tokens, disabled }: TokenToolbarProps) {
                 disabled={disabled}
                 className="min-w-32"
             />
-        </div>
+        </AnalysisToolbar>
     )
 }

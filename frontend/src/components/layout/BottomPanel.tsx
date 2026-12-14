@@ -12,9 +12,10 @@ import {
 import type { LucideIcon } from "lucide-react"
 import type { ComponentType } from "react"
 
-import { Button } from "@/components/ui/button"
-
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+
+import { IconButton } from "@/components/common/IconButton"
+import { EmptyState } from "@/components/common/EmptyState"
 
 import { DiagnosticsViewer } from "@/features/diagnostics/components/DiagnosticsViewer"
 import { TokensViewer } from "@/features/tokens/components/TokensViewer"
@@ -29,6 +30,7 @@ interface AnalysisItem {
     label: string
     icon: LucideIcon
     message: string
+    viewer?: ComponentType
 }
 
 const analysisTabs: AnalysisItem[] = [
@@ -37,12 +39,14 @@ const analysisTabs: AnalysisItem[] = [
         label: "Diagnostics",
         icon: CircleAlert,
         message: "No diagnostics available",
+        viewer: DiagnosticsViewer,
     },
     {
         id: "tokens",
         label: "Tokens",
         icon: List,
         message: "No lexical analysis available",
+        viewer: TokensViewer,
     },
     {
         id: "ast",
@@ -55,6 +59,7 @@ const analysisTabs: AnalysisItem[] = [
         label: "Symbols",
         icon: Table2,
         message: "No symbol table available",
+        viewer: SymbolTableViewer,
     },
     {
         id: "cfg",
@@ -76,12 +81,6 @@ const analysisTabs: AnalysisItem[] = [
     },
 ]
 
-const analysisViewers: Partial<Record<AnalysisTab, ComponentType>> = {
-    diagnostics: DiagnosticsViewer,
-    tokens: TokensViewer,
-    symbols: SymbolTableViewer,
-}
-
 export function BottomPanel() {
     const activeTab = useWorkspaceStore((state) => state.activeAnalysisTab)
 
@@ -93,19 +92,17 @@ export function BottomPanel() {
         <section className="flex h-full min-h-0 min-w-0 flex-col bg-panel">
             <Tabs
                 value={activeTab}
-                onValueChange={(value) => setActiveTab(value as AnalysisTab)}
+                onValueChange={(value) => {
+                    const tab = analysisTabs.find((item) => item.id === value)
+
+                    if (tab) {
+                        setActiveTab(tab.id)
+                    }
+                }}
                 className="min-h-0 min-w-0 flex-1 gap-0"
             >
-                {/* Panel header */}
-
-                <header
-                    className="flex h-(--tab-height) shrink-0
-                               items-center border-b px-2"
-                >
-                    <div
-                        className="min-w-0 flex-1 overflow-x-auto
-                                   overflow-y-hidden scrollbar-none"
-                    >
+                <header className="flex h-(--tab-height) shrink-0 items-center border-b px-2">
+                    <div className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden scrollbar-none">
                         <TabsList variant="line" className="h-8 justify-start gap-1">
                             {analysisTabs.map((tab) => {
                                 const Icon = tab.icon
@@ -125,48 +122,34 @@ export function BottomPanel() {
                         </TabsList>
                     </div>
 
-                    <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        aria-label="Close bottom panel"
-                        onClick={toggleBottomPanel}
+                    <IconButton
+                        icon={X}
+                        label="Close bottom panel"
+                        tooltip={false}
+                        iconClassName="size-4"
                         className="shrink-0"
-                    >
-                        <X className="size-4" />
-                    </Button>
+                        onClick={toggleBottomPanel}
+                    />
                 </header>
 
-                {/* Panel content */}
-
                 {analysisTabs.map((tab) => {
-                    const Icon = tab.icon
-
-                    const Viewer = analysisViewers[tab.id]
+                    const Viewer = tab.viewer
 
                     return (
                         <TabsContent
                             key={tab.id}
                             value={tab.id}
-                            className="min-h-0 min-w-0 flex-1
-                                       overflow-hidden"
+                            className="min-h-0 min-w-0 flex-1 overflow-hidden"
                         >
                             {Viewer ? (
                                 <Viewer />
                             ) : (
-                                <div
-                                    className="flex h-full min-h-24
-                                               flex-col items-center
-                                               justify-center gap-3
-                                               overflow-auto p-4
-                                               text-center"
-                                >
-                                    <Icon
-                                        className="size-7
-                                                   text-muted-foreground/60"
-                                    />
-
-                                    <p className="text-xs text-muted-foreground">{tab.message}</p>
-                                </div>
+                                <EmptyState
+                                    icon={tab.icon}
+                                    title={tab.message}
+                                    className="h-full min-h-24 gap-3"
+                                    titleClassName="font-normal text-muted-foreground"
+                                />
                             )}
                         </TabsContent>
                     )

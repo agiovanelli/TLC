@@ -1,8 +1,8 @@
-import { FileCode, ScanSearch, RefreshCw, CircleCheck, SearchX } from "lucide-react"
-
+import { CircleCheck } from "lucide-react"
 import { useMemo } from "react"
 
-import { EmptyState } from "@/components/common/EmptyState"
+import { AnalysisViewer } from "@/components/analysis/AnalysisViewer"
+import { AnalysisFooter } from "@/components/analysis/AnalysisFooter"
 
 import { DiagnosticToolbar } from "./DiagnosticToolbar"
 import { DiagnosticTable } from "./DiagnosticTable"
@@ -25,57 +25,47 @@ export function DiagnosticsViewer() {
         [diagnostics, severityFilter, searchQuery],
     )
 
-    const canFilter = hasCurrentReport && diagnostics.length > 0
-
     return (
-        <section className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
-            <DiagnosticToolbar diagnostics={diagnostics} disabled={!canFilter} />
-
-            {!activeDocument ? (
-                <EmptyState
-                    icon={FileCode}
-                    title="No document selected"
-                    description="Open or create a source file to view diagnostics."
+        <AnalysisViewer
+            hasDocument={Boolean(activeDocument)}
+            hasReport={Boolean(report)}
+            isStale={isStale}
+            isEmpty={diagnostics.length === 0}
+            hasMatchingItems={visibleDiagnostics.length > 0}
+            noDocumentMessage={{
+                title: "No document selected",
+                description: "Open or create a source file to view diagnostics.",
+            }}
+            noReportMessage={{
+                title: "No analysis available",
+                description: "Analyze the source document to discover errors and warnings.",
+            }}
+            emptyMessage={{
+                icon: CircleCheck,
+                title: "No problems detected",
+                description: "The analysis completed without reported diagnostics.",
+                iconColor: "text-success",
+            }}
+            noMatchesMessage={{
+                title: "No matching diagnostics",
+                description: "Try changing your search or severity filter.",
+            }}
+            toolbar={
+                <DiagnosticToolbar
+                    diagnostics={diagnostics}
+                    disabled={!hasCurrentReport || diagnostics.length === 0}
                 />
-            ) : !report ? (
-                <EmptyState
-                    icon={ScanSearch}
-                    title="No analysis available"
-                    description="Analyze the source document to discover errors and warnings."
+            }
+            footer={
+                <AnalysisFooter
+                    documentName={activeDocument?.name ?? ""}
+                    visibleCount={visibleDiagnostics.length}
+                    totalCount={diagnostics.length}
+                    itemLabel="diagnostics"
                 />
-            ) : isStale ? (
-                <EmptyState
-                    icon={RefreshCw}
-                    title="Analysis out of date"
-                    description="The source document has changed. Run the analysis again."
-                    iconColor="text-warning"
-                />
-            ) : diagnostics.length === 0 ? (
-                <EmptyState
-                    icon={CircleCheck}
-                    title="No problems detected"
-                    description="The analysis completed without reported diagnostics."
-                    iconColor="text-success"
-                />
-            ) : visibleDiagnostics.length === 0 ? (
-                <EmptyState
-                    icon={SearchX}
-                    title="No matching diagnostics"
-                    description="Try changing your search or severity filter."
-                />
-            ) : (
-                <>
-                    <DiagnosticTable diagnostics={visibleDiagnostics} />
-
-                    <footer className="flex h-6 shrink-0 items-center justify-between border-t px-3 text-[10px] text-muted-foreground">
-                        <span className="min-w-0 truncate">{activeDocument.name}</span>
-
-                        <span className="shrink-0">
-                            {visibleDiagnostics.length} of {diagnostics.length} diagnostics
-                        </span>
-                    </footer>
-                </>
-            )}
-        </section>
+            }
+        >
+            <DiagnosticTable diagnostics={visibleDiagnostics} />
+        </AnalysisViewer>
     )
 }

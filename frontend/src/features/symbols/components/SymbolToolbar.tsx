@@ -9,6 +9,8 @@ import { getSymbolCounts, getSymbolScopes } from "../utils/symbolUtils"
 
 import type { SymbolDescriptor, SymbolKindFilter } from "@/types/symbol"
 
+import { AnalysisToolbar } from "@/components/analysis/AnalysisToolbar"
+
 interface SymbolToolbarProps {
     symbols: SymbolDescriptor[]
     disabled: boolean
@@ -40,7 +42,7 @@ export function SymbolToolbar({ symbols, disabled }: SymbolToolbarProps) {
         "disabled:opacity-50"
 
     return (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b bg-panel p-2">
+        <AnalysisToolbar>
             <div className="flex items-center gap-2 px-2 text-xs text-muted-foreground">
                 <Table2 className="size-4 text-primary" />
 
@@ -99,6 +101,6 @@ export function SymbolToolbar({ symbols, disabled }: SymbolToolbarProps) {
                 disabled={disabled}
                 className="min-w-32"
             />
-        </div>
+        </AnalysisToolbar>
     )
 }
