@@ -6,6 +6,7 @@ import { AnalysisFooter } from "@/components/analysis/AnalysisFooter"
 
 import { DiagnosticToolbar } from "./DiagnosticToolbar"
 import { DiagnosticTable } from "./DiagnosticTable"
+import { AnalysisPhaseSummary } from "./AnalysisPhaseSummary"
 
 import { useDocumentAnalysis } from "@/hooks/useDocumentAnalysis"
 import { useViewerPreferencesStore } from "@/stores/viewerPreferencesStore"
@@ -51,10 +52,13 @@ export function DiagnosticsViewer() {
                 description: "Try changing your search or severity filter.",
             }}
             toolbar={
-                <DiagnosticToolbar
-                    diagnostics={diagnostics}
-                    disabled={!hasCurrentReport || diagnostics.length === 0}
-                />
+                <>
+                    {currentReport && <AnalysisPhaseSummary phases={currentReport.phases} />}
+                    <DiagnosticToolbar
+                        diagnostics={diagnostics}
+                        disabled={!hasCurrentReport || diagnostics.length === 0}
+                    />
+                </>
             }
             footer={
                 <AnalysisFooter

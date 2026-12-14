@@ -15,8 +15,29 @@ export interface Diagnostic {
     range?: SourceRange
 }
 
+export const ANALYSIS_PHASE_ORDER = [
+    "lexical",
+    "syntactic",
+    "ast",
+    "semantic",
+    "control-flow",
+    "data-flow",
+    "test-analysis",
+] as const
+
+export type AnalysisPhase = (typeof ANALYSIS_PHASE_ORDER)[number]
+
+export type AnalysisPhaseStatus = "COMPLETED" | "FAILED" | "NOT_EXECUTED"
+
+export interface AnalysisPhaseResult {
+    phase: AnalysisPhase
+    status: AnalysisPhaseStatus
+    message?: string
+}
+
 export interface DiagnosticReport extends AnalysisReport {
     diagnostics: Diagnostic[]
+    phases?: AnalysisPhaseResult[]
 }
 
 export type DiagnosticFilter = "all" | DiagnosticSeverity

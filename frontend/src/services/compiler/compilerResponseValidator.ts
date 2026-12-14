@@ -7,6 +7,8 @@ import type {
     RunResponse,
 } from "@/types/compiler"
 
+import { ANALYSIS_PHASE_ORDER } from "@/types/diagnostic"
+
 import type { GenerationReport } from "@/types/generation"
 
 import {
@@ -33,11 +35,41 @@ export function validateAnalyzeResponse(
         return false
     }
 
-    return isReportForSource(
-        response.reports.diagnostics,
+    const report = response.reports.diagnostics
 
-        request.context.source,
-    )
+    if (!isReportForSource(report, request.context.source)) {
+        return false
+    }
+
+    if (report.phases !== undefined) {
+        if (!Array.isArray(report.phases)) {
+            return false
+        }
+
+        const seen = new Set<string>()
+
+        for (const phase of report.phases) {
+            if (
+                !phase ||
+                !ANALYSIS_PHASE_ORDER.includes(phase.phase) ||
+                seen.has(phase.phase) ||
+                (phase.status !== "COMPLETED" &&
+                    phase.status !== "FAILED" &&
+                    phase.status !== "NOT_EXECUTED") ||
+                (phase.message !== undefined && typeof phase.message !== "string")
+            ) {
+                return false
+            }
+
+            if (response.status === "SUCCESS" && phase.status === "FAILED") {
+                return false
+            }
+
+            seen.add(phase.phase)
+        }
+    }
+
+    return true
 }
 
 export function validateGenerateResponse(
