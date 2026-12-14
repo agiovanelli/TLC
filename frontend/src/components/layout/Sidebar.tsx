@@ -13,6 +13,8 @@ import { useWorkspaceStore } from "@/stores/workspaceStore"
 
 import type { SidebarSection } from "@/types/workspace"
 
+import { TestExplorer } from "@/features/tests/components/TestExplorer"
+
 const sections = {
     explorer: {
         title: "Explorer",
@@ -55,7 +57,6 @@ export function Sidebar() {
     const activeSidebar = useWorkspaceStore((state) => state.activeSidebar)
 
     const section = sections[activeSidebar]
-    const Icon = section.icon
 
     return (
         <aside className="flex h-full w-full min-w-0 flex-col overflow-hidden bg-sidebar">
@@ -87,23 +88,7 @@ export function Sidebar() {
                 ) : activeSidebar === "functions" ? (
                     <FunctionExplorer />
                 ) : (
-                    <div
-                        className="flex flex-col items-center
-                       gap-3 px-5 py-12 text-center"
-                    >
-                        <div className="rounded-xl bg-muted p-3">
-                            <Icon className="size-6 text-muted-foreground" />
-                        </div>
-
-                        <p className="text-sm font-medium">{section.message}</p>
-
-                        <p
-                            className="text-xs leading-relaxed
-                           text-muted-foreground"
-                        >
-                            {section.description}
-                        </p>
-                    </div>
+                    <TestExplorer />
                 )}
             </ScrollArea>
         </aside>

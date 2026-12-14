@@ -1,9 +1,10 @@
 import { useDocumentStore } from "@/stores/documentStore"
 import { useAnalysisStore } from "@/stores/analysisStore"
+import { useGenerationStore } from "@/stores/generationStore"
 
 import { getDocumentModel, disposeDocumentModel } from "@/features/editor/monaco/monacoUtils"
 
-import { isDocumentDirty } from "@/lib/documentUtils"
+import { findActiveDocument, isDocumentDirty } from "@/lib/documentUtils"
 import { openFilePicker } from "@/lib/fileUtils"
 
 import { notify } from "@/services/notificationService"
@@ -82,7 +83,7 @@ export function saveSourceDocument(id: string): boolean {
 export function saveActiveDocument() {
     const state = useDocumentStore.getState()
 
-    const source = state.documents.find((document) => document.id === state.activeDocumentId)
+    const source = findActiveDocument(state.documents, state.activeDocumentId)
 
     if (!source) {
         return
@@ -129,6 +130,8 @@ export function discardAndCloseDocument(id: string) {
     state.closeDocument(id)
 
     useAnalysisStore.getState().clearDocumentAnalysis(id)
+
+    useGenerationStore.getState().clearDocumentSelection(id)
 
     if (state.pendingCloseDocumentId === id) {
         state.setPendingCloseDocument(null)
