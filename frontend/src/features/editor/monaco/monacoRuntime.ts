@@ -1,5 +1,6 @@
 import type * as Monaco from "monaco-editor/editor"
 
+// I servizi possono accedere al runtime senza caricare Monaco in anticipo.
 let runtime: typeof Monaco | null = null
 
 export function setMonacoRuntime(monaco: typeof Monaco): void {

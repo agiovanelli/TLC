@@ -8,6 +8,7 @@ export const GRAPH_NODE_HEIGHT = 64
 async function executeLayout(input: ElkNode, signal?: AbortSignal): Promise<ElkNode> {
     signal?.throwIfAborted()
 
+    // Il motore di layout viene caricato solo quando richiesto.
     const [{ default: ELK }, { default: workerUrl }] = await Promise.all([
         import("elkjs/lib/elk-api.js"),
         import("elkjs/lib/elk-worker.min.js?url"),
@@ -20,6 +21,7 @@ async function executeLayout(input: ElkNode, signal?: AbortSignal): Promise<ElkN
     return new Promise<ElkNode>((resolve, reject) => {
         let settled = false
 
+        // Il worker appartiene a una singola elaborazione e viene sempre terminato.
         function cleanup() {
             signal?.removeEventListener("abort", onAbort)
             worker.removeEventListener("error", onError)

@@ -15,6 +15,7 @@ export function useGraphLayout(graph: GraphDescriptor, direction: GraphDirection
     const [snapshot, setSnapshot] = useState<LayoutSnapshot | null>(null)
 
     useEffect(() => {
+        // Interrompe i calcoli non più necessari quando cambia il grafo.
         const controller = new AbortController()
 
         void layoutGraph(graph, direction, controller.signal)
@@ -45,6 +46,7 @@ export function useGraphLayout(graph: GraphDescriptor, direction: GraphDirection
         }
     }, [graph, direction])
 
+    // Mostra solo il layout relativo al grafo e alla direzione correnti.
     const currentSnapshot =
         snapshot?.graph === graph && snapshot.direction === direction ? snapshot : null
 

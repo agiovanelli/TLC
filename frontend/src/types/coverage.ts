@@ -1,4 +1,4 @@
-import type { AnalysisReport } from "./analysis"
+import type { AnalysisReport } from "./report"
 import type { SourceRange } from "./source"
 
 export type CoverageKind = "STATEMENT" | "BRANCH" | "DEF_USE"

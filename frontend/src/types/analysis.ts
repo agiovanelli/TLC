@@ -9,10 +9,10 @@ import type { GenerationReport } from "./generation"
 import type { ExecutionReport } from "./execution"
 import type { CoverageReport } from "./coverage"
 
-export interface AnalysisReport {
-    documentId: string
-    sourceContent: string
-}
+// I tipi dei report sono definiti separatamente per evitare dipendenze circolari.
+export type { AnalysisReport } from "./report"
+
+// Associa ogni tipo di analisi al relativo report.
 
 export interface AnalysisReportMap {
     diagnostics: DiagnosticReport

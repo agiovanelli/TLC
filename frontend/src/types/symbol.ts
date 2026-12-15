@@ -1,6 +1,6 @@
 import type { InferredType } from "./language"
 import type { SourceRange } from "./source"
-import type { AnalysisReport } from "./analysis"
+import type { AnalysisReport } from "./report"
 
 export type SymbolKind = "variable" | "input" | "loop-index"
 

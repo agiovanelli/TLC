@@ -5,6 +5,7 @@ import { getMonacoRuntime } from "./monacoRuntime"
 import type { SourceDocument } from "@/types/document"
 import type { SourceRange } from "@/types/source"
 
+// Ogni documento mantiene un modello distinto anche se il nome coincide.
 export function getDocumentPath(document: SourceDocument): string {
     return `inmemory://workspace/${document.id}/${encodeURIComponent(document.name)}`
 }
@@ -51,6 +52,7 @@ export function disposeDocumentModel(model: monaco.editor.ITextModel | null): vo
         return
     }
 
+    // Attende che il modello venga scollegato prima di eliminarlo.
     const attachmentListener = model.onDidChangeAttached(() => {
         if (model.isAttachedToEditor()) {
             return

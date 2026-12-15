@@ -1,4 +1,4 @@
-import type { AnalysisReport } from "@/types/analysis"
+import type { AnalysisReport } from "@/types/report"
 import type { SourceDocument } from "@/types/document"
 import type { GenerationReport } from "@/types/generation"
 import type { ExecutionReportData } from "@/types/execution"

@@ -1,5 +1,5 @@
 import type { SourceRange } from "./source"
-import type { AnalysisReport } from "./analysis"
+import type { AnalysisReport } from "./report"
 
 export interface LexerToken {
     index: number
