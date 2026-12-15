@@ -1,3 +1,5 @@
+import { formatDuration } from "@/lib/formatters"
+
 import { ListChecks, TriangleAlert } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -6,7 +8,7 @@ import { ExecutionStatus } from "@/components/common/ExecutionStatus"
 
 import { SourceLocationButton } from "@/components/analysis/SourceLocationButton"
 
-import { formatDuration, getPassedAssertionCount } from "../utils/resultUtils"
+import { getPassedAssertionCount } from "../utils/resultUtils"
 
 import type { CaseExecutionResult, ExecutionDisplayStatus } from "@/types/execution"
 

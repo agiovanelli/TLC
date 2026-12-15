@@ -1,4 +1,4 @@
-import { getCurrentReport } from "@/lib/analysisUtils"
+import { getCurrentReport, isExecutionCompatible } from "@/lib/analysisUtils"
 
 import { formatCaseInputs } from "@/features/generation/utils/generationUtils"
 
@@ -14,7 +14,6 @@ import {
     createRequestedCaseIndex,
     getTestExecutionRows,
     getExecutionStatistics,
-    isExecutionForGeneration,
     type ExecutionStatistics,
 } from "@/features/results/utils/resultUtils"
 
@@ -50,6 +49,7 @@ export function getTestSelectionKey(documentId: string, testId: string): string 
     return JSON.stringify([documentId, testId])
 }
 
+// La selezione del caso è legata anche al documento e alla generazione.
 export function getCaseSelectionKey(
     documentId: string,
     generationId: string,
@@ -82,10 +82,11 @@ export function getTestDocumentGroups(
 
         const currentExecutionReport = getCurrentReport(analysis?.execution, document)
 
+        // Associa al test solo i risultati compatibili con la generazione corrente.
         const executionReport =
             generationReport &&
             currentExecutionReport &&
-            isExecutionForGeneration(currentExecutionReport, generationReport)
+            isExecutionCompatible(currentExecutionReport, generationReport)
                 ? currentExecutionReport
                 : undefined
 

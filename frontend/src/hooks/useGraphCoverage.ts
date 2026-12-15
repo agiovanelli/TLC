@@ -1,9 +1,8 @@
+import { isCoverageForExecution } from "@/lib/analysisUtils"
+
 import { useDocumentAnalysis } from "@/hooks/useDocumentAnalysis"
 
-import {
-    createGraphCoverageOverlay,
-    isCoverageForExecution,
-} from "@/features/coverage/utils/coverageUtils"
+import { createGraphCoverageOverlay } from "@/features/coverage/utils/coverageUtils"
 
 import type { GraphCoverageOverlay } from "@/types/graphCoverage"
 

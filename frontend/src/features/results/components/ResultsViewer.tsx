@@ -1,3 +1,5 @@
+import { isExecutionCompatible } from "@/lib/analysisUtils"
+
 import { ListChecks } from "lucide-react"
 
 import { AnalysisViewer } from "@/components/analysis/AnalysisViewer"
@@ -18,7 +20,6 @@ import {
     createExecutionRows,
     filterExecutionRows,
     getExecutionStatistics,
-    isExecutionForGeneration,
     type ExecutionResultRow,
 } from "../utils/resultUtils"
 
@@ -46,9 +47,7 @@ export function ResultsViewer() {
     const setInspection = useViewerPreferencesStore((state) => state.setExecutionInspection)
 
     const validExecutionReport =
-        currentReport &&
-        generationReport &&
-        isExecutionForGeneration(currentReport, generationReport)
+        currentReport && generationReport && isExecutionCompatible(currentReport, generationReport)
             ? currentReport
             : undefined
 
@@ -68,6 +67,7 @@ export function ResultsViewer() {
         searchQuery,
     })
 
+    // Il riepilogo riguarda tutta l'ultima esecuzione, non solo le righe filtrate.
     const statistics = getExecutionStatistics(rows)
 
     const validInspection =

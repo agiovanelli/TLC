@@ -1,25 +1,19 @@
-import type { AnalysisReport, DocumentAnalysis } from "@/types/analysis"
+import type { DocumentAnalysis } from "@/types/analysis"
 
-import type { AnalysisStatus, CompilerSource, StaticAnalysisReports } from "@/types/compiler"
+import type { AnalysisStatus, StaticAnalysisReports } from "@/types/compiler"
 
 import type { GenerationReport } from "@/types/generation"
 
-import type { ExecutionReportData } from "@/types/execution"
+import type { ExecutionReportData, ExecutionCaseReference } from "@/types/execution"
 
-import type { CoverageReport } from "@/types/coverage"
+import { isReportForSource } from "@/lib/analysisUtils"
+import { getGeneratedCaseKey } from "@/features/generation/utils/generationUtils"
 
-export function isReportForSource(report: AnalysisReport, source: CompilerSource): boolean {
-    return report.documentId === source.documentId && report.sourceContent === source.sourceContent
-}
-
+// Tutte le analisi statiche devono riferirsi allo stesso sorgente.
 export function areStaticReportsConsistent(reports: StaticAnalysisReports): boolean {
     const reference = reports.diagnostics
 
-    return Object.values(reports).every(
-        (report) =>
-            report.documentId === reference.documentId &&
-            report.sourceContent === reference.sourceContent,
-    )
+    return Object.values(reports).every((report) => isReportForSource(report, reference))
 }
 
 export function hasAnalysisErrors(reports: DocumentAnalysis | undefined): boolean {
@@ -46,10 +40,7 @@ export function isGenerationCompatible(
         return false
     }
 
-    if (
-        generation.documentId !== testsReport.documentId ||
-        generation.sourceContent !== testsReport.sourceContent
-    ) {
+    if (!isReportForSource(generation, testsReport)) {
         return false
     }
 
@@ -58,33 +49,51 @@ export function isGenerationCompatible(
     return generation.tests.every((test) => testIds.has(test.testId))
 }
 
-export function isExecutionCompatible(
+// Controllo condiviso tra validazione della risposta e salvataggio nello store.
+// Sono ammessi risultati parziali, ma non casi estranei alla richiesta o duplicati.
+export function validateExecutionCaseReferences(
+    generation: GenerationReport,
+    requestedCases: readonly ExecutionCaseReference[],
     execution: ExecutionReportData,
-    generation: GenerationReport | undefined,
 ): boolean {
-    if (!generation) {
+    const generatedCaseKeys = new Set(
+        generation.tests.flatMap((test) =>
+            test.cases.map((testCase) => getGeneratedCaseKey(test.testId, testCase.caseId)),
+        ),
+    )
+
+    const requestedCaseKeys = new Set<string>()
+
+    for (const testCase of requestedCases) {
+        const key = getGeneratedCaseKey(testCase.testId, testCase.caseId)
+
+        if (!generatedCaseKeys.has(key) || requestedCaseKeys.has(key)) {
+            return false
+        }
+
+        requestedCaseKeys.add(key)
+    }
+
+    if (requestedCaseKeys.size === 0) {
         return false
     }
 
-    return (
-        execution.documentId === generation.documentId &&
-        execution.sourceContent === generation.sourceContent &&
-        execution.generationId === generation.generationId
-    )
+    const executedCaseKeys = new Set<string>()
+
+    for (const result of execution.results) {
+        const key = getGeneratedCaseKey(result.testId, result.caseId)
+
+        if (!requestedCaseKeys.has(key) || executedCaseKeys.has(key)) {
+            return false
+        }
+
+        executedCaseKeys.add(key)
+    }
+
+    return true
 }
 
-export function isCoverageCompatible(
-    coverage: CoverageReport,
-    execution: ExecutionReportData,
-): boolean {
-    return (
-        coverage.documentId === execution.documentId &&
-        coverage.sourceContent === execution.sourceContent &&
-        coverage.generationId === execution.generationId &&
-        coverage.executionId === execution.executionId
-    )
-}
-
+// Una modifica delle librerie invalida le analisi che dipendono dalla semantica.
 export function createLibraryIndependentAnalysis(analysis: DocumentAnalysis): DocumentAnalysis {
     const result: DocumentAnalysis = {}
 

@@ -13,6 +13,8 @@ export interface CompilerClientOptions {
     signal?: AbortSignal
 }
 
+// Contratto comune per le operazioni del compilatore, indipendente dal trasporto.
+// TODO: implementare il client concreto durante l'integrazione con il backend Java.
 export interface CompilerClient {
     discoverLibraries(
         request: LibraryDiscoveryRequest,

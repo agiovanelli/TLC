@@ -1,3 +1,5 @@
+import { isCoverageForExecution } from "@/lib/analysisUtils"
+
 import { ChartNoAxesCombined } from "lucide-react"
 
 import { AnalysisViewer } from "@/components/analysis/AnalysisViewer"
@@ -16,7 +18,6 @@ import {
     createCoverageRows,
     getCoverageStatistics,
     filterCoverageRows,
-    isCoverageForExecution,
 } from "../utils/coverageUtils"
 
 export function CoverageViewer() {
@@ -60,6 +61,7 @@ export function CoverageViewer() {
         (state) => state.setCoverageStatusFilter,
     )
 
+    // Evita di mostrare copertura relativa a un'esecuzione precedente.
     const validCoverageReport =
         currentReport &&
         executionReport &&

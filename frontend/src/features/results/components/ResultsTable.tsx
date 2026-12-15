@@ -1,3 +1,5 @@
+import { formatDuration } from "@/lib/formatters"
+
 import { ChevronRight } from "lucide-react"
 
 import { AnalysisTable, type AnalysisColumn } from "@/components/analysis/AnalysisTable"
@@ -10,7 +12,6 @@ import { formatCaseInputs } from "@/features/generation/utils/generationUtils"
 
 import {
     EMPTY_ASSERTION_RESULTS,
-    formatDuration,
     getPassedAssertionCount,
     type ExecutionResultRow,
 } from "../utils/resultUtils"

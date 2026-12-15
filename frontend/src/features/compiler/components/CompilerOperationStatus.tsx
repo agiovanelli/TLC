@@ -7,7 +7,7 @@ import { useCompilerOperation, useCompilerOperationElapsedTime } from "@/hooks/u
 import { useDocumentStore } from "@/stores/documentStore"
 import { useCompilerClientStore } from "@/stores/compilerClientStore"
 
-import { formatDuration } from "@/features/results/utils/resultUtils"
+import { formatDuration } from "@/lib/formatters"
 
 import { cn } from "@/lib/utils"
 
