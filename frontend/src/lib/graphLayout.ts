@@ -1,16 +1,82 @@
-import ELK from "elkjs/lib/elk.bundled.js"
+import type { ElkNode } from "elkjs/lib/elk-api.js"
 
 import type { GraphDescriptor, GraphDirection, GraphLayout, GraphPosition } from "@/types/graph"
 
 export const GRAPH_NODE_WIDTH = 180
 export const GRAPH_NODE_HEIGHT = 64
 
-const elk = new ELK()
+async function executeLayout(input: ElkNode, signal?: AbortSignal): Promise<ElkNode> {
+    signal?.throwIfAborted()
+
+    const [{ default: ELK }, { default: workerUrl }] = await Promise.all([
+        import("elkjs/lib/elk-api.js"),
+        import("elkjs/lib/elk-worker.min.js?url"),
+    ])
+
+    signal?.throwIfAborted()
+
+    const worker = new Worker(workerUrl)
+
+    return new Promise<ElkNode>((resolve, reject) => {
+        let settled = false
+
+        function cleanup() {
+            signal?.removeEventListener("abort", onAbort)
+            worker.removeEventListener("error", onError)
+            worker.removeEventListener("messageerror", onMessageError)
+            worker.terminate()
+        }
+
+        function fail(error: unknown) {
+            if (settled) return
+            settled = true
+            cleanup()
+            reject(error)
+        }
+
+        function onAbort() {
+            fail(signal?.reason ?? new DOMException("Layout cancelled.", "AbortError"))
+        }
+
+        function onError(event: ErrorEvent) {
+            fail(new Error(event.message || "Unable to start the graph layout worker."))
+        }
+
+        function onMessageError() {
+            fail(new Error("Unable to read the graph layout worker response."))
+        }
+
+        signal?.addEventListener("abort", onAbort, { once: true })
+        worker.addEventListener("error", onError)
+        worker.addEventListener("messageerror", onMessageError)
+
+        if (signal?.aborted) {
+            onAbort()
+            return
+        }
+
+        try {
+            const elk = new ELK({ workerFactory: () => worker })
+
+            void elk.layout(input).then((result) => {
+                if (settled) return
+                settled = true
+                cleanup()
+                resolve(result)
+            }, fail)
+        } catch (error) {
+            fail(error)
+        }
+    })
+}
 
 export async function layoutGraph(
     graph: GraphDescriptor,
     direction: GraphDirection,
+    signal?: AbortSignal,
 ): Promise<GraphLayout> {
+    signal?.throwIfAborted()
+
     const nodeIds = new Set(graph.nodes.map((node) => node.id))
 
     if (nodeIds.size !== graph.nodes.length) {
@@ -29,7 +95,11 @@ export async function layoutGraph(
         }
     }
 
-    const result = await elk.layout({
+    if (graph.nodes.length === 0) {
+        return { positions: {} }
+    }
+
+    const input: ElkNode = {
         id: "graph-root",
 
         layoutOptions: {
@@ -56,7 +126,9 @@ export async function layoutGraph(
             sources: [edge.source],
             targets: [edge.target],
         })),
-    })
+    }
+
+    const result = await executeLayout(input, signal)
 
     const positions: Record<string, GraphPosition> = Object.fromEntries(
         (result.children ?? []).map((node) => [

@@ -7,9 +7,11 @@ import {
     Workflow,
     FlaskConical,
     X,
+    LoaderCircle,
 } from "lucide-react"
 
 import type { LucideIcon } from "lucide-react"
+import { lazy, Suspense } from "react"
 import type { ComponentType } from "react"
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
@@ -18,20 +20,46 @@ import { IconButton } from "@/components/common/IconButton"
 import { EmptyState } from "@/components/common/EmptyState"
 
 import { DiagnosticsViewer } from "@/features/diagnostics/components/DiagnosticsViewer"
-import { TokensViewer } from "@/features/tokens/components/TokensViewer"
-import { SymbolTableViewer } from "@/features/symbols/components/SymbolTableViewer"
 
 import { useWorkspaceStore } from "@/stores/workspaceStore"
 
 import type { AnalysisTab } from "@/types/workspace"
 
-import { ASTViewer } from "@/features/ast/components/ASTViewer"
+const TokensViewer = lazy(() =>
+    import("@/features/tokens/components/TokensViewer").then((module) => ({
+        default: module.TokensViewer,
+    })),
+)
 
-import { CFGViewer } from "@/features/cfg/components/CFGViewer"
+const SymbolTableViewer = lazy(() =>
+    import("@/features/symbols/components/SymbolTableViewer").then((module) => ({
+        default: module.SymbolTableViewer,
+    })),
+)
 
-import { DataFlowViewer } from "@/features/data-flow/components/DataFlowViewer"
+const ASTViewer = lazy(() =>
+    import("@/features/ast/components/ASTViewer").then((module) => ({
+        default: module.ASTViewer,
+    })),
+)
 
-import { ResultsPanel } from "@/features/results/components/ResultsPanel"
+const CFGViewer = lazy(() =>
+    import("@/features/cfg/components/CFGViewer").then((module) => ({
+        default: module.CFGViewer,
+    })),
+)
+
+const DataFlowViewer = lazy(() =>
+    import("@/features/data-flow/components/DataFlowViewer").then((module) => ({
+        default: module.DataFlowViewer,
+    })),
+)
+
+const ResultsPanel = lazy(() =>
+    import("@/features/results/components/ResultsPanel").then((module) => ({
+        default: module.ResultsPanel,
+    })),
+)
 
 interface AnalysisItem {
     id: AnalysisTab
@@ -153,16 +181,29 @@ export function BottomPanel() {
                             value={tab.id}
                             className="min-h-0 min-w-0 flex-1 overflow-hidden"
                         >
-                            {Viewer ? (
-                                <Viewer />
-                            ) : (
-                                <EmptyState
-                                    icon={tab.icon}
-                                    title={tab.message}
-                                    className="h-full min-h-24 gap-3"
-                                    titleClassName="font-normal text-muted-foreground"
-                                />
-                            )}
+                            {activeTab === tab.id &&
+                                (Viewer ? (
+                                    <Suspense
+                                        fallback={
+                                            <div
+                                                role="status"
+                                                className="flex h-full min-h-0 items-center justify-center gap-2 text-xs text-muted-foreground"
+                                            >
+                                                <LoaderCircle className="size-4 animate-spin" />
+                                                Loading {tab.label}...
+                                            </div>
+                                        }
+                                    >
+                                        <Viewer />
+                                    </Suspense>
+                                ) : (
+                                    <EmptyState
+                                        icon={tab.icon}
+                                        title={tab.message}
+                                        className="h-full min-h-24 gap-3"
+                                        titleClassName="font-normal text-muted-foreground"
+                                    />
+                                ))}
                         </TabsContent>
                     )
                 })}

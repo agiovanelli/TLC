@@ -1,10 +1,8 @@
-import { FolderOpen, Package, Braces, FlaskConical, Ellipsis } from "lucide-react"
+import { lazy, Suspense } from "react"
+
+import { FolderOpen, Package, Braces, FlaskConical, Ellipsis, LoaderCircle } from "lucide-react"
 
 import { FileExplorer } from "@/features/explorer/components/FileExplorer"
-
-import { FunctionExplorer } from "@/features/functions/components/FunctionExplorer"
-
-import { LibraryManager } from "@/features/libraries/components/LibraryManager"
 
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -13,7 +11,23 @@ import { useWorkspaceStore } from "@/stores/workspaceStore"
 
 import type { SidebarSection } from "@/types/workspace"
 
-import { TestExplorer } from "@/features/tests/components/TestExplorer"
+const FunctionExplorer = lazy(() =>
+    import("@/features/functions/components/FunctionExplorer").then((module) => ({
+        default: module.FunctionExplorer,
+    })),
+)
+
+const LibraryManager = lazy(() =>
+    import("@/features/libraries/components/LibraryManager").then((module) => ({
+        default: module.LibraryManager,
+    })),
+)
+
+const TestExplorer = lazy(() =>
+    import("@/features/tests/components/TestExplorer").then((module) => ({
+        default: module.TestExplorer,
+    })),
+)
 
 const sections = {
     explorer: {
@@ -81,15 +95,27 @@ export function Sidebar() {
                 className="min-h-0 w-full min-w-0 flex-1
                [&_[data-radix-scroll-area-viewport]>div]:!block"
             >
-                {activeSidebar === "explorer" ? (
-                    <FileExplorer />
-                ) : activeSidebar === "libraries" ? (
-                    <LibraryManager />
-                ) : activeSidebar === "functions" ? (
-                    <FunctionExplorer />
-                ) : (
-                    <TestExplorer />
-                )}
+                <Suspense
+                    fallback={
+                        <div
+                            role="status"
+                            className="flex items-center justify-center gap-2 p-6 text-xs text-muted-foreground"
+                        >
+                            <LoaderCircle className="size-4 shrink-0 animate-spin" />
+                            Loading {section.title}...
+                        </div>
+                    }
+                >
+                    {activeSidebar === "explorer" ? (
+                        <FileExplorer />
+                    ) : activeSidebar === "libraries" ? (
+                        <LibraryManager />
+                    ) : activeSidebar === "functions" ? (
+                        <FunctionExplorer />
+                    ) : (
+                        <TestExplorer />
+                    )}
+                </Suspense>
             </ScrollArea>
         </aside>
     )

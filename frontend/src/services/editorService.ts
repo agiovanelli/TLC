@@ -1,4 +1,4 @@
-import { monaco } from "@/features/editor/monaco/monacoSetup"
+import { getMonacoRuntime } from "@/features/editor/monaco/monacoRuntime"
 
 import { getDocumentModel, validateSourceRange } from "@/features/editor/monaco/monacoUtils"
 
@@ -9,6 +9,12 @@ import { findActiveDocument } from "@/lib/documentUtils"
 import type { SourceRange } from "@/types/source"
 
 export function getActiveEditor() {
+    const monaco = getMonacoRuntime()
+
+    if (!monaco) {
+        return null
+    }
+
     const state = useDocumentStore.getState()
 
     const source = findActiveDocument(state.documents, state.activeDocumentId)

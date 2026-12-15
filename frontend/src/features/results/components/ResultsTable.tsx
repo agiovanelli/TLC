@@ -156,6 +156,7 @@ export function ResultsTable({ rows, selectedRowKey, onRowSelect }: ResultsTable
             items={rows}
             columns={columns}
             getRowKey={(row) => row.key}
+            focusedRowKey={selectedRowKey}
             getRowClassName={(row) =>
                 selectedRowKey === row.key ? "bg-selection text-selection-foreground" : ""
             }

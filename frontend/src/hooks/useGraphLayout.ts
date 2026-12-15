@@ -15,11 +15,11 @@ export function useGraphLayout(graph: GraphDescriptor, direction: GraphDirection
     const [snapshot, setSnapshot] = useState<LayoutSnapshot | null>(null)
 
     useEffect(() => {
-        let cancelled = false
+        const controller = new AbortController()
 
-        void layoutGraph(graph, direction)
+        void layoutGraph(graph, direction, controller.signal)
             .then((layout) => {
-                if (!cancelled) {
+                if (!controller.signal.aborted) {
                     setSnapshot({
                         graph,
                         direction,
@@ -28,7 +28,7 @@ export function useGraphLayout(graph: GraphDescriptor, direction: GraphDirection
                 }
             })
             .catch((error: unknown) => {
-                if (!cancelled) {
+                if (!controller.signal.aborted) {
                     setSnapshot({
                         graph,
                         direction,
@@ -41,7 +41,7 @@ export function useGraphLayout(graph: GraphDescriptor, direction: GraphDirection
             })
 
         return () => {
-            cancelled = true
+            controller.abort()
         }
     }, [graph, direction])
 

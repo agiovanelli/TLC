@@ -6,6 +6,8 @@ import "monaco-editor/features/register.all"
 
 import EditorWorker from "monaco-editor/editor/editor.worker?worker"
 
+import { setMonacoRuntime } from "./monacoRuntime"
+
 self.MonacoEnvironment = {
     getWorker() {
         return new EditorWorker()
@@ -15,5 +17,7 @@ self.MonacoEnvironment = {
 loader.config({
     monaco,
 })
+
+setMonacoRuntime(monaco)
 
 export { monaco }

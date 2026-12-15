@@ -1,13 +1,18 @@
+import { lazy, Suspense } from "react"
 import { FileCode, FilePlus, FolderOpen } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-
-import { SourceEditor } from "@/features/editor/components/SourceEditor"
 
 import { EditorTabs } from "@/features/editor/components/EditorTabs"
 
 import { useDocumentStore } from "@/stores/documentStore"
 import { openSourceFiles } from "@/services/fileService"
+
+const SourceEditor = lazy(() =>
+    import("@/features/editor/components/SourceEditor").then((module) => ({
+        default: module.SourceEditor,
+    })),
+)
 
 export function EditorArea() {
     const activeDocumentId = useDocumentStore((state) => state.activeDocumentId)
@@ -23,7 +28,15 @@ export function EditorArea() {
 
             {activeDocumentId ? (
                 <div className="min-h-0 min-w-0 flex-1">
-                    <SourceEditor />
+                    <Suspense
+                        fallback={
+                            <div className="flex h-full items-center justify-center bg-workspace text-sm text-muted-foreground">
+                                Loading editor...
+                            </div>
+                        }
+                    >
+                        <SourceEditor />
+                    </Suspense>
                 </div>
             ) : (
                 <div

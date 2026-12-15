@@ -1,4 +1,6 @@
-import { monaco } from "./monacoSetup"
+import type * as monaco from "monaco-editor"
+
+import { getMonacoRuntime } from "./monacoRuntime"
 
 import type { SourceDocument } from "@/types/document"
 import type { SourceRange } from "@/types/source"
@@ -8,11 +10,14 @@ export function getDocumentPath(document: SourceDocument): string {
 }
 
 export function getDocumentUri(document: SourceDocument) {
-    return monaco.Uri.parse(getDocumentPath(document))
+    return getMonacoRuntime()?.Uri.parse(getDocumentPath(document)) ?? null
 }
 
 export function getDocumentModel(document: SourceDocument) {
-    return monaco.editor.getModel(getDocumentUri(document))
+    const runtime = getMonacoRuntime()
+    const uri = getDocumentUri(document)
+
+    return runtime && uri ? runtime.editor.getModel(uri) : null
 }
 
 export function isWorkspaceModel(model: monaco.editor.ITextModel): boolean {

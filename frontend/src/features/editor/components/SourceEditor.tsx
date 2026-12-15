@@ -1,5 +1,7 @@
 import Editor from "@monaco-editor/react"
 
+import "../monaco/monacoSetup"
+
 import type { BeforeMount, OnMount } from "@monaco-editor/react"
 
 import { LANGUAGE_ID, registerLanguage } from "../monaco/monacoLanguage"
@@ -15,6 +17,7 @@ import { useDocumentStore } from "@/stores/documentStore"
 
 import { useTheme } from "@/hooks/useTheme"
 import { useActiveDocument } from "@/hooks/useActiveDocument"
+import { useDiagnosticMarkers } from "@/hooks/useDiagnosticMarkers"
 
 import { saveActiveDocument } from "@/services/fileService"
 
@@ -79,6 +82,8 @@ const handleMount: OnMount = (editor, monaco) => {
 }
 
 export function SourceEditor() {
+    useDiagnosticMarkers()
+
     const activeDocument = useActiveDocument()
 
     const updateDocument = useDocumentStore((state) => state.updateDocument)
