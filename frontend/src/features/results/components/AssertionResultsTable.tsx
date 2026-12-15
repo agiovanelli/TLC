@@ -6,7 +6,7 @@ import { SourceLocationButton } from "@/components/analysis/SourceLocationButton
 
 import type { AssertionResult } from "@/types/execution"
 
-import { formatRuntimeValue } from "../utils/resultUtils"
+import { formatRuntimeValue } from "@/lib/formatters"
 
 const columns: AnalysisColumn<AssertionResult>[] = [
     {

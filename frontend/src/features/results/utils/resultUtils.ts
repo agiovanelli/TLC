@@ -4,12 +4,13 @@ import type {
     ExecutionReport,
     ExecutionDisplayStatus,
     ExecutionStatusFilter,
-    RuntimeValue,
 } from "@/types/execution"
 
 import type { GeneratedTestCase, GenerationReport } from "@/types/generation"
 
 import { formatCaseInputs, getGeneratedCaseKey } from "@/features/generation/utils/generationUtils"
+
+import { isExecutionCompatible } from "@/lib/analysisUtils"
 
 export const EXECUTION_STATUS_LABELS: Record<ExecutionDisplayStatus, string> = {
     PASS: "Passed",
@@ -71,22 +72,11 @@ export interface ExecutionFilters {
     searchQuery: string
 }
 
-export function isExecutionForGeneration(
-    execution: ExecutionReport,
-    generation: GenerationReport,
-): boolean {
-    return (
-        execution.documentId === generation.documentId &&
-        execution.sourceContent === generation.sourceContent &&
-        execution.generationId === generation.generationId
-    )
-}
-
 export function createExecutionRows(
     generation: GenerationReport | undefined,
     execution: ExecutionReport | undefined,
 ): ExecutionResultRow[] {
-    if (!generation || !execution || !isExecutionForGeneration(execution, generation)) {
+    if (!generation || !execution || !isExecutionCompatible(execution, generation)) {
         return []
     }
 
@@ -226,34 +216,6 @@ export function filterExecutionRows(
     })
 }
 
-export function formatRuntimeValue(value: RuntimeValue): string {
-    if (value === null) {
-        return "NULL"
-    }
-
-    if (typeof value === "boolean") {
-        return value ? "TRUE" : "FALSE"
-    }
-
-    if (typeof value === "string") {
-        return JSON.stringify(value)
-    }
-
-    return String(value)
-}
-
-export function formatDuration(durationMs: number | undefined): string {
-    if (durationMs === undefined || !Number.isFinite(durationMs) || durationMs < 0) {
-        return "—"
-    }
-
-    if (durationMs >= 1000) {
-        return `${(durationMs / 1000).toFixed(2)} s`
-    }
-
-    return `${Number(durationMs.toFixed(2))} ms`
-}
-
 export function getPassedAssertionCount(assertions: readonly AssertionResult[]): number {
     return assertions.reduce((count, assertion) => count + (assertion.status === "PASS" ? 1 : 0), 0)
 }
@@ -262,7 +224,7 @@ export function createExecutionResultIndex(
     generation: GenerationReport | undefined,
     execution: ExecutionReport | undefined,
 ): ReadonlyMap<string, CaseExecutionResult> {
-    if (!generation || !execution || !isExecutionForGeneration(execution, generation)) {
+    if (!generation || !execution || !isExecutionCompatible(execution, generation)) {
         return new Map()
     }
 
@@ -281,7 +243,7 @@ export function getCaseExecutionResult(
     return results.get(getGeneratedCaseKey(testId, caseId))
 }
 
-// Undefined means no valid execution exists for this generation.
+// Undefined indica che non esiste ancora un'esecuzione valida per questa generazione.
 export function createRequestedCaseIndex(
     execution: ExecutionReport | undefined,
 ): ReadonlySet<string> | undefined {
@@ -296,6 +258,7 @@ export function createRequestedCaseIndex(
     )
 }
 
+// Distingue i casi esclusi da quelli richiesti ma non eseguiti.
 export function getCaseExecutionStatus(
     result: CaseExecutionResult | undefined,
     requestedCaseKeys: ReadonlySet<string> | undefined,
@@ -336,6 +299,7 @@ export function getTestExecutionRows(
     })
 }
 
+// Gli errori e i fallimenti hanno priorità; i casi esclusi non penalizzano la Run.
 export function getAggregateExecutionStatus(
     statistics: ExecutionStatistics,
 ): ExecutionDisplayStatus {

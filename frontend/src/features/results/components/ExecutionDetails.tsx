@@ -1,3 +1,5 @@
+import { formatDuration } from "@/lib/formatters"
+
 import { X, TriangleAlert, ListChecks, Variable } from "lucide-react"
 
 import { IconButton } from "@/components/common/IconButton"
@@ -11,7 +13,6 @@ import { AssertionResultsTable } from "./AssertionResultsTable"
 
 import {
     EMPTY_ASSERTION_RESULTS,
-    formatDuration,
     getPassedAssertionCount,
     type ExecutionResultRow,
 } from "../utils/resultUtils"

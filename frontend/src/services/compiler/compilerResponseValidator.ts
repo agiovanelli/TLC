@@ -12,13 +12,14 @@ import { ANALYSIS_PHASE_ORDER } from "@/types/diagnostic"
 import type { GenerationReport } from "@/types/generation"
 
 import {
-    isReportForSource,
     areStaticReportsConsistent,
-    isCoverageCompatible,
+    validateExecutionCaseReferences,
 } from "@/features/compiler/utils/compilerReportUtils"
 
-import { getGeneratedCaseKey } from "@/features/generation/utils/generationUtils"
+import { isReportForSource, isCoverageCompatible } from "@/lib/analysisUtils"
 
+// Verifica la coerenza dei report ricevuti prima di aggiornare lo stato applicativo.
+// TODO: validare anche la struttura del JSON al confine con il backend.
 export function validateAnalyzeResponse(
     request: AnalyzeRequest,
     response: AnalyzeResponse,
@@ -118,6 +119,7 @@ export function validateGenerateResponse(
             return false
         }
 
+        // Gli obiettivi dichiarati come TARGETED devono avere casi associati.
         const targetedObjectiveIds = new Set<string>()
 
         for (const testCase of test.cases) {
@@ -195,46 +197,8 @@ export function validateRunResponse(
         return false
     }
 
-    const generatedCaseKeys = new Set(
-        generation.tests.flatMap((test) =>
-            test.cases.map((testCase) =>
-                getGeneratedCaseKey(
-                    test.testId,
-
-                    testCase.caseId,
-                ),
-            ),
-        ),
-    )
-
-    const requestedCaseKeys = new Set(
-        request.cases.map((testCase) =>
-            getGeneratedCaseKey(
-                testCase.testId,
-
-                testCase.caseId,
-            ),
-        ),
-    )
-
-    const receivedCaseKeys = new Set<string>()
-
-    for (const result of execution.results) {
-        const key = getGeneratedCaseKey(
-            result.testId,
-
-            result.caseId,
-        )
-
-        if (
-            !generatedCaseKeys.has(key) ||
-            !requestedCaseKeys.has(key) ||
-            receivedCaseKeys.has(key)
-        ) {
-            return false
-        }
-
-        receivedCaseKeys.add(key)
+    if (!validateExecutionCaseReferences(generation, request.cases, execution)) {
+        return false
     }
 
     if (coverage && !isCoverageCompatible(coverage, execution)) {

@@ -32,6 +32,7 @@ export const GENERATION_OBJECTIVE_LABELS: Record<GenerationObjectiveKind, string
 
 export const EMPTY_EXCLUDED_CASE_KEYS: readonly string[] = []
 
+// La chiave composta identifica un caso anche quando i suoi ID sono locali al test.
 export function getGeneratedCaseKey(testId: string, caseId: string): string {
     return JSON.stringify([testId, caseId])
 }
@@ -44,6 +45,7 @@ export function formatCaseInputs(testCase: GeneratedTestCase): string {
     return testCase.inputs.map((input) => `${input.name} = ${input.value}`).join(", ")
 }
 
+// Tutti i casi sono selezionati per impostazione predefinita, salvo quelli esclusi.
 export function getSelectedGeneratedCases(
     report: GenerationReport,
 

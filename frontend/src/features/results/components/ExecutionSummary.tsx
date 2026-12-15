@@ -1,13 +1,11 @@
+import { formatDuration } from "@/lib/formatters"
+
 import type { ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 import { ExecutionStatus } from "@/components/common/ExecutionStatus"
 
-import {
-    formatDuration,
-    getAggregateExecutionStatus,
-    type ExecutionStatistics,
-} from "../utils/resultUtils"
+import { getAggregateExecutionStatus, type ExecutionStatistics } from "../utils/resultUtils"
 
 interface ExecutionSummaryProps {
     statistics: ExecutionStatistics

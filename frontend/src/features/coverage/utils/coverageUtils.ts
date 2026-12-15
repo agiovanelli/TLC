@@ -7,11 +7,6 @@ import type {
     TestCoverageResult,
 } from "@/types/coverage"
 
-import type { ExecutionReport } from "@/types/execution"
-import type { GenerationReport } from "@/types/generation"
-
-import { isExecutionForGeneration } from "@/features/results/utils/resultUtils"
-
 import type {
     GraphCoverageOverlay,
     GraphCoverageStatus,
@@ -65,20 +60,6 @@ export interface CoverageFilters {
     searchQuery: string
 }
 
-export function isCoverageForExecution(
-    coverage: CoverageReport,
-    execution: ExecutionReport,
-    generation: GenerationReport,
-): boolean {
-    return (
-        isExecutionForGeneration(execution, generation) &&
-        coverage.documentId === execution.documentId &&
-        coverage.sourceContent === execution.sourceContent &&
-        coverage.generationId === execution.generationId &&
-        coverage.executionId === execution.executionId
-    )
-}
-
 export function createCoverageRows(
     tests: readonly TestCoverageResult[],
 ): CoverageRow[] {
@@ -103,6 +84,7 @@ export function createCoverageRows(
     )
 }
 
+// Distingue una metrica assente da una metrica presente senza obiettivi.
 export function getCoverageStatistics(
     tests: readonly TestCoverageResult[],
 ): CoverageStatistics[] {

@@ -22,11 +22,10 @@ import {
     createLibraryIndependentAnalysis,
     isAnalysisSuccessful,
     isGenerationCompatible,
-    isExecutionCompatible,
-    isCoverageCompatible,
+    validateExecutionCaseReferences,
 } from "@/features/compiler/utils/compilerReportUtils"
 
-import { getGeneratedCaseKey } from "@/features/generation/utils/generationUtils"
+import { isExecutionCompatible, isCoverageCompatible } from "@/lib/analysisUtils"
 
 interface AnalysisState {
     reports: AnalysisReports
@@ -74,6 +73,7 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
             },
         })),
 
+    // Sostituisce le analisi precedenti e invalida i risultati derivati.
     applyAnalyzeResponse: (response) => {
         const { reports, status } = response
 
@@ -175,40 +175,11 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
             return false
         }
 
-        const generatedCaseKeys = new Set(
-            generation.tests.flatMap((test) =>
-                test.cases.map((testCase) => getGeneratedCaseKey(test.testId, testCase.caseId)),
-            ),
-        )
-
-        const requestedCaseKeys = new Set<string>()
-
-        for (const testCase of request.cases) {
-            const key = getGeneratedCaseKey(testCase.testId, testCase.caseId)
-
-            if (!generatedCaseKeys.has(key) || requestedCaseKeys.has(key)) {
-                return false
-            }
-
-            requestedCaseKeys.add(key)
-        }
-
-        if (requestedCaseKeys.size === 0) {
+        if (!validateExecutionCaseReferences(generation, request.cases, execution)) {
             return false
         }
 
-        const executedCaseKeys = new Set<string>()
-
-        for (const result of execution.results) {
-            const key = getGeneratedCaseKey(result.testId, result.caseId)
-
-            if (!requestedCaseKeys.has(key) || executedCaseKeys.has(key)) {
-                return false
-            }
-
-            executedCaseKeys.add(key)
-        }
-
+        // La selezione dell'ultima esecuzione non dipende dalle checkbox correnti.
         const executionReport: ExecutionReport = {
             ...execution,
 
@@ -292,6 +263,7 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
         }))
     },
 
+    // La revisione impedisce di accettare risposte relative a librerie ormai obsolete.
     invalidateLibraryDependentReports: () =>
         set((state) => {
             const reports: AnalysisReports = {}
