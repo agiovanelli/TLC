@@ -1,3 +1,5 @@
+import { LoadingState } from "@/components/common/LoadingState"
+
 import Editor from "@monaco-editor/react"
 
 import "../monaco/monacoSetup"
@@ -111,9 +113,10 @@ export function SourceEditor() {
                     updateDocument(activeDocument.id, value ?? "")
                 }}
                 loading={
-                    <div className="flex h-full items-center justify-center bg-workspace text-sm text-muted-foreground">
-                        Loading editor...
-                    </div>
+                    <LoadingState
+                        message="Loading editor..."
+                        className="h-full bg-workspace text-sm"
+                    />
                 }
                 options={MONACO_EDITOR_OPTIONS}
             />

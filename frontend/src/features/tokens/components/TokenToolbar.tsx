@@ -1,3 +1,5 @@
+import { AnalysisSeparator } from "@/components/analysis/AnalysisSeparator"
+
 import { List, Eye, EyeOff } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -34,7 +36,7 @@ export function TokenToolbar({ tokens, disabled }: TokenToolbarProps) {
                 <span className="tabular-nums">{disabled ? "—" : counts.total} tokens</span>
             </div>
 
-            <div className="h-4 w-px bg-border" />
+            <AnalysisSeparator />
 
             <Button
                 variant="ghost"

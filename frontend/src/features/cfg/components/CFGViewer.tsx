@@ -1,3 +1,5 @@
+import { AnalysisSeparator } from "@/components/analysis/AnalysisSeparator"
+
 import { useCallback, useMemo } from "react"
 
 import { GitBranch } from "lucide-react"
@@ -103,7 +105,7 @@ export function CFGViewer() {
                     onSearchQueryChange={setSearchQuery}
                     disabled={!hasCurrentReport || graph.nodes.length === 0}
                 >
-                    <div className="h-4 w-px bg-border" />
+                    <AnalysisSeparator />
 
                     <GraphCoverageControl
                         enabled={showCoverage}
@@ -111,7 +113,7 @@ export function CFGViewer() {
                         onChange={setShowCoverage}
                     />
 
-                    <div className="h-4 w-px bg-border" />
+                    <AnalysisSeparator />
 
                     <TestSelector
                         tests={graphs}

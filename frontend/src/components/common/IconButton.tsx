@@ -29,6 +29,7 @@ export function IconButton({
     disabled,
     ...props
 }: IconButtonProps) {
+    // Mantiene un nome accessibile anche quando il pulsante contiene solo un’icona.
     const button = (
         <Button
             {...props}
@@ -38,7 +39,7 @@ export function IconButton({
             disabled={disabled}
             aria-label={label}
         >
-            <Icon className={cn("size-3.5", iconClassName)} />
+            <Icon aria-hidden="true" className={cn("size-3.5", iconClassName)} />
         </Button>
     )
 
@@ -46,6 +47,7 @@ export function IconButton({
         return button
     }
 
+    // Il contenitore consente il tooltip anche sui pulsanti disabilitati.
     return (
         <Tooltip>
             <TooltipTrigger asChild>

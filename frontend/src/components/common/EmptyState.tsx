@@ -15,6 +15,7 @@ interface EmptyStateProps {
     children?: ReactNode
 }
 
+// Presentazione comune per stati vuoti, errori e report non disponibili.
 export function EmptyState({
     icon: Icon,
     title,
@@ -34,7 +35,7 @@ export function EmptyState({
                 className,
             )}
         >
-            <Icon className={cn("size-7 shrink-0", iconColor, iconClassName)} />
+            <Icon aria-hidden="true" className={cn("size-7 shrink-0", iconColor, iconClassName)} />
 
             <p className={cn("text-xs font-medium", titleClassName)}>{title}</p>
 

@@ -5,6 +5,7 @@ interface AnalysisFooterProps {
     itemLabel: string
 }
 
+// Riepiloga i risultati filtrati indipendentemente dalla paginazione.
 export function AnalysisFooter({
     documentName,
     visibleCount,

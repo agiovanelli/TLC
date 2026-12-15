@@ -1,3 +1,7 @@
+import { AnalysisSelect } from "@/components/analysis/AnalysisSelect"
+
+import { AnalysisSeparator } from "@/components/analysis/AnalysisSeparator"
+
 import { Workflow, Table2, ListTree, Variable } from "lucide-react"
 
 import { AnalysisToolbar } from "@/components/analysis/AnalysisToolbar"
@@ -125,7 +129,7 @@ export function DataFlowToolbar({
             />
 
             {viewMode === "blocks" && (
-                <select
+                <AnalysisSelect
                     aria-label="Block analysis type"
                     value={blockAnalysisKind}
                     disabled={disabled}
@@ -135,21 +139,21 @@ export function DataFlowToolbar({
                         )
                         if (option) onBlockAnalysisKindChange(option.id)
                     }}
-                    className="h-7 min-w-36 rounded-md border bg-workspace px-2 text-xs outline-none focus:border-ring disabled:opacity-50"
+                    className="min-w-36"
                 >
                     {BLOCK_ANALYSIS_OPTIONS.map((option) => (
                         <option key={option.id} value={option.id}>
                             {option.label}
                         </option>
                     ))}
-                </select>
+                </AnalysisSelect>
             )}
 
             {viewMode !== "blocks" && (
                 <div className="flex min-w-0 items-center gap-2">
                     <Variable className="size-3.5 shrink-0 text-muted-foreground" />
 
-                    <select
+                    <AnalysisSelect
                         aria-label="Filter by variable"
 
                         value={selectedSymbolId ?? ""}
@@ -158,7 +162,7 @@ export function DataFlowToolbar({
 
                         onChange={(event) => onSymbolSelect(event.target.value || null)}
 
-                        className="h-7 min-w-24 max-w-48 rounded-md border bg-workspace px-2 text-xs outline-none focus:border-ring disabled:opacity-50"
+                        className="min-w-24 max-w-48"
                     >
                         <option value="">All variables</option>
 
@@ -167,7 +171,7 @@ export function DataFlowToolbar({
                                 {variable.name} ({variable.scopeName})
                             </option>
                         ))}
-                    </select>
+                    </AnalysisSelect>
                 </div>
             )}
         </>
@@ -222,7 +226,7 @@ export function DataFlowToolbar({
 
                     disabled={disabled || nodeCount === 0}
                 >
-                    <div className="h-4 w-px bg-border" />
+                    <AnalysisSeparator />
 
                     <GraphCoverageControl
                         enabled={showCoverage}
@@ -232,7 +236,7 @@ export function DataFlowToolbar({
                         onChange={onShowCoverageChange}
                     />
 
-                    <div className="h-4 w-px bg-border" />
+                    <AnalysisSeparator />
 
                     {selectors}
                 </GraphToolbar>
@@ -244,7 +248,7 @@ export function DataFlowToolbar({
                             : `${disabled ? "—" : blockCount} blocks`}
                     </div>
 
-                    <div className="h-4 w-px bg-border" />
+                    <AnalysisSeparator />
 
                     {selectors}
 

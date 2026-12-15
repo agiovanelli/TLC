@@ -1,3 +1,7 @@
+import { AnalysisSelect } from "@/components/analysis/AnalysisSelect"
+
+import { AnalysisSeparator } from "@/components/analysis/AnalysisSeparator"
+
 import { Filter } from "lucide-react"
 
 import { AnalysisToolbar } from "@/components/analysis/AnalysisToolbar"
@@ -48,19 +52,19 @@ export function ResultsToolbar({
                 allowAll
             />
 
-            <div className="h-4 w-px bg-border" />
+            <AnalysisSeparator />
 
             <div className="flex min-w-0 items-center gap-2">
                 <Filter className="size-3.5 shrink-0 text-muted-foreground" />
 
-                <select
+                <AnalysisSelect
                     aria-label="Filter execution status"
                     value={statusFilter}
                     disabled={disabled}
                     onChange={(event) =>
                         onStatusFilterChange(event.target.value as ExecutionStatusFilter)
                     }
-                    className="h-7 min-w-28 rounded-md border bg-workspace px-2 text-xs outline-none focus:border-ring disabled:opacity-50"
+                    className="min-w-28"
                 >
                     <option value="all">All statuses</option>
 
@@ -69,7 +73,7 @@ export function ResultsToolbar({
                             {EXECUTION_STATUS_LABELS[status]}
                         </option>
                     ))}
-                </select>
+                </AnalysisSelect>
             </div>
 
             <div className="flex-1" />

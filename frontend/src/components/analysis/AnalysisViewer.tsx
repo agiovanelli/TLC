@@ -43,6 +43,7 @@ export function AnalysisViewer({
     footer,
     children,
 }: AnalysisViewerProps) {
+    // Gli stati del report hanno precedenza sui risultati dei filtri.
     let content: ReactNode
 
     if (!hasDocument) {

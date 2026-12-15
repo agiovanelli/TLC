@@ -1,3 +1,5 @@
+import { LoadingState } from "@/components/common/LoadingState"
+
 import {
     CircleAlert,
     List,
@@ -7,7 +9,6 @@ import {
     Workflow,
     FlaskConical,
     X,
-    LoaderCircle,
 } from "lucide-react"
 
 import type { LucideIcon } from "lucide-react"
@@ -185,13 +186,10 @@ export function BottomPanel() {
                                 (Viewer ? (
                                     <Suspense
                                         fallback={
-                                            <div
-                                                role="status"
-                                                className="flex h-full min-h-0 items-center justify-center gap-2 text-xs text-muted-foreground"
-                                            >
-                                                <LoaderCircle className="size-4 animate-spin" />
-                                                Loading {tab.label}...
-                                            </div>
+                                            <LoadingState
+                                                message={`Loading ${tab.label}...`}
+                                                className="h-full"
+                                            />
                                         }
                                     >
                                         <Viewer />

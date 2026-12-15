@@ -1,6 +1,8 @@
+import { LoadingState } from "@/components/common/LoadingState"
+
 import { lazy, Suspense } from "react"
 
-import { FolderOpen, Package, Braces, FlaskConical, Ellipsis, LoaderCircle } from "lucide-react"
+import { FolderOpen, Package, Braces, FlaskConical, Ellipsis } from "lucide-react"
 
 import { FileExplorer } from "@/features/explorer/components/FileExplorer"
 
@@ -74,7 +76,7 @@ export function Sidebar() {
 
     return (
         <aside className="flex h-full w-full min-w-0 flex-col overflow-hidden bg-sidebar">
-            {/* Section header */}
+            {/* Intestazione della sezione */}
 
             <header
                 className="flex h-9 shrink-0 items-center
@@ -89,7 +91,7 @@ export function Sidebar() {
                 </Button>
             </header>
 
-            {/* Section content */}
+            {/* Contenuto della sezione attiva */}
 
             <ScrollArea
                 className="min-h-0 w-full min-w-0 flex-1
@@ -97,13 +99,7 @@ export function Sidebar() {
             >
                 <Suspense
                     fallback={
-                        <div
-                            role="status"
-                            className="flex items-center justify-center gap-2 p-6 text-xs text-muted-foreground"
-                        >
-                            <LoaderCircle className="size-4 shrink-0 animate-spin" />
-                            Loading {section.title}...
-                        </div>
+                        <LoadingState message={`Loading ${section.title}...`} className="p-6" />
                     }
                 >
                     {activeSidebar === "explorer" ? (

@@ -1,3 +1,5 @@
+import { AnalysisSeparator } from "@/components/analysis/AnalysisSeparator"
+
 import { Workflow, ArrowDown, ArrowRight, Map } from "lucide-react"
 
 import type { ReactNode } from "react"
@@ -52,7 +54,7 @@ export function GraphToolbar({
                 <span className="tabular-nums">{disabled ? "—" : edgeCount} edges</span>
             </div>
 
-            <div className="h-4 w-px bg-border" />
+            <AnalysisSeparator />
 
             <IconButton
                 icon={ArrowDown}
@@ -72,7 +74,7 @@ export function GraphToolbar({
                 className={direction === "RIGHT" ? "bg-selection text-selection-foreground" : ""}
             />
 
-            <div className="h-4 w-px bg-border" />
+            <AnalysisSeparator />
 
             <IconButton
                 icon={Map}

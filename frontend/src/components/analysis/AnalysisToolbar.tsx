@@ -7,6 +7,7 @@ interface AnalysisToolbarProps {
     className?: string
 }
 
+// Contenitore comune per i controlli dei diversi viewer.
 export function AnalysisToolbar({ children, className }: AnalysisToolbarProps) {
     return (
         <div

@@ -1,3 +1,5 @@
+import { AnalysisSelect } from "@/components/analysis/AnalysisSelect"
+
 import { List, CircleX, TriangleAlert, Info, ScanSearch } from "lucide-react"
 
 import type { LucideIcon } from "lucide-react"
@@ -129,14 +131,14 @@ export function DiagnosticToolbar({ diagnostics, disabled }: DiagnosticToolbarPr
                 <span className="tabular-nums">{qualityWarnings}</span>
             </Button>
 
-            <select
+            <AnalysisSelect
                 aria-label="Diagnostic category"
                 value={categoryFilter}
                 disabled={disabled}
                 onChange={(event) =>
                     setCategoryFilter(event.target.value as DiagnosticCategoryFilter)
                 }
-                className="h-7 max-w-full rounded-md border bg-background px-2 text-xs text-foreground disabled:opacity-50"
+                className="max-w-full"
             >
                 <option value="all">All categories</option>
                 {DIAGNOSTIC_CATEGORY_ORDER.map((category) => (
@@ -150,7 +152,7 @@ export function DiagnosticToolbar({ diagnostics, disabled }: DiagnosticToolbarPr
                         )
                     </option>
                 ))}
-            </select>
+            </AnalysisSelect>
 
             <div className="flex-1" />
 

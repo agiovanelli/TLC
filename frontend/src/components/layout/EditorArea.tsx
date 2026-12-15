@@ -1,3 +1,5 @@
+import { LoadingState } from "@/components/common/LoadingState"
+
 import { lazy, Suspense } from "react"
 import { FileCode, FilePlus, FolderOpen } from "lucide-react"
 
@@ -30,9 +32,10 @@ export function EditorArea() {
                 <div className="min-h-0 min-w-0 flex-1">
                     <Suspense
                         fallback={
-                            <div className="flex h-full items-center justify-center bg-workspace text-sm text-muted-foreground">
-                                Loading editor...
-                            </div>
+                            <LoadingState
+                                message="Loading editor..."
+                                className="h-full bg-workspace text-sm"
+                            />
                         }
                     >
                         <SourceEditor />

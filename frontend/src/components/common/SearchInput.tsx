@@ -12,6 +12,7 @@ interface SearchInputProps {
     className?: string
 }
 
+// Il valore della ricerca è gestito dal componente chiamante.
 export function SearchInput({
     value,
     onChange,
@@ -28,7 +29,7 @@ export function SearchInput({
                 className,
             )}
         >
-            <Search className="size-3.5 shrink-0 text-muted-foreground" />
+            <Search aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
 
             <input
                 type="text"
@@ -49,6 +50,7 @@ export function SearchInput({
                     variant="ghost"
                     size="icon-xs"
                     aria-label={`Clear ${label.toLowerCase()}`}
+                    disabled={disabled}
                     onClick={() => onChange("")}
                 >
                     <X className="size-3" />

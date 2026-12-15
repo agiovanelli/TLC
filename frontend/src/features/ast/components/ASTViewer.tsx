@@ -1,3 +1,5 @@
+import { AnalysisSeparator } from "@/components/analysis/AnalysisSeparator"
+
 import { useCallback, useMemo, useState } from "react"
 
 import { GitFork, ListTree, ListCollapse } from "lucide-react"
@@ -157,7 +159,7 @@ export function ASTViewer() {
 
                     disabled={!hasCurrentReport || graph.nodes.length === 0}
                 >
-                    <div className="h-4 w-px bg-border" />
+                    <AnalysisSeparator />
                     <IconButton
                         icon={ListTree}
                         label="Expand all subtrees"

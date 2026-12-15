@@ -1,3 +1,7 @@
+import { AnalysisSelect } from "@/components/analysis/AnalysisSelect"
+
+import { AnalysisSeparator } from "@/components/analysis/AnalysisSeparator"
+
 import { Filter, Target } from "lucide-react"
 
 import { AnalysisToolbar } from "@/components/analysis/AnalysisToolbar"
@@ -73,12 +77,12 @@ export function CoverageToolbar({
                 allowAll
             />
 
-            <div className="h-4 w-px bg-border" />
+            <AnalysisSeparator />
 
             <div className="flex min-w-0 items-center gap-2">
                 <Target className="size-3.5 shrink-0 text-muted-foreground" />
 
-                <select
+                <AnalysisSelect
                     aria-label="Filter coverage metric"
                     value={kindFilter}
                     disabled={disabled}
@@ -87,7 +91,7 @@ export function CoverageToolbar({
                             event.target.value as CoverageKindFilter,
                         )
                     }
-                    className="h-7 min-w-28 rounded-md border bg-workspace px-2 text-xs outline-none focus:border-ring disabled:opacity-50"
+                    className="min-w-28"
                 >
                     <option value="all">
                         All metrics
@@ -101,13 +105,13 @@ export function CoverageToolbar({
                             {COVERAGE_KIND_LABELS[kind]}
                         </option>
                     ))}
-                </select>
+                </AnalysisSelect>
             </div>
 
             <div className="flex min-w-0 items-center gap-2">
                 <Filter className="size-3.5 shrink-0 text-muted-foreground" />
 
-                <select
+                <AnalysisSelect
                     aria-label="Filter coverage status"
                     value={statusFilter}
                     disabled={disabled}
@@ -116,7 +120,7 @@ export function CoverageToolbar({
                             event.target.value as CoverageStatusFilter,
                         )
                     }
-                    className="h-7 min-w-28 rounded-md border bg-workspace px-2 text-xs outline-none focus:border-ring disabled:opacity-50"
+                    className="min-w-28"
                 >
                     <option value="all">
                         All statuses
@@ -129,7 +133,7 @@ export function CoverageToolbar({
                     <option value="uncovered">
                         Uncovered
                     </option>
-                </select>
+                </AnalysisSelect>
             </div>
 
             <div className="flex-1" />

@@ -1,3 +1,7 @@
+import { AnalysisSelect } from "@/components/analysis/AnalysisSelect"
+
+import { AnalysisSeparator } from "@/components/analysis/AnalysisSeparator"
+
 import { Table2, RotateCcw } from "lucide-react"
 
 import { IconButton } from "@/components/common/IconButton"
@@ -36,11 +40,6 @@ export function SymbolToolbar({ symbols, disabled }: SymbolToolbarProps) {
 
     const hasFilters = searchQuery.length > 0 || kindFilter !== "all" || effectiveScope !== null
 
-    const selectClassName =
-        "h-7 max-w-36 rounded-md border bg-workspace " +
-        "px-2 text-xs outline-none focus:border-ring " +
-        "disabled:opacity-50"
-
     return (
         <AnalysisToolbar>
             <div className="flex items-center gap-2 px-2 text-xs text-muted-foreground">
@@ -49,14 +48,14 @@ export function SymbolToolbar({ symbols, disabled }: SymbolToolbarProps) {
                 <span className="tabular-nums">{disabled ? "—" : counts.total} symbols</span>
             </div>
 
-            <div className="h-4 w-px bg-border" />
+            <AnalysisSeparator />
 
-            <select
+            <AnalysisSelect
                 aria-label="Filter by symbol kind"
                 value={kindFilter}
                 disabled={disabled}
                 onChange={(event) => setKindFilter(event.target.value as SymbolKindFilter)}
-                className={selectClassName}
+                className="max-w-36"
             >
                 <option value="all">All kinds</option>
 
@@ -65,14 +64,14 @@ export function SymbolToolbar({ symbols, disabled }: SymbolToolbarProps) {
                 <option value="input">Inputs ({counts.inputs})</option>
 
                 <option value="loop-index">Loop indices ({counts.loopIndices})</option>
-            </select>
+            </AnalysisSelect>
 
-            <select
+            <AnalysisSelect
                 aria-label="Filter by scope"
                 value={effectiveScope ?? ""}
                 disabled={disabled}
                 onChange={(event) => setScopeFilter(event.target.value || null)}
-                className={selectClassName}
+                className="max-w-36"
             >
                 <option value="">All scopes</option>
 
@@ -81,7 +80,7 @@ export function SymbolToolbar({ symbols, disabled }: SymbolToolbarProps) {
                         {scope.name}
                     </option>
                 ))}
-            </select>
+            </AnalysisSelect>
 
             <IconButton
                 icon={RotateCcw}

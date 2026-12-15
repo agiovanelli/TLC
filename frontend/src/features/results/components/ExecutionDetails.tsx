@@ -1,3 +1,5 @@
+import { AnalysisSeparator } from "@/components/analysis/AnalysisSeparator"
+
 import { formatDuration } from "@/lib/formatters"
 
 import { X, TriangleAlert, ListChecks, Variable } from "lucide-react"
@@ -38,7 +40,7 @@ export function ExecutionDetails({ row, onClose }: ExecutionDetailsProps) {
             <header className="flex h-9 shrink-0 items-center gap-2 border-b px-3">
                 <ExecutionStatus status={row.status} />
 
-                <div className="h-4 w-px bg-border" />
+                <AnalysisSeparator />
 
                 <div className="min-w-0 flex-1">
                     <p

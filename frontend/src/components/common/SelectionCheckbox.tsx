@@ -21,6 +21,7 @@ export function SelectionCheckbox({
 }: SelectionCheckboxProps) {
     const inputRef = useRef<HTMLInputElement>(null)
 
+    // Lo stato intermedio indica che solo una parte dei casi è selezionata.
     useEffect(() => {
         if (inputRef.current) {
             inputRef.current.indeterminate = indeterminate
