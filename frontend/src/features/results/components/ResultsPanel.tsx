@@ -1,3 +1,4 @@
+// Consente di alternare la consultazione dei risultati e della copertura.
 import { ListChecks, ChartNoAxesCombined } from "lucide-react"
 
 import { AnalysisToolbar } from "@/components/analysis/AnalysisToolbar"

@@ -1,3 +1,4 @@
+// Gestisce la selezione locale dei file senza mantenere un input nel workspace.
 interface FilePickerOptions {
     accept: string
     multiple?: boolean

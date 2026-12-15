@@ -1,3 +1,4 @@
+// Distingue le fasi non eseguite dagli stati non comunicati dal compilatore.
 import { CircleCheck, CircleX, CircleMinus, CircleHelp } from "lucide-react"
 
 import { cn } from "@/lib/utils"

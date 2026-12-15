@@ -1,3 +1,4 @@
+// Definisce la lingua e le regole di evidenziazione sintattica dell’editor.
 import type * as Monaco from "monaco-editor"
 
 export const LANGUAGE_ID = "test-language"

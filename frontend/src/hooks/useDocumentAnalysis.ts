@@ -1,3 +1,4 @@
+// Distingue il report corrente da un report relativo a un sorgente precedente.
 import { useActiveDocument } from "./useActiveDocument"
 
 import { useAnalysisStore } from "@/stores/analysisStore"

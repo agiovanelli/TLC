@@ -1,3 +1,4 @@
+// Deriva lo stato della discovery e le condizioni per avviare una nuova richiesta.
 import { useLibraryStore } from "@/stores/libraryStore"
 import { useFunctionStore } from "@/stores/functionStore"
 import { useCompilerClientStore } from "@/stores/compilerClientStore"

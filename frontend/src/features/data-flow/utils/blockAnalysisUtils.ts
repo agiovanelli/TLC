@@ -1,3 +1,4 @@
+// Rappresenta le informazioni restituite dal compilatore senza dedurre fatti mancanti.
 import type { BlockAnalysisKind, DataFlowBlock } from "@/types/dataFlow"
 import type { DataFlowModel } from "./dataFlowUtils"
 

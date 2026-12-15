@@ -1,3 +1,4 @@
+// Sincronizza i marker Monaco soltanto con la versione compatibile del sorgente.
 import { useEffect } from "react"
 
 import { monaco } from "@/features/editor/monaco/monacoSetup"

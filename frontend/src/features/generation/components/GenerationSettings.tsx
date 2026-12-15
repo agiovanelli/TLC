@@ -1,3 +1,4 @@
+// Consente di configurare la prossima generazione senza modificare i report precedenti.
 import { useState } from "react"
 
 import { RotateCcw, Settings2 } from "lucide-react"

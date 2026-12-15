@@ -1,3 +1,4 @@
+// Coordina il modello Monaco con il documento attivo e sincronizza il cursore.
 import { LoadingState } from "@/components/common/LoadingState"
 
 import Editor from "@monaco-editor/react"

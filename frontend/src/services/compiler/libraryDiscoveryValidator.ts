@@ -1,3 +1,4 @@
+// Verifica la coerenza tra librerie richieste, esiti e funzioni disponibili.
 import type { LibraryDiscoveryRequest, LibraryDiscoveryResponse } from "@/types/compiler"
 
 import type { LibraryAnalysisResult } from "@/types/library"

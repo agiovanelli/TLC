@@ -1,3 +1,4 @@
+// Gestisce il tema del workspace e la preferenza dell’utente.
 import { useEffect, useState } from "react"
 
 import type { ReactNode } from "react"

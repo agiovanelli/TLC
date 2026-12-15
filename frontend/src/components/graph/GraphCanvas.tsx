@@ -1,3 +1,4 @@
+// Adatta il modello del grafo a React Flow e gestisce le interazioni con la visualizzazione.
 import { useCallback, useMemo } from "react"
 
 import {

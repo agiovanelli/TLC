@@ -1,3 +1,4 @@
+// Coordina la navigazione verso il sorgente senza inizializzare Monaco in anticipo.
 import { getMonacoRuntime } from "@/features/editor/monaco/monacoRuntime"
 
 import { getDocumentModel, validateSourceRange } from "@/features/editor/monaco/monacoUtils"

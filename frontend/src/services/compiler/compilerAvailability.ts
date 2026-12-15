@@ -1,3 +1,4 @@
+// Definisce le precondizioni delle operazioni, condivise tra interfaccia e servizi.
 import { getCurrentReport } from "@/lib/analysisUtils"
 
 import {

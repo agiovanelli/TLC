@@ -1,3 +1,4 @@
+// Riepiloga i candidati generati e gli obiettivi, distinti dalla copertura di esecuzione.
 import { useState } from "react"
 import { TriangleAlert, Target, CircleHelp, ListFilter } from "lucide-react"
 

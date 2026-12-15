@@ -1,3 +1,4 @@
+// Mostra il grafo del test selezionato e la copertura compatibile, se disponibile.
 import { AnalysisSeparator } from "@/components/analysis/AnalysisSeparator"
 
 import { useCallback, useMemo } from "react"

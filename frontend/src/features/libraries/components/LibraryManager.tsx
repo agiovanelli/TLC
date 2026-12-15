@@ -1,3 +1,4 @@
+// Coordina importazione, analisi e consultazione delle librerie del workspace.
 import {
     Package,
     PackagePlus,

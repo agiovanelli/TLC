@@ -1,3 +1,4 @@
+// Raccoglie le preferenze comuni dell’editor in una configurazione condivisa.
 import type { editor } from "monaco-editor"
 
 export const MONACO_EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {

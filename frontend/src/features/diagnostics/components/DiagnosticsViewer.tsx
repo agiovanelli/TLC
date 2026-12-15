@@ -1,3 +1,4 @@
+// Presenta gli esiti delle fasi e le segnalazioni del report corrente con filtri indipendenti.
 import { CircleCheck } from "lucide-react"
 import { useMemo } from "react"
 

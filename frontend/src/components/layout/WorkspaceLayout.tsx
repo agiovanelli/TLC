@@ -1,3 +1,4 @@
+// Organizza le aree ridimensionabili del workspace e ne gestisce la visibilità.
 import { Toolbar } from "./Toolbar"
 import { ActivityBar } from "./ActivityBar"
 import { Sidebar } from "./Sidebar"

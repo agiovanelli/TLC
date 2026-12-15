@@ -1,3 +1,4 @@
+// Adatta i blocchi e le transizioni del CFG al modello grafico condiviso.
 import type { CFGNode, CFGEdge, CFGEdgeKind, ControlFlowGraph } from "@/types/cfg"
 
 import type {

@@ -1,3 +1,4 @@
+// Limita le righe renderizzate mantenendo la navigazione sui risultati del report filtrato.
 import { useLayoutEffect, useRef, useState, type ReactNode, type Key } from "react"
 
 import { Button } from "@/components/ui/button"

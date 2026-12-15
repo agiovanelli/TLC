@@ -1,3 +1,4 @@
+// Coordina la selezione dei nodi, i dettagli e la navigazione nel grafo.
 import { useCallback, useMemo, useState } from "react"
 
 import { GraphCanvas } from "./GraphCanvas"

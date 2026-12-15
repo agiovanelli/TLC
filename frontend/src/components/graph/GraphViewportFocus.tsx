@@ -1,3 +1,4 @@
+// Centra il viewport sul nodo richiesto quando la visualizzazione è pronta.
 import { useEffect, useRef } from "react"
 
 import { useNodesInitialized, useReactFlow } from "@xyflow/react"

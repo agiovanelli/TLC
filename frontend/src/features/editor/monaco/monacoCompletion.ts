@@ -47,11 +47,10 @@ const SNIPPETS: readonly LanguageSnippet[] = [
     { label: "ASNULL", description: "Null assertion", text: "ASNULL ${1:value}$0" },
 ]
 
-// Track registration per Monaco instance, not per editor/document mount.
+// Registra il provider una sola volta per ogni istanza di Monaco.
 const registrations = new WeakSet<typeof Monaco>()
 
-// Ignore comments and quoted text. Mask completed strings so that CALL inside
-// a string cannot be mistaken for a language keyword.
+// Ignora commenti e stringhe per riconoscere le keyword solo nel codice.
 function scanPrefix(prefix: string): string | undefined {
     let inString = false
     let code = ""

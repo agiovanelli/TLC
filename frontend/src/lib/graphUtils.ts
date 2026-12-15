@@ -1,3 +1,4 @@
+// Raccoglie le operazioni comuni per la consultazione dei grafi.
 import type { GraphDescriptor } from "@/types/graph"
 
 export function searchGraphNodes(

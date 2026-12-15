@@ -1,3 +1,4 @@
+// Consente di mostrare la copertura effettiva senza modificare il grafo statico.
 import { Target } from "lucide-react"
 
 import { IconButton } from "@/components/common/IconButton"

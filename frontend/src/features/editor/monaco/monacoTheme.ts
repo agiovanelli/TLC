@@ -1,3 +1,4 @@
+// Adatta i temi dell’editor alla palette del workspace.
 import type * as Monaco from "monaco-editor"
 
 export const DARK_EDITOR_THEME = "workspace-dark"

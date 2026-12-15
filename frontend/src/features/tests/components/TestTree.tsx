@@ -1,3 +1,4 @@
+// Rappresenta la gerarchia di documenti, test e casi mantenendo separate selezione ed esito.
 import { ChevronDown, ChevronRight, FileCode, FlaskConical, FileText } from "lucide-react"
 
 import { SelectionCheckbox } from "@/components/common/SelectionCheckbox"

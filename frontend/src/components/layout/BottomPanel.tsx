@@ -1,3 +1,4 @@
+// Carica i viewer di analisi su richiesta, mantenendo disponibile la diagnostica iniziale.
 import { LoadingState } from "@/components/common/LoadingState"
 
 import {

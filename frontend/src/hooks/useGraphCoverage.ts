@@ -1,3 +1,4 @@
+// Associa al grafo soltanto le informazioni di copertura compatibili con l’ultima esecuzione.
 import { isCoverageForExecution } from "@/lib/analysisUtils"
 
 import { useDocumentAnalysis } from "@/hooks/useDocumentAnalysis"

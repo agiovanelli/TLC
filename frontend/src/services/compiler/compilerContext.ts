@@ -1,3 +1,4 @@
+// Acquisisce il contesto della richiesta e verifica che sia ancora utilizzabile.
 import { useDocumentStore } from "@/stores/documentStore"
 import { useLibraryStore } from "@/stores/libraryStore"
 import { useAnalysisStore } from "@/stores/analysisStore"

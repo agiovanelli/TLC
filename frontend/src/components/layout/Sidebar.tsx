@@ -1,3 +1,4 @@
+// Carica le sezioni del workspace quando vengono aperte.
 import { LoadingState } from "@/components/common/LoadingState"
 
 import { lazy, Suspense } from "react"

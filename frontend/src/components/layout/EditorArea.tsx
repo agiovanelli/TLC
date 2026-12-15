@@ -1,3 +1,4 @@
+// Differisce il caricamento di Monaco fino alla presenza di un documento da modificare.
 import { LoadingState } from "@/components/common/LoadingState"
 
 import { lazy, Suspense } from "react"

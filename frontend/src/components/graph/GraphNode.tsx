@@ -1,3 +1,4 @@
+// Rappresenta un nodo del grafo e gli eventuali controlli del sottoalbero.
 import { Handle, Position } from "@xyflow/react"
 import { Plus, Minus } from "lucide-react"
 

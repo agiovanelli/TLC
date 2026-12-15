@@ -1,3 +1,4 @@
+// Espone lo stato delle operazioni del compilatore e le informazioni temporali.
 import { useEffect, useState } from "react"
 
 import { useCompilerOperationStore } from "@/stores/compilerOperationStore"

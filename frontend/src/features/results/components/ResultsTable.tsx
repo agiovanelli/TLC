@@ -1,3 +1,4 @@
+// Collega le righe dei risultati alla selezione del caso da ispezionare.
 import { formatDuration } from "@/lib/formatters"
 
 import { ChevronRight } from "lucide-react"

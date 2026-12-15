@@ -1,3 +1,4 @@
+// Mostra le funzioni delle librerie disponibili e ne gestisce la consultazione.
 import {
     Braces,
     ListCollapse,

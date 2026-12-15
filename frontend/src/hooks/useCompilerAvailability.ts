@@ -1,3 +1,4 @@
+// Deriva la disponibilità delle azioni dal contesto corrente del workspace.
 import { useActiveDocument } from "@/hooks/useActiveDocument"
 
 import { useAnalysisStore } from "@/stores/analysisStore"

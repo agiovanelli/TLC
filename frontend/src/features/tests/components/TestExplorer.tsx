@@ -1,3 +1,4 @@
+// Coordina la selezione dei casi per la prossima esecuzione e la consultazione dei report.
 import { useMemo, useState } from "react"
 
 import { FlaskConical, FileCode, ListTree, ListCollapse, SearchX } from "lucide-react"

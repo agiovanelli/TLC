@@ -1,3 +1,4 @@
+// Converte le segnalazioni del compilatore in marker dell’editor.
 import { monaco } from "@/features/editor/monaco/monacoSetup"
 
 import { validateSourceRange } from "@/features/editor/monaco/monacoUtils"

@@ -1,3 +1,4 @@
+// Gestisce la vista espansa dell’albero e la ricerca senza modificare il report originale.
 import { AnalysisSeparator } from "@/components/analysis/AnalysisSeparator"
 
 import { useCallback, useMemo, useState } from "react"

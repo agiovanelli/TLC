@@ -1,3 +1,4 @@
+// Coordina le viste del flusso dei dati e la selezione delle analisi disponibili.
 import { useCallback, useMemo, useState } from "react"
 
 import { Workflow } from "lucide-react"

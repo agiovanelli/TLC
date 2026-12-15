@@ -4,6 +4,7 @@ import { useAnalysisStore } from "@/stores/analysisStore"
 import { useCompilerClientStore } from "@/stores/compilerClientStore"
 
 import { notify } from "@/services/notificationService"
+import { invalidateLibraryDependentState } from "@/services/libraryStateService"
 
 import { validateLibraryDiscoveryResponse } from "./libraryDiscoveryValidator"
 
@@ -26,7 +27,7 @@ interface ActiveLibraryDiscovery {
 let activeDiscovery: ActiveLibraryDiscovery | null = null
 
 // --------------------------------------------
-// Discovery lifecycle
+// Ciclo di vita della discovery
 // --------------------------------------------
 
 function isDiscoveryContextCurrent(discovery: ActiveLibraryDiscovery): boolean {
@@ -74,7 +75,7 @@ function discardObsoleteDiscovery(discovery: ActiveLibraryDiscovery): void {
 }
 
 // --------------------------------------------
-// Request creation
+// Creazione della richiesta
 // --------------------------------------------
 
 function createDiscoveryRequest(): LibraryDiscoveryRequest {
@@ -96,7 +97,7 @@ function createDiscoveryRequest(): LibraryDiscoveryRequest {
 }
 
 // --------------------------------------------
-// Failure handling
+// Gestione degli errori
 // --------------------------------------------
 
 function handleDiscoveryFailure(discovery: ActiveLibraryDiscovery, message: string): void {
@@ -112,7 +113,7 @@ function handleDiscoveryFailure(discovery: ActiveLibraryDiscovery, message: stri
 }
 
 // --------------------------------------------
-// Public discovery operation
+// Operazione di discovery
 // --------------------------------------------
 
 export async function discoverLibraries(): Promise<boolean> {
@@ -140,6 +141,10 @@ export async function discoverLibraries(): Promise<boolean> {
         return false
     }
 
+    // Anche una nuova analisi delle stesse librerie può cambiare il registro delle funzioni.
+    // Invalida i report prima di acquisire il contesto della nuova richiesta.
+    invalidateLibraryDependentState()
+
     const request = createDiscoveryRequest()
 
     if (request.libraries.length === 0) {
@@ -158,14 +163,14 @@ export async function discoverLibraries(): Promise<boolean> {
 
     activeDiscovery = discovery
 
-    // Abort the request if the library context changes.
+    // Annulla la richiesta se cambia il contesto delle librerie.
     const unsubscribeAnalysis = useAnalysisStore.subscribe((state, previousState) => {
         if (state.libraryRevision !== previousState.libraryRevision) {
             discardObsoleteDiscovery(discovery)
         }
     })
 
-    // Abort the request if the compiler client changes.
+    // Annulla la richiesta se cambia il client del compilatore.
     const unsubscribeClient = useCompilerClientStore.subscribe((state, previousState) => {
         if (state.client !== previousState.client) {
             discardObsoleteDiscovery(discovery)
@@ -261,7 +266,7 @@ export async function discoverLibraries(): Promise<boolean> {
 }
 
 // --------------------------------------------
-// Cancellation
+// Annullamento
 // --------------------------------------------
 
 export function cancelLibraryDiscovery(): boolean {
