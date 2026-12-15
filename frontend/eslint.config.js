@@ -6,7 +6,8 @@ import tseslint from "typescript-eslint"
 import { defineConfig, globalIgnores } from "eslint/config"
 
 export default defineConfig([
-    globalIgnores(["dist"]),
+    // Esclude gli output generati, non le feature con nomi simili.
+    globalIgnores(["dist/**", "dist-ssr/**", "coverage/**"]),
     {
         files: ["**/*.{ts,tsx}"],
         extends: [
@@ -20,7 +21,15 @@ export default defineConfig([
         },
     },
 
-    // Allow shadcn/ui components to export style variants.
+    // La configurazione Vite viene eseguita in ambiente Node.js.
+    {
+        files: ["vite.config.ts"],
+        languageOptions: {
+            globals: globals.node,
+        },
+    },
+
+    // Consente ai componenti shadcn/ui di esportare anche le varianti di stile.
     {
         files: ["src/components/ui/**/*.{ts,tsx}"],
         rules: {

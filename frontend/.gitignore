@@ -1,23 +1,23 @@
-# Dependencies
+# Dipendenze
 node_modules/
 
-# Build output
+# Output di compilazione
 /dist/
 /dist-ssr/
 
-# Testing
+# Report dei test
 /coverage/
 
 # TypeScript
 *.tsbuildinfo
 
-# Environment variables
+# Variabili di ambiente
 .env
 .env.*
 !.env.example
 *.local
 
-# Logs
+# Log
 logs/
 *.log
 npm-debug.log*
@@ -26,16 +26,16 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# IDE configuration
+# Configurazione IDE
 .idea/
 .vscode/*
 !.vscode/extensions.json
 
-# Operating system files
+# File del sistema operativo
 .DS_Store
 Thumbs.db
 Desktop.ini
 
-# Temporary files
+# File temporanei
 *.tmp
 *.sw?

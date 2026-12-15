@@ -1,22 +1,22 @@
-# Dependencies
+# Dipendenze
 node_modules/
 
-# Build output
-dist/
-dist-ssr/
-coverage/
+# Output di compilazione
+/dist/
+/dist-ssr/
+/coverage/
 
-# Generated files
+# File generati
 package-lock.json
 *.tsbuildinfo
 
-# IDE configuration
+# Configurazione IDE
 .idea/
 .vscode/
 
-# Generated shadcn components
+# Componenti generati da shadcn
 src/components/ui/
 
-# Assets
+# Risorse statiche
 public/
 src/assets/

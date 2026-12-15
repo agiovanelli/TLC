@@ -21,91 +21,52 @@ import {
 } from "../utils/coverageUtils"
 
 export function CoverageViewer() {
-    const {
-        activeDocument,
-        report,
-        currentReport,
-        isStale,
-    } = useDocumentAnalysis("coverage")
+    const { activeDocument, report, currentReport, isStale } = useDocumentAnalysis("coverage")
 
-    const {
-        currentReport: executionReport,
-    } = useDocumentAnalysis("execution")
+    const { currentReport: executionReport } = useDocumentAnalysis("execution")
 
-    const {
-        currentReport: generationReport,
-    } = useDocumentAnalysis("generation")
+    const { currentReport: generationReport } = useDocumentAnalysis("generation")
 
-    const {
-        searchQuery,
-        selectedTestId,
-        kindFilter,
-        statusFilter,
-    } = useViewerPreferencesStore(
+    const { searchQuery, selectedTestId, kindFilter, statusFilter } = useViewerPreferencesStore(
         (state) => state.coverage,
     )
 
-    const setSearchQuery = useViewerPreferencesStore(
-        (state) => state.setCoverageSearchQuery,
-    )
+    const setSearchQuery = useViewerPreferencesStore((state) => state.setCoverageSearchQuery)
 
-    const setSelectedTest = useViewerPreferencesStore(
-        (state) => state.setCoverageSelectedTest,
-    )
+    const setSelectedTest = useViewerPreferencesStore((state) => state.setCoverageSelectedTest)
 
-    const setKindFilter = useViewerPreferencesStore(
-        (state) => state.setCoverageKindFilter,
-    )
+    const setKindFilter = useViewerPreferencesStore((state) => state.setCoverageKindFilter)
 
-    const setStatusFilter = useViewerPreferencesStore(
-        (state) => state.setCoverageStatusFilter,
-    )
+    const setStatusFilter = useViewerPreferencesStore((state) => state.setCoverageStatusFilter)
 
     // Evita di mostrare copertura relativa a un'esecuzione precedente.
     const validCoverageReport =
         currentReport &&
         executionReport &&
         generationReport &&
-        isCoverageForExecution(
-            currentReport,
-            executionReport,
-            generationReport,
-        )
+        isCoverageForExecution(currentReport, executionReport, generationReport)
             ? currentReport
             : undefined
 
-    const isExecutionMismatch =
-        currentReport !== undefined &&
-        validCoverageReport === undefined
+    const isExecutionMismatch = currentReport !== undefined && validCoverageReport === undefined
 
-    const tests =
-        validCoverageReport?.tests ??
-        EMPTY_COVERAGE_TESTS
+    const tests = validCoverageReport?.tests ?? EMPTY_COVERAGE_TESTS
 
-    const selectedTest = tests.find(
-        (test) =>
-            test.testId === selectedTestId,
-    )
+    const selectedTest = tests.find((test) => test.testId === selectedTestId)
 
-    const effectiveTestId =
-        selectedTest?.testId ?? null
+    const effectiveTestId = selectedTest?.testId ?? null
 
-    const scopedTests = selectedTest
-        ? [selectedTest]
-        : tests
+    const scopedTests = selectedTest ? [selectedTest] : tests
 
-    const rows =
-        createCoverageRows(scopedTests)
+    const rows = createCoverageRows(scopedTests)
 
-    const statistics =
-        getCoverageStatistics(scopedTests)
+    const statistics = getCoverageStatistics(scopedTests)
 
-    const visibleRows =
-        filterCoverageRows(rows, {
-            kind: kindFilter,
-            status: statusFilter,
-            searchQuery,
-        })
+    const visibleRows = filterCoverageRows(rows, {
+        kind: kindFilter,
+        status: statusFilter,
+        searchQuery,
+    })
 
     return (
         <AnalysisViewer
@@ -113,22 +74,16 @@ export function CoverageViewer() {
 
             hasReport={Boolean(report)}
 
-            isStale={
-                isStale ||
-                isExecutionMismatch
-            }
+            isStale={isStale || isExecutionMismatch}
 
             isEmpty={rows.length === 0}
 
-            hasMatchingItems={
-                visibleRows.length > 0
-            }
+            hasMatchingItems={visibleRows.length > 0}
 
             noDocumentMessage={{
                 title: "No document selected",
 
-                description:
-                    "Open or create a source file to view coverage results.",
+                description: "Open or create a source file to view coverage results.",
             }}
 
             noReportMessage={{
@@ -145,24 +100,18 @@ export function CoverageViewer() {
 
                 title: "No coverage targets available",
 
-                description:
-                    "The coverage report contains no targets for the selected test.",
+                description: "The coverage report contains no targets for the selected test.",
             }}
 
             noMatchesMessage={{
                 title: "No matching coverage targets",
 
-                description:
-                    "Try changing the coverage metric, status or search query.",
+                description: "Try changing the coverage metric, status or search query.",
             }}
 
             toolbar={
                 <>
-                    {validCoverageReport && (
-                        <CoverageSummary
-                            statistics={statistics}
-                        />
-                    )}
+                    {validCoverageReport && <CoverageSummary statistics={statistics} />}
 
                     <CoverageToolbar
                         tests={tests}
@@ -190,25 +139,17 @@ export function CoverageViewer() {
 
             footer={
                 <AnalysisFooter
-                    documentName={
-                        activeDocument?.name ?? ""
-                    }
+                    documentName={activeDocument?.name ?? ""}
 
-                    visibleCount={
-                        visibleRows.length
-                    }
+                    visibleCount={visibleRows.length}
 
-                    totalCount={
-                        rows.length
-                    }
+                    totalCount={rows.length}
 
                     itemLabel="targets"
                 />
             }
         >
-            <CoverageTable
-                rows={visibleRows}
-            />
+            <CoverageTable rows={visibleRows} />
         </AnalysisViewer>
     )
 }

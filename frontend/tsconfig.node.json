@@ -6,14 +6,14 @@
         "types": ["node"],
         "skipLibCheck": true,
 
-        /* Bundler mode */
+        /* Risoluzione dei moduli e compilazione */
         "module": "nodenext",
         "allowImportingTsExtensions": true,
         "verbatimModuleSyntax": true,
         "moduleDetection": "force",
         "noEmit": true,
 
-        /* Linting */
+        /* Controlli statici del codice */
         "noUnusedLocals": true,
         "noUnusedParameters": true,
         "erasableSyntaxOnly": true,

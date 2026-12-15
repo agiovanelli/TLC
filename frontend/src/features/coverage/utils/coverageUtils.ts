@@ -7,10 +7,7 @@ import type {
     TestCoverageResult,
 } from "@/types/coverage"
 
-import type {
-    GraphCoverageOverlay,
-    GraphCoverageStatus,
-} from "@/types/graphCoverage"
+import type { GraphCoverageOverlay, GraphCoverageStatus } from "@/types/graphCoverage"
 
 export const COVERAGE_KIND_LABELS: Record<CoverageKind, string> = {
     STATEMENT: "Statement coverage",
@@ -18,11 +15,7 @@ export const COVERAGE_KIND_LABELS: Record<CoverageKind, string> = {
     DEF_USE: "Def-Use coverage",
 }
 
-export const COVERAGE_KIND_ORDER: readonly CoverageKind[] = [
-    "STATEMENT",
-    "BRANCH",
-    "DEF_USE",
-]
+export const COVERAGE_KIND_ORDER: readonly CoverageKind[] = ["STATEMENT", "BRANCH", "DEF_USE"]
 
 export const EMPTY_COVERAGE_TESTS: readonly TestCoverageResult[] = []
 
@@ -60,17 +53,11 @@ export interface CoverageFilters {
     searchQuery: string
 }
 
-export function createCoverageRows(
-    tests: readonly TestCoverageResult[],
-): CoverageRow[] {
+export function createCoverageRows(tests: readonly TestCoverageResult[]): CoverageRow[] {
     return tests.flatMap((test) =>
         test.metrics.flatMap((metric) =>
             metric.targets.map((target) => ({
-                key: JSON.stringify([
-                    test.testId,
-                    metric.kind,
-                    target.id,
-                ]),
+                key: JSON.stringify([test.testId, metric.kind, target.id]),
 
                 testId: test.testId,
 
@@ -85,9 +72,7 @@ export function createCoverageRows(
 }
 
 // Distingue una metrica assente da una metrica presente senza obiettivi.
-export function getCoverageStatistics(
-    tests: readonly TestCoverageResult[],
-): CoverageStatistics[] {
+export function getCoverageStatistics(tests: readonly TestCoverageResult[]): CoverageStatistics[] {
     return COVERAGE_KIND_ORDER.map((kind) => {
         let available = false
         let totalCount = 0
@@ -120,13 +105,9 @@ export function getCoverageStatistics(
 
             coveredCount,
 
-            uncoveredCount:
-                totalCount - coveredCount,
+            uncoveredCount: totalCount - coveredCount,
 
-            percentage:
-                totalCount > 0
-                    ? (coveredCount / totalCount) * 100
-                    : null,
+            percentage: totalCount > 0 ? (coveredCount / totalCount) * 100 : null,
         }
     })
 }
@@ -135,28 +116,18 @@ export function filterCoverageRows(
     rows: readonly CoverageRow[],
     filters: CoverageFilters,
 ): CoverageRow[] {
-    const query =
-        filters.searchQuery.trim().toLowerCase()
+    const query = filters.searchQuery.trim().toLowerCase()
 
     return rows.filter((row) => {
-        if (
-            filters.kind !== "all" &&
-            row.kind !== filters.kind
-        ) {
+        if (filters.kind !== "all" && row.kind !== filters.kind) {
             return false
         }
 
-        if (
-            filters.status === "covered" &&
-            !row.target.covered
-        ) {
+        if (filters.status === "covered" && !row.target.covered) {
             return false
         }
 
-        if (
-            filters.status === "uncovered" &&
-            row.target.covered
-        ) {
+        if (filters.status === "uncovered" && row.target.covered) {
             return false
         }
 
@@ -177,19 +148,13 @@ export function filterCoverageRows(
             row.target.label,
             row.target.description ?? "",
             row.target.targetId ?? "",
-            row.target.covered
-                ? "covered"
-                : "uncovered",
+            row.target.covered ? "covered" : "uncovered",
             position,
-        ].some((value) =>
-            value.toLowerCase().includes(query),
-        )
+        ].some((value) => value.toLowerCase().includes(query))
     })
 }
 
-export function formatCoveragePercentage(
-    percentage: number | null,
-): string {
+export function formatCoveragePercentage(percentage: number | null): string {
     if (percentage === null) {
         return "N/A"
     }
@@ -202,13 +167,9 @@ export function createGraphCoverageOverlay(
     testId: string,
     kind: "BRANCH" | "DEF_USE",
 ): GraphCoverageOverlay | undefined {
-    const test = report.tests.find(
-        (item) => item.testId === testId,
-    )
+    const test = report.tests.find((item) => item.testId === testId)
 
-    const metric = test?.metrics.find(
-        (item) => item.kind === kind,
-    )
+    const metric = test?.metrics.find((item) => item.kind === kind)
 
     if (!metric) {
         return undefined
@@ -223,13 +184,9 @@ export function createGraphCoverageOverlay(
 
         const previous = edges.get(target.targetId)
 
-        const covered =
-            target.covered || previous === "covered"
+        const covered = target.covered || previous === "covered"
 
-        edges.set(
-            target.targetId,
-            covered ? "covered" : "uncovered",
-        )
+        edges.set(target.targetId, covered ? "covered" : "uncovered")
     }
 
     if (edges.size === 0) {

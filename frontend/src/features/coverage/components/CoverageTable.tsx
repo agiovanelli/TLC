@@ -1,21 +1,12 @@
-import {
-    CheckCircle,
-    CircleX,
-} from "lucide-react"
+import { CheckCircle, CircleX } from "lucide-react"
 
-import {
-    AnalysisTable,
-    type AnalysisColumn,
-} from "@/components/analysis/AnalysisTable"
+import { AnalysisTable, type AnalysisColumn } from "@/components/analysis/AnalysisTable"
 
 import { SourceLocationButton } from "@/components/analysis/SourceLocationButton"
 
 import { cn } from "@/lib/utils"
 
-import {
-    COVERAGE_KIND_LABELS,
-    type CoverageRow,
-} from "../utils/coverageUtils"
+import { COVERAGE_KIND_LABELS, type CoverageRow } from "../utils/coverageUtils"
 
 const columns: AnalysisColumn<CoverageRow>[] = [
     {
@@ -28,25 +19,19 @@ const columns: AnalysisColumn<CoverageRow>[] = [
         render: (row) => {
             const covered = row.target.covered
 
-            const Icon = covered
-                ? CheckCircle
-                : CircleX
+            const Icon = covered ? CheckCircle : CircleX
 
             return (
                 <span
                     className={cn(
                         "inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium",
 
-                        covered
-                            ? "text-success"
-                            : "text-error",
+                        covered ? "text-success" : "text-error",
                     )}
                 >
                     <Icon className="size-3.5 shrink-0" />
 
-                    {covered
-                        ? "Covered"
-                        : "Uncovered"}
+                    {covered ? "Covered" : "Uncovered"}
                 </span>
             )
         },
@@ -57,10 +42,7 @@ const columns: AnalysisColumn<CoverageRow>[] = [
         header: "Test",
 
         render: (row) => (
-            <span
-                title={row.testName}
-                className="block truncate text-xs"
-            >
+            <span title={row.testName} className="block truncate text-xs">
                 {row.testName}
             </span>
         ),
@@ -73,9 +55,7 @@ const columns: AnalysisColumn<CoverageRow>[] = [
         headerClassName: "w-36",
 
         render: (row) => (
-            <span className="text-xs text-muted-foreground">
-                {COVERAGE_KIND_LABELS[row.kind]}
-            </span>
+            <span className="text-xs text-muted-foreground">{COVERAGE_KIND_LABELS[row.kind]}</span>
         ),
     },
     {
@@ -85,10 +65,7 @@ const columns: AnalysisColumn<CoverageRow>[] = [
 
         render: (row) => (
             <div className="min-w-0 space-y-0.5">
-                <p
-                    title={row.target.label}
-                    className="truncate font-mono text-xs font-medium"
-                >
+                <p title={row.target.label} className="truncate font-mono text-xs font-medium">
                     {row.target.label}
                 </p>
 
@@ -122,11 +99,7 @@ const columns: AnalysisColumn<CoverageRow>[] = [
 
         headerClassName: "w-24",
 
-        render: (row) => (
-            <SourceLocationButton
-                range={row.target.range}
-            />
-        ),
+        render: (row) => <SourceLocationButton range={row.target.range} />,
     },
 ]
 
@@ -134,9 +107,7 @@ interface CoverageTableProps {
     rows: readonly CoverageRow[]
 }
 
-export function CoverageTable({
-    rows,
-}: CoverageTableProps) {
+export function CoverageTable({ rows }: CoverageTableProps) {
     return (
         <AnalysisTable<CoverageRow>
             items={rows}
