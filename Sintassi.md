@@ -1,10 +1,13 @@
-# Sintassi
+# Specifica sintattica
+
+Il linguaggio è progettato per la definizione di test software. Consente di descrivere input, operazioni, condizioni e verifiche in una forma strutturata, indipendente dal sistema sottoposto a test. Il presente documento definisce i costrutti del linguaggio e le relative convenzioni sintattiche. Le regole di validità e di esecuzione sono descritte nella specifica semantica.
 
 ## 1. Parole chiave
 
 | Categoria | Keyword | Scopo |
 |---|---|---|
 | Struttura | `TEST`, `END` | Aprire un test e chiudere un blocco |
+| Input generati | `INPUT`, `IN` | Definire un dominio intero per la generazione automatica |
 | Variabili e chiamate | `SET`, `CALL` | Assegnare valori ed eseguire funzioni |
 | Asserzioni | `AS`, `ASTRUE`, `ASFALSE`, `ASNULL` | Verificare i risultati |
 | Flusso di controllo | `IF`, `THEN`, `ELSE`, `FOR`, `TO` | Condizioni e cicli con intervallo |
@@ -27,9 +30,33 @@ TEST "Subtraction test"
 END
 ```
 
-## 3. Variabili e assegnazioni: `SET`
+## 3. Input generati: `INPUT`, `IN`, `TO`
 
-`SET` assegna il risultato di un'espressione a un identificatore; non serve specificare il tipo nel testo del programma poichè viene dedotto dal valore assegnato.
+```text
+INPUT balance IN 0 TO 1000
+INPUT amount IN 0 TO 1000
+```
+
+Gli estremi sono letterali interi, eventualmente negativi, e sono inclusivi. Le dichiarazioni `INPUT` sono facoltative e devono comparire all’inizio del blocco `TEST`, prima delle istruzioni eseguibili. Ogni input definisce una variabile il cui valore viene selezionato automaticamente dal dominio indicato.
+
+```text
+TEST "Withdrawal"
+    INPUT balance IN 0 TO 1000
+    INPUT amount IN 0 TO 1000
+    SET result = CALL withdraw(balance, amount)
+    IF amount > balance THEN
+        ASNULL result
+    ELSE
+        AS result, balance - amount
+    END
+END
+```
+
+`withdraw` rappresenta una funzione esterna utilizzata a scopo illustrativo. Gli input consentono di eseguire lo stesso test con combinazioni di valori differenti.
+
+## 4. Variabili e assegnazioni: `SET`
+
+`SET` assegna il risultato di un'espressione a un identificatore; non serve specificare il tipo nel testo del programma poiché viene dedotto dal valore assegnato.
 `SET` crea una variabile se assente e ne aggiorna il valore se già presente.
 
 ```text
@@ -44,10 +71,9 @@ SET x = 20
 AS x, 20
 ```
 
+## 5. Chiamate a funzioni: `CALL`
 
-## 4. Chiamate a funzioni: `CALL`
-
-`CALL` invoca una funzione messa a disposizione dall'interprete. La chiamata può essere utilizzata come espressione o come istruzione autonoma.
+`CALL` invoca una funzione messa a disposizione dal runtime. La chiamata può essere utilizzata come espressione o come istruzione autonoma.
 
 ```text
 SET result = CALL add(10, 5)
@@ -62,9 +88,9 @@ Forma generale:
 CALL functionName(argument1, argument2)
 ```
 
-È ammessa anche una lista vuota di argomenti: `CALL functionName()`. Il nome della funzione, il numero e il tipo degli argomenti saranno controllati semanticamente.
+È ammessa anche una lista vuota di argomenti: `CALL functionName()`. Il nome della funzione, il numero e il tipo degli argomenti sono soggetti a verifica semantica.
 
-## 5. Asserzioni
+## 6. Asserzioni
 
 `AS` confronta due valori, mentre le altre asserzioni verificano proprietà specifiche.
 
@@ -85,9 +111,9 @@ SET user = NULL
 ASNULL user
 ```
 
-Un'asserzione falsa è un **test fallito**, non necessariamente un errore sintattico o semantico.
+Un’asserzione falsa costituisce un fallimento della verifica durante l’esecuzione, non un errore sintattico o semantico.
 
-## 6. Condizioni: `IF`, `THEN`, `ELSE`, `END`
+## 7. Condizioni: `IF`, `THEN`, `ELSE`, `END`
 
 ```text
 IF age >= 18 THEN
@@ -105,12 +131,11 @@ IF result > 0 THEN
 END
 ```
 
+## 8. Cicli: `FOR`, `TO`, `THEN`, `END`
 
-## 7. Cicli: `FOR`, `TO`, `THEN`, `END`
+`FOR` incrementa in automatico di 1; se l'estremo iniziale è maggiore di quello finale, vengono eseguite zero iterazioni.
 
-`FOR` incremententa in automatico di 1; se l'estremo iniziale è maggiore di quello finale, vengono eseguite zero iterazioni.
-
-Il ciclo iniziale usa un intervallo intero inclusivo:
+Gli estremi del ciclo sono espressioni intere e l’intervallo è inclusivo:
 
 ```text
 FOR i = 1 TO 5 THEN
@@ -118,8 +143,7 @@ FOR i = 1 TO 5 THEN
 END
 ```
 
-
-## 8. Tipi e letterali
+## 9. Tipi e letterali
 
 | Tipo | Esempi |
 |---|---|
@@ -129,9 +153,9 @@ END
 | `BOOLEAN` | `TRUE`, `FALSE` |
 | Valore speciale | `NULL` |
 
-La tipizzazione prevista è **implicita**: `INTEGER`, `DECIMAL`, `STRING` e `BOOLEAN` descrivono i tipi supportati, ma non sono dichiarazioni da inserire prima di `SET`. Il segno `-` di `-5` è trattato come operatore unario.
+La tipizzazione prevista è **implicita**: `INTEGER`, `DECIMAL`, `STRING` e `BOOLEAN` descrivono i tipi supportati, ma non sono dichiarazioni da inserire prima di `SET`.
 
-## 9. Operatori supportati
+## 10. Operatori supportati
 
 | Categoria | Operatori | Esempio |
 |---|---|---|
@@ -143,22 +167,21 @@ La tipizzazione prevista è **implicita**: `INTEGER`, `DECIMAL`, `STRING` e `BOO
 
 Le chiamate a funzione possono essere usate come operandi: `CALL add(2, 3) * 4`.
 
-### 9.1 Precedenza degli operatori
+### 10.1 Precedenza degli operatori
 
 Dalla più alta alla più bassa:
 
 | Priorità | Operatori |
 |---|---|
 | 1 | Parentesi `(...)` |
-| 2 | `NOT`, meno unario `-` |
+| 2 | `- (unario)` |
 | 3 | `*`, `/`, `%` |
-| 4 | `+`, `-` |
+| 4 | `+`, `- (binario)` |
 | 5 | `<`, `>`, `<=`, `>=` |
 | 6 | `==`, `!=` |
-| 7 | `AND` |
-| 8 | `OR` |
-
-Gli operatori binari della stessa precedenza sono valutati da sinistra a destra. Il meno unario e `NOT` sono applicati al rispettivo operando.
+| 7 | `NOT` |
+| 8 | `AND` |
+| 9 | `OR` |
 
 ```text
 SET x = 5 + 3 * 2
@@ -170,16 +193,7 @@ AS y, 16
 ASTRUE x > 10 AND x < 20
 ```
 
-### 9.2 Regole di tipo
-
-- Le operazioni aritmetiche richiedono numeri; `%` richiede interi.
-- `/` produce un valore decimale anche quando gli operandi sono interi; la divisione per zero è un errore di esecuzione.
-- `+` concatena anche due stringhe, ma non converte automaticamente numeri in stringhe.
-- `<`, `>`, `<=`, `>=` confrontano numeri; `==` e `!=` confrontano valori di tipi compatibili, inclusi `INTEGER` e `DECIMAL` tra loro.
-- `AND`, `OR`, `NOT` operano su booleani. `AND` e `OR` usano la valutazione *short-circuit*.
-
-
-## 10. Convenzioni sintattiche proposte
+## 11. Convenzioni sintattiche
 
 - Le parole chiave sono in **maiuscolo** (`TEST`, `ASTRUE`, `TRUE` ecc.).
 - Gli identificatori distinguono maiuscole e minuscole (`result` e `Result` sono diversi).
@@ -197,9 +211,9 @@ TEST "Comments"
 END
 ```
 
-## 11. Esempio completo
+## 12. Esempio completo
 
-Le funzioni `add`, `multiply` e `findUser` sono **funzioni dimostrative da implementare nell'ambiente**.
+Le funzioni `add`, `multiply` e `findUser` rappresentano operazioni esterne disponibili nell’ambiente di esecuzione dell’esempio.
 
 ```text
 TEST "Calculator validation"
@@ -232,8 +246,7 @@ TEST "Calculator validation"
 END
 ```
 
-
-## 12. Esempi di esito del test e degli errori
+## 13. Esempi di esito del test e degli errori
 
 | Codice / situazione | Esito previsto |
 |---|---|
