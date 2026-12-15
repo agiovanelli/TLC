@@ -1,0 +1,2 @@
+# Uniforma i terminatori del frontend senza modificare la configurazione Java.
+frontend/** text=auto eol=lf
