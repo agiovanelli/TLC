@@ -10,8 +10,13 @@
         "preview": "vite preview",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "typecheck": "tsc -b --pretty false",
-        "check": "npm run format:check && npm run typecheck && npm run lint"
+        "typecheck": "tsc -b --pretty false && tsc -p tsconfig.test.json --pretty false",
+        "check": "npm run format:check && npm run typecheck && npm run lint",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:unit": "vitest run tests/unit",
+        "test:integration": "vitest run tests/integration",
+        "test:coverage": "vitest run --coverage"
     },
     "dependencies": {
         "@fontsource-variable/geist": "^5.3.1",
@@ -39,6 +44,7 @@
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^6.3.0",
+        "@vitest/coverage-v8": "4.1.12",
         "eslint": "^10.15.0",
         "eslint-plugin-react-hooks": "^7.1.1",
         "eslint-plugin-react-refresh": "^0.5.8",
@@ -46,6 +52,10 @@
         "prettier": "^3.10.2",
         "typescript": "~6.0.3",
         "typescript-eslint": "^8.73.0",
-        "vite": "^8.4.0"
+        "vite": "^8.4.0",
+        "vitest": "4.1.12"
+    },
+    "overrides": {
+        "dompurify": "^3.5.0"
     }
 }
