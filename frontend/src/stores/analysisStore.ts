@@ -1,11 +1,6 @@
 import { create } from "zustand"
 
-import type {
-    AnalysisKind,
-    AnalysisReportMap,
-    AnalysisReports,
-    DocumentAnalysis,
-} from "@/types/analysis"
+import type { AnalysisReports, DocumentAnalysis } from "@/types/analysis"
 
 import type {
     AnalysisStatus,
@@ -27,6 +22,7 @@ import {
 
 import { isExecutionCompatible, isCoverageCompatible } from "@/lib/analysisUtils"
 
+// Conserva i report per documento e la revisione del contesto delle librerie.
 interface AnalysisState {
     reports: AnalysisReports
 
@@ -34,23 +30,15 @@ interface AnalysisState {
 
     libraryRevision: number
 
-    setReport: <K extends AnalysisKind>(kind: K, report: AnalysisReportMap[K]) => void
-
     applyAnalyzeResponse: (response: AnalyzeResponse) => boolean
 
     applyGenerateResponse: (response: GenerateResponse) => boolean
 
     applyRunResponse: (request: RunRequest, response: RunResponse) => boolean
 
-    invalidateGenerationReports: (documentId: string) => void
-
-    invalidateExecutionReports: (documentId: string) => void
-
     invalidateLibraryDependentReports: () => void
 
     clearDocumentAnalysis: (documentId: string) => void
-
-    clearAllReports: () => void
 }
 
 export const useAnalysisStore = create<AnalysisState>((set, get) => ({
@@ -59,19 +47,6 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
     analysisStatuses: {},
 
     libraryRevision: 0,
-
-    setReport: (kind, report) =>
-        set((state) => ({
-            reports: {
-                ...state.reports,
-
-                [report.documentId]: {
-                    ...state.reports[report.documentId],
-
-                    [kind]: report,
-                },
-            },
-        })),
 
     // Sostituisce le analisi precedenti e invalida i risultati derivati.
     applyAnalyzeResponse: (response) => {
@@ -102,6 +77,7 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
         return true
     },
 
+    // Una nuova generazione rende obsoleti esecuzione e copertura precedenti.
     applyGenerateResponse: (response) => {
         const generation = response.report
 
@@ -213,56 +189,6 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
         return true
     },
 
-    invalidateGenerationReports: (documentId) => {
-        const currentAnalysis = get().reports[documentId]
-
-        if (!currentAnalysis) {
-            return
-        }
-
-        const nextAnalysis: DocumentAnalysis = {
-            ...currentAnalysis,
-        }
-
-        delete nextAnalysis.generation
-
-        delete nextAnalysis.execution
-
-        delete nextAnalysis.coverage
-
-        set((state) => ({
-            reports: {
-                ...state.reports,
-
-                [documentId]: nextAnalysis,
-            },
-        }))
-    },
-
-    invalidateExecutionReports: (documentId) => {
-        const currentAnalysis = get().reports[documentId]
-
-        if (!currentAnalysis) {
-            return
-        }
-
-        const nextAnalysis: DocumentAnalysis = {
-            ...currentAnalysis,
-        }
-
-        delete nextAnalysis.execution
-
-        delete nextAnalysis.coverage
-
-        set((state) => ({
-            reports: {
-                ...state.reports,
-
-                [documentId]: nextAnalysis,
-            },
-        }))
-    },
-
     // La revisione impedisce di accettare risposte relative a librerie ormai obsolete.
     invalidateLibraryDependentReports: () =>
         set((state) => {
@@ -285,6 +211,7 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
             }
         }),
 
+    // Rimuove i report quando il documento viene chiuso.
     clearDocumentAnalysis: (documentId) =>
         set((state) => {
             const reports = {
@@ -304,12 +231,5 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
 
                 analysisStatuses,
             }
-        }),
-
-    clearAllReports: () =>
-        set({
-            reports: {},
-
-            analysisStatuses: {},
         }),
 }))

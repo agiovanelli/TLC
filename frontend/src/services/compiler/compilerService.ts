@@ -42,8 +42,10 @@ interface ActiveCompilerOperation {
     previousAnalysis: DocumentAnalysis | undefined
 }
 
+// Mantiene il contesto della richiesta e il controllo della cancellazione.
 let activeOperation: ActiveCompilerOperation | null = null
 
+// TODO: distinguere gli errori di trasporto e del compilatore nel client concreto.
 function getOperationError(error: unknown): CompilerOperationError {
     return {
         kind: "UNKNOWN",
@@ -58,14 +60,6 @@ function failInvalidResponse(operationId: string, message: string): void {
 
         message,
     })
-}
-
-function clearExecutionInspection(documentId: string): void {
-    const state = useViewerPreferencesStore.getState()
-
-    if (state.executionInspection?.documentId === documentId) {
-        state.setExecutionInspection(null)
-    }
 }
 
 function getDocumentAvailability(documentId: string) {
@@ -144,6 +138,7 @@ function beginOperation(
     return execution
 }
 
+// Accetta la risposta solo se appartiene ancora al contesto corrente.
 function canApplyOperationResult(operation: ActiveCompilerOperation): boolean {
     const operationState = useCompilerOperationStore.getState()
 
@@ -272,7 +267,7 @@ export async function analyzeDocument(documentId: string): Promise<boolean> {
 
         useGenerationStore.getState().clearDocumentSelection(documentId)
 
-        clearExecutionInspection(documentId)
+        useViewerPreferencesStore.getState().clearExecutionInspection(documentId)
 
         useCompilerOperationStore.getState().succeedOperation(
             operation.operationId,
@@ -358,7 +353,7 @@ export async function generateDocumentTests(documentId: string): Promise<boolean
 
         useGenerationStore.getState().clearDocumentSelection(documentId)
 
-        clearExecutionInspection(documentId)
+        useViewerPreferencesStore.getState().clearExecutionInspection(documentId)
 
         const generatedCaseCount = response.report.tests.reduce(
             (count, test) => count + test.cases.length,
@@ -472,7 +467,7 @@ export async function runDocumentTests(documentId: string): Promise<boolean> {
             return false
         }
 
-        clearExecutionInspection(documentId)
+        useViewerPreferencesStore.getState().clearExecutionInspection(documentId)
 
         const executedCaseCount = response.execution.results.length
 

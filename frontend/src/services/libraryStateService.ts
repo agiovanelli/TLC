@@ -4,6 +4,7 @@ import { useLibraryStore } from "@/stores/libraryStore"
 import { useGenerationStore } from "@/stores/generationStore"
 import { useViewerPreferencesStore } from "@/stores/viewerPreferencesStore"
 
+// Coordina le invalidazioni tra store quando cambia il contesto delle librerie.
 export function invalidateLibraryDependentState(): void {
     useAnalysisStore.getState().invalidateLibraryDependentReports()
 
@@ -13,5 +14,5 @@ export function invalidateLibraryDependentState(): void {
 
     useGenerationStore.getState().clearSelections()
 
-    useViewerPreferencesStore.getState().setExecutionInspection(null)
+    useViewerPreferencesStore.getState().clearExecutionInspection()
 }

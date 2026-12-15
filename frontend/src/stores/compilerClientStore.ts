@@ -4,6 +4,7 @@ import { invalidateLibraryDependentState } from "@/services/libraryStateService"
 
 import type { CompilerClient } from "@/services/compiler/compilerClient"
 
+// Il client concreto viene fornito durante l’integrazione con il backend.
 interface CompilerClientState {
     client: CompilerClient | null
 
@@ -15,6 +16,7 @@ interface CompilerClientState {
 export const useCompilerClientStore = create<CompilerClientState>((set, get) => ({
     client: null,
 
+    // I report e le funzioni del client precedente non sono più affidabili.
     setClient: (client) => {
         if (get().client === client) {
             return

@@ -2,6 +2,7 @@ import { create } from "zustand"
 
 import type { SidebarSection, AnalysisTab } from "@/types/workspace"
 
+// Gestisce la disposizione e la navigazione dei pannelli del workspace.
 interface WorkspaceState {
     sidebarOpen: boolean
     bottomPanelOpen: boolean
@@ -39,6 +40,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
             bottomPanelOpen: !state.bottomPanelOpen,
         })),
 
+    // Un secondo clic sulla sezione attiva chiude il pannello.
     setActiveSidebar: (section) =>
         set((state) => ({
             activeSidebar: section,
@@ -46,6 +48,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
             sidebarOpen: state.activeSidebar === section ? !state.sidebarOpen : true,
         })),
 
+    // La navigazione programmatica apre il pannello senza alternarne la visibilità.
     openSidebar: (section) =>
         set({
             activeSidebar: section,

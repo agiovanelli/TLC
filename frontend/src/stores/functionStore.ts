@@ -2,14 +2,11 @@ import { create } from "zustand"
 
 import { useLibraryStore } from "@/stores/libraryStore"
 
-import {
-    getValidFunctionNodeIds,
-    getLibraryNodeId,
-    getClassNodeId,
-} from "@/features/functions/utils/functionUtils"
+import { getValidFunctionNodeIds } from "@/features/functions/utils/functionUtils"
 
 import type { FunctionDescriptor } from "@/types/function"
 
+// Registro delle funzioni disponibili e stato di navigazione del relativo albero.
 interface FunctionState {
     functions: FunctionDescriptor[]
 
@@ -31,8 +28,6 @@ interface FunctionState {
 
     collapseAll: () => void
 
-    removeLibraryFunctions: (libraryId: string) => void
-
     clearFunctions: () => void
 }
 
@@ -45,6 +40,7 @@ export const useFunctionStore = create<FunctionState>((set) => ({
 
     expandedNodes: [],
 
+    // Conserva solamente selezioni e nodi ancora validi dopo la discovery.
     setFunctions: (functions) =>
         set((state) => {
             const libraries = useLibraryStore.getState().libraries
@@ -88,29 +84,6 @@ export const useFunctionStore = create<FunctionState>((set) => ({
     collapseAll: () =>
         set({
             expandedNodes: [],
-        }),
-
-    removeLibraryFunctions: (libraryId) =>
-        set((state) => {
-            const removedNodes = new Set([
-                getLibraryNodeId(libraryId),
-
-                ...state.functions
-                    .filter((fn) => fn.libraryId === libraryId)
-                    .map((fn) => getClassNodeId(libraryId, fn.className)),
-            ])
-
-            const functions = state.functions.filter((fn) => fn.libraryId !== libraryId)
-
-            return {
-                functions,
-
-                selectedFunctionId: functions.some((fn) => fn.id === state.selectedFunctionId)
-                    ? state.selectedFunctionId
-                    : null,
-
-                expandedNodes: state.expandedNodes.filter((id) => !removedNodes.has(id)),
-            }
         }),
 
     clearFunctions: () =>

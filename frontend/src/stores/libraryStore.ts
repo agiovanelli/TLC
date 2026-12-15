@@ -2,6 +2,7 @@ import { create } from "zustand"
 
 import type { JarLibrary, LibraryImportError, LibraryAnalysisResult } from "@/types/library"
 
+// Gestisce le librerie importate e gli esiti della loro analisi.
 interface LibraryState {
     libraries: JarLibrary[]
 
@@ -19,10 +20,12 @@ interface LibraryState {
 
     setPendingRemoveLibrary: (id: string | null) => void
 
+    // La discovery aggiorna tutte le librerie come un unico insieme.
     startLibraryAnalysis: () => void
 
     applyLibraryAnalysisResults: (results: readonly LibraryAnalysisResult[]) => boolean
 
+    // Un cambio di contesto richiede una nuova discovery.
     resetLibraryAnalysis: () => void
 }
 
@@ -72,6 +75,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
             })),
         })),
 
+    // Valida tutti gli esiti prima di aggiornare lo stato delle librerie.
     applyLibraryAnalysisResults: (results) => {
         const libraries = get().libraries
 

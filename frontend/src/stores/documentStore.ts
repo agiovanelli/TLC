@@ -3,6 +3,7 @@ import { create } from "zustand"
 import type { SourceDocument } from "@/types/document"
 import type { SourcePosition } from "@/types/source"
 
+// Gestisce i documenti aperti; i modelli Monaco sono gestiti separatamente.
 interface DocumentState {
     documents: SourceDocument[]
     activeDocumentId: string | null
@@ -75,6 +76,7 @@ export const useDocumentStore = create<DocumentState>((set) => ({
             }
         }),
 
+    // Alla chiusura del documento attivo seleziona una scheda adiacente.
     closeDocument: (id) =>
         set((state) => {
             const index = state.documents.findIndex((document) => document.id === id)
@@ -93,17 +95,29 @@ export const useDocumentStore = create<DocumentState>((set) => ({
         }),
 
     setActiveDocument: (id) =>
-        set({
-            activeDocumentId: id,
+        set((state) =>
+            state.activeDocumentId === id || !state.documents.some((document) => document.id === id)
+                ? state
+                : { activeDocumentId: id },
+        ),
+
+    // Evita notifiche agli osservatori quando il contenuto non cambia.
+    updateDocument: (id, content) =>
+        set((state) => {
+            const document = state.documents.find((item) => item.id === id)
+
+            if (!document || document.content === content) {
+                return state
+            }
+
+            return {
+                documents: state.documents.map((item) =>
+                    item.id === id ? { ...item, content } : item,
+                ),
+            }
         }),
 
-    updateDocument: (id, content) =>
-        set((state) => ({
-            documents: state.documents.map((document) =>
-                document.id === id ? { ...document, content } : document,
-            ),
-        })),
-
+    // Memorizza il contenuto esportato per riconoscere le modifiche successive.
     markAsSaved: (id, content) =>
         set((state) => ({
             documents: state.documents.map((document) =>
@@ -112,9 +126,12 @@ export const useDocumentStore = create<DocumentState>((set) => ({
         })),
 
     setCursorPosition: (position) =>
-        set({
-            cursorPosition: position,
-        }),
+        set((state) =>
+            state.cursorPosition.line === position.line &&
+            state.cursorPosition.column === position.column
+                ? state
+                : { cursorPosition: position },
+        ),
 
     setPendingCloseDocument: (id) =>
         set({

@@ -2,6 +2,7 @@ import { create } from "zustand"
 
 import type { GenerationConfiguration } from "@/types/generation"
 
+// Le esclusioni appartengono a una generazione precisa; di default tutti i casi sono selezionati.
 interface GenerationSelection {
     generationId: string
 
@@ -42,6 +43,7 @@ export const useGenerationStore = create<GenerationState>((set) => ({
 
     selections: {},
 
+    // Accetta solo limiti interi positivi.
     updateConfiguration: (configuration) =>
         set((state) => {
             const next = {
@@ -58,6 +60,7 @@ export const useGenerationStore = create<GenerationState>((set) => ({
             }
         }),
 
+    // Non riutilizza le esclusioni di una generazione precedente.
     setCasesSelected: (documentId, generationId, caseKeys, selected) =>
         set((state) => {
             const previous = state.selections[documentId]

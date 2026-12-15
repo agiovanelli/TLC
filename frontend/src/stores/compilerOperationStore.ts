@@ -15,6 +15,7 @@ interface CompilerOperationCompletion {
     error?: CompilerOperationError
 }
 
+// Rappresenta lo stato osservabile dell’operazione, non il suo controller asincrono.
 interface CompilerOperationState {
     operation: CompilerOperation | null
 
@@ -40,6 +41,7 @@ interface CompilerOperationState {
 export const useCompilerOperationStore = create<CompilerOperationState>((set, get) => ({
     operation: null,
 
+    // Consente una sola operazione del compilatore alla volta.
     startOperation: (documentId, kind) => {
         const currentOperation = get().operation
 
@@ -79,6 +81,7 @@ export const useCompilerOperationStore = create<CompilerOperationState>((set, ge
         return true
     },
 
+    // Una risposta tardiva non può modificare un’operazione già terminata.
     completeOperation: (operationId, completion) => {
         const operation = get().operation
 

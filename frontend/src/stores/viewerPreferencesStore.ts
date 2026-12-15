@@ -60,6 +60,8 @@ interface ViewerPreferencesState {
 
     setExecutionInspection: (inspection: ExecutionInspection | null) => void
 
+    clearExecutionInspection: (documentId?: string) => void
+
     inspectExecutionCase: (inspection: ExecutionInspection) => void
 
     setResultsViewMode: (mode: ResultsViewMode) => void
@@ -202,6 +204,7 @@ const DEFAULT_COVERAGE_PREFERENCES: CoveragePreferences = {
     statusFilter: "all",
 }
 
+// Le preferenze di visualizzazione sono separate dai report del compilatore.
 export const useViewerPreferencesStore = create<ViewerPreferencesState>((set) => ({
     diagnostics: DEFAULT_DIAGNOSTICS_PREFERENCES,
 
@@ -382,6 +385,7 @@ export const useViewerPreferencesStore = create<ViewerPreferencesState>((set) =>
             },
         })),
 
+    // Il simbolo selezionato appartiene al test precedente e va azzerato.
     setDataFlowSelectedTest: (testId) =>
         set((state) => ({
             dataFlow: {
@@ -475,6 +479,20 @@ export const useViewerPreferencesStore = create<ViewerPreferencesState>((set) =>
             executionInspection: inspection,
         }),
 
+    // Invalida i dettagli di esecuzione senza interferire con altri documenti.
+    clearExecutionInspection: (documentId) =>
+        set((state) => {
+            if (
+                !state.executionInspection ||
+                (documentId !== undefined && state.executionInspection.documentId !== documentId)
+            ) {
+                return state
+            }
+
+            return { executionInspection: null }
+        }),
+
+    // Apre i risultati del caso selezionato rimuovendo i filtri incompatibili.
     inspectExecutionCase: (inspection) =>
         set((state) => ({
             executionInspection: inspection,

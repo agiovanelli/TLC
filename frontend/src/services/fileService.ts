@@ -1,6 +1,7 @@
 import { useDocumentStore } from "@/stores/documentStore"
 import { useAnalysisStore } from "@/stores/analysisStore"
 import { useGenerationStore } from "@/stores/generationStore"
+import { useViewerPreferencesStore } from "@/stores/viewerPreferencesStore"
 
 import { getDocumentModel, disposeDocumentModel } from "@/features/editor/monaco/monacoUtils"
 
@@ -131,7 +132,9 @@ export function discardAndCloseDocument(id: string) {
 
     useAnalysisStore.getState().clearDocumentAnalysis(id)
 
+    // Elimina anche i riferimenti ai risultati del documento chiuso.
     useGenerationStore.getState().clearDocumentSelection(id)
+    useViewerPreferencesStore.getState().clearExecutionInspection(id)
 
     if (state.pendingCloseDocumentId === id) {
         state.setPendingCloseDocument(null)
