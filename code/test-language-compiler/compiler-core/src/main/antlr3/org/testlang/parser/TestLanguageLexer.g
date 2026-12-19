@@ -9,76 +9,80 @@ options {
     package org.testlang.parser;
 }
 
-// =============================================
-// 1. STRUCTURE KEYWORDS
-// =============================================
+// ERROR MANAGEMENT
+@members {
 
+    private final java.util.List<String> lexicalErrors =
+        new java.util.ArrayList<String>();
+
+    @Override
+    public void displayRecognitionError(
+            String[] tokenNames,
+            RecognitionException e) {
+
+        String message =
+            getErrorHeader(e) + " " +
+            getErrorMessage(e, tokenNames);
+
+        lexicalErrors.add(message);
+    }
+
+    public java.util.List<String> getLexicalErrors() {
+
+        return java.util.Collections.unmodifiableList(
+            lexicalErrors
+        );
+    }
+
+    public boolean hasLexicalErrors() {
+
+        return !lexicalErrors.isEmpty();
+    }
+}
+
+// STRUCTURE KEYWORDS
 TEST        : 'TEST';
 END         : 'END';
 
-// =============================================
-// 2. INPUT GENERATION KEYWORDS
-// =============================================
-
+// INPUT GENERATION KEYWORDS
 INPUT       : 'INPUT';
 IN          : 'IN';
 
-// =============================================
-// 3. VARIABLES AND FUNCTION CALLS
-// =============================================
-
+// VARIABLES AND FUNCTION CALLS
 SET         : 'SET';
 CALL        : 'CALL';
 
-// =============================================
-// 4. ASSERTION KEYWORDS
-// =============================================
-
+// ASSERTION KEYWORDS
 AS          : 'AS';
 ASTRUE      : 'ASTRUE';
 ASFALSE     : 'ASFALSE';
 ASNULL      : 'ASNULL';
 
-// =============================================
-// 5. CONTROL FLOW KEYWORDS
-// =============================================
-
+// CONTROL FLOW KEYWORDS
 IF          : 'IF';
 THEN        : 'THEN';
 ELSE        : 'ELSE';
 FOR         : 'FOR';
 TO          : 'TO';
 
-// =============================================
-// 6. LOGICAL OPERATORS
-// =============================================
-
+// LOGICAL OPERATORS
 AND         : 'AND';
 OR          : 'OR';
 NOT         : 'NOT';
 
-// =============================================
-// 7. BOOLEAN AND NULL LITERALS
-// =============================================
-
+// BOOLEAN AND NULL LITERALS
 TRUE        : 'TRUE';
 FALSE       : 'FALSE';
 NULL        : 'NULL';
 
-// =============================================
-// 8. ARITHMETIC OPERATORS
-// =============================================
-
+// ARITHMETIC OPERATORS
 PLUS        : '+';
 MINUS       : '-';
 MULT        : '*';
 DIV         : '/';
 MOD         : '%';
 
-// =============================================
-// 9. COMPARISON OPERATORS
-// =============================================
-
+// COMPARISON OPERATORS
 EQ          : '==';
 NEQ         : '!=';
 GE          : '>=';
@@ -86,24 +90,15 @@ LE          : '<=';
 GT          : '>';
 LT          : '<';
 
-// =============================================
-// 10. ASSIGNMENT OPERATOR
-// =============================================
-
+// ASSIGNMENT OPERATOR
 ASSIGN      : '=';
 
-// =============================================
-// 11. DELIMITERS
-// =============================================
-
+// DELIMITERS
 LPAREN      : '(';
 RPAREN      : ')';
 COMMA       : ',';
 
-// =============================================
-// 12. NUMERIC LITERALS
-// =============================================
-
+// NUMERIC LITERALS
 DECIMAL
     : DIGIT+ '.' DIGIT+
     ;
@@ -112,44 +107,29 @@ INTEGER
     : DIGIT+
     ;
 
-// =============================================
-// 13. STRING LITERALS
-// =============================================
-
+// STRING LITERALS
 STRING
     : '"' (~('"' | '\r' | '\n'))* '"'
     ;
 
-// =============================================
-// 14. IDENTIFIERS
-// =============================================
-
+// IDENTIFIERS
 ID
     : LETTER (LETTER | DIGIT)*
     ;
 
-// =============================================
-// 15. LINE COMMENTS
-// =============================================
-
+// LINE COMMENTS
 LINE_COMMENT
     : '??' ~('\r' | '\n')*
       { $channel = HIDDEN; }
     ;
 
-// =============================================
-// 16. WHITESPACE
-// =============================================
-
+// WHITESPACE
 WS
     : (' ' | '\t' | '\r' | '\n')+
       { $channel = HIDDEN; }
     ;
 
-// =============================================
-// 17. FRAGMENTS
-// =============================================
-
+// FRAGMENTS
 fragment DIGIT
     : '0'..'9'
     ;

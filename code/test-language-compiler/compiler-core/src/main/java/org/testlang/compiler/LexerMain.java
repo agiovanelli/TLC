@@ -1,3 +1,4 @@
+
 package org.testlang.compiler;
 
 import java.lang.reflect.Field;
@@ -95,6 +96,19 @@ public class LexerMain {
         }
 
         System.out.println("-".repeat(75));
+
+        if (lexer.hasLexicalErrors()) {
+
+            System.out.println("LEXICAL ANALYSIS FAILED");
+
+            for (String error : lexer.getLexicalErrors()) {
+                System.out.println(error);
+            }
+
+        } else {
+
+            System.out.println("LEXICAL ANALYSIS SUCCESSFUL");
+        }
     }
 
     private static Map<Integer, String> loadTokenNames() {
