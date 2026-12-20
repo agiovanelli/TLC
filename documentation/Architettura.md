@@ -17,7 +17,7 @@ Il sistema è progettato per analizzare programmi di test, verificarne la validi
 | Comunicazione | Servizi applicativi |
 | Versionamento | Git |
 
-La grammatica è mantenuta in formato `.g`. ANTLRWorks è utilizzato come strumento di progettazione separato dalle dipendenze del motore. I sorgenti del Lexer e del Parser sono generati con ANTLR 3.4, mantenendo allineate la versione del generatore e quella del runtime. La compatibilità della configurazione completa con il JDK adottato deve essere verificata durante l'integrazione.
+Le grammatiche lessicale e sintattica sono mantenute in file separati in formato `.g`. ANTLRWorks è utilizzato come strumento di progettazione separato dalle dipendenze del motore. I sorgenti del Lexer e del Parser sono generati con ANTLR 3.4, mantenendo allineate la versione del generatore e quella del runtime. La compatibilità della configurazione completa con il JDK adottato deve essere verificata durante l'integrazione.
 
 ## 2. Organizzazione del progetto
 
@@ -51,11 +51,15 @@ L'analisi può essere richiesta indipendentemente dall'esecuzione. Gli errori le
 
 ## 4. Analisi lessicale e sintattica
 
-La grammatica combinata ANTLR contiene le regole lessicali e le produzioni sintattiche. Le classi generate riconoscono i token, verificano la struttura del programma e costruiscono l'albero sintattico. Le precedenze degli operatori vengono espresse mediante produzioni distinte, evitando la ricorsione sinistra.
+Le regole lessicali e le produzioni sintattiche sono definite in due grammatiche ANTLR separate. Il Lexer riconosce i token a partire dal sorgente; il Parser utilizza il vocabolario dei token generato dal Lexer per verificare la struttura del programma e costruire l'albero sintattico. Le precedenze degli operatori vengono espresse mediante produzioni distinte, evitando la ricorsione sinistra.
 
-Whitespace e commenti sono esclusi dal flusso sintattico mediante il canale appropriato. I caratteri non riconosciuti e gli errori del parser confluiscono nella diagnostica con posizione nel sorgente. Il simbolo `-` è riconosciuto da un unico token e interpretato come operatore unario o binario in base alla produzione sintattica.
+Whitespace e commenti sono riconosciuti dal Lexer e conservati nel canale nascosto (HIDDEN), che li esclude dal flusso sintattico. Il simbolo `-` è riconosciuto da un unico token e interpretato come operatore unario o binario in base alla produzione sintattica.
 
-Strumenti di avvio e test del Lexer e del Parser consentono di verificare separatamente il flusso dei token e la struttura riconosciuta.
+Il Lexer rileva e raccoglie gli errori lessicali, mentre il Parser rileva le violazioni delle produzioni sintattiche. Una sequenza di token lessicalmente valida non implica la validità sintattica del programma. La presenza di errori lessicali o sintattici impedisce la prosecuzione delle fasi che richiedono un programma valido, anche quando il riconoscimento recupera dopo un errore.
+
+Le segnalazioni raccolte dal Lexer e dal Parser confluiranno nella diagnostica strutturata del motore, con codice, fase, severità, posizione nel sorgente e messaggio. Le posizioni dei token e degli errori dovranno essere uniformate alle convenzioni adottate dai servizi applicativi e dall'interfaccia, tenendo conto della numerazione delle colonne utilizzata da ANTLR. I token saranno descritti almeno da tipo, lessema, riga e colonna, senza dipendere dalla stabilità degli identificativi numerici generati.
+
+Strumenti di avvio e unit test del Lexer e del Parser consentono di verificare separatamente il flusso dei token e la struttura riconosciuta. I test lessicali verificano parole chiave, identificatori, letterali, operatori, commenti, spaziatura ed errori; i test sintattici verificano le produzioni, le precedenze e il rifiuto delle sequenze di token non conformi.
 
 ## 5. Abstract Syntax Tree
 

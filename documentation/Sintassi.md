@@ -199,7 +199,7 @@ ASTRUE x > 10 AND x < 20
 - Gli identificatori distinguono maiuscole e minuscole (`result` e `Result` sono diversi).
 - Non sono previsti `;` al termine delle istruzioni.
 - Il parser riconosce la fine delle istruzioni dalla loro struttura.
-- Sono previsti commenti di riga con `??`, ignorati durante l'analisi lessicale.
+- Sono previsti commenti di riga con `??`, riconosciuti durante l'analisi lessicale ma ignorati durante l'analisi sintattica.
 - I nomi dei test e le stringhe usano doppi apici.
 
 Esempio di commento:
