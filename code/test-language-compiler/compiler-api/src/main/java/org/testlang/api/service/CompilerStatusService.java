@@ -12,6 +12,6 @@ public class CompilerStatusService {
         return new CompilerStatusResponse(
                 "UP",
                 "1",
-                new CompilerStatusResponse.Capabilities(false, false, false, false));
+                new CompilerStatusResponse.Capabilities(true, false, false, false));
     }
 }

@@ -1,6 +1,11 @@
 package org.testlang.api.controller;
 
 import org.junit.jupiter.api.Test;
+import org.testlang.api.library.fixtures.CounterFixture;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.jar.JarEntry;
+import java.util.jar.JarOutputStream;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,7 +40,11 @@ class CompilerMultipartControllerTest {
              "libraryRevision":0,"libraries":[]}
             """;
 
-    private record Field(String name, String fileName, String contentType, String value) {}
+    private record Field(String name, String fileName, String contentType, byte[] value) {
+        Field(String name, String fileName, String contentType, String value) {
+            this(name, fileName, contentType, value.getBytes(StandardCharsets.UTF_8));
+        }
+    }
 
     private Field json(String value) {
         return new Field("request", "request.json", "application/json", value);
@@ -47,26 +56,29 @@ class CompilerMultipartControllerTest {
 
     private HttpResponse<String> send(String operation, Field... fields) throws Exception {
         String boundary = "tlc-" + UUID.randomUUID();
-        StringBuilder body = new StringBuilder();
+        ByteArrayOutputStream body = new ByteArrayOutputStream();
 
         for (Field field : fields) {
-            body.append("--").append(boundary).append("\r\n")
+            StringBuilder headers = new StringBuilder();
+            headers.append("--").append(boundary).append("\r\n")
                     .append("Content-Disposition: form-data; name=\"")
                     .append(field.name()).append("\"");
             if (field.fileName() != null) {
-                body.append("; filename=\"").append(field.fileName()).append("\"");
+                headers.append("; filename=\"").append(field.fileName()).append("\"");
             }
-            body.append("\r\nContent-Type: ").append(field.contentType())
-                    .append("\r\n\r\n").append(field.value()).append("\r\n");
+            headers.append("\r\nContent-Type: ").append(field.contentType()).append("\r\n\r\n");
+            body.writeBytes(headers.toString().getBytes(StandardCharsets.UTF_8));
+            body.writeBytes(field.value());
+            body.writeBytes("\r\n".getBytes(StandardCharsets.UTF_8));
         }
-        body.append("--").append(boundary).append("--\r\n");
+        body.writeBytes(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
 
         return client.send(HttpRequest.newBuilder(
                         URI.create("http://127.0.0.1:" + port + "/api/compiler/" + operation))
                 .timeout(Duration.ofSeconds(10))
                 .header("Content-Type", "multipart/form-data; boundary=" + boundary)
                 .header("Accept", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build(),
+                .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray())).build(),
                 HttpResponse.BodyHandlers.ofString());
     }
 
@@ -82,9 +94,6 @@ class CompilerMultipartControllerTest {
 
     @Test
     void validRequestsReachTheNotImplementedStage() throws Exception {
-        // Il contenuto del JAR non viene ancora analizzato.
-        assertError(send("discover-libraries", library("lib", "binary-placeholder"), json(DISCOVERY)),
-                501, "NOT_IMPLEMENTED");
         assertError(send("analyze", json("{\"requestId\":\"req\",\"context\":" + CONTEXT + "}")),
                 501, "NOT_IMPLEMENTED");
         assertError(send("generate", json("{\"requestId\":\"req\",\"context\":" + CONTEXT
@@ -97,8 +106,46 @@ class CompilerMultipartControllerTest {
 
     @Test
     void jsonPartMayAlsoBeSentWithoutFilename() throws Exception {
-        assertError(send("discover-libraries", new Field("request", null, "application/json", DISCOVERY),
-                library("lib", "data")), 501, "NOT_IMPLEMENTED");
+        assertInvalidArchive(send("discover-libraries",
+                new Field("request", null, "application/json", DISCOVERY), library("lib", "data")));
+    }
+
+    private void assertInvalidArchive(HttpResponse<String> response) throws Exception {
+        assertEquals(200, response.statusCode(), response.body());
+        JSONAssert.assertEquals("""
+                {"requestId":"req","libraryRevision":0,"libraries":[
+                  {"libraryId":"lib","status":"ERROR","diagnostics":[{"code":"INVALID_ARCHIVE","severity":"error"}]}],
+                  "functions":[]}
+                """, response.body(), false);
+    }
+
+    @Test
+    void corruptArchiveIsReportedInTheDiscoveryResponse() throws Exception {
+        assertInvalidArchive(send("discover-libraries", json(DISCOVERY), library("lib", "data")));
+    }
+
+    @Test
+    void validArchiveReturnsFunctionDescriptors() throws Exception {
+        var output = new ByteArrayOutputStream();
+        String entry = CounterFixture.class.getName().replace('.', '/') + ".class";
+        try (var jar = new JarOutputStream(output)) {
+            jar.putNextEntry(new JarEntry(entry));
+            try (var input = CounterFixture.class.getResourceAsStream("/" + entry)) {
+                input.transferTo(jar);
+            }
+            jar.closeEntry();
+        }
+
+        var response = send("discover-libraries", json(DISCOVERY),
+                new Field("library.lib", "math.jar", "application/java-archive", output.toByteArray()));
+        assertEquals(200, response.statusCode(), response.body());
+        JSONAssert.assertEquals("""
+                {"requestId":"req","libraryRevision":0,
+                  "libraries":[{"libraryId":"lib","status":"READY","diagnostics":[]}],
+                  "functions":[{"libraryId":"lib","className":"org.testlang.api.library.fixtures.CounterFixture",
+                    "name":"increment","parameters":[],"returnType":"INTEGER","javaReturnType":"int",
+                    "returnNullable":false}]}
+                """, response.body(), false);
     }
 
     @Test

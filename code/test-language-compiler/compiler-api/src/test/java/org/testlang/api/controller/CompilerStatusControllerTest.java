@@ -41,7 +41,7 @@ class CompilerStatusControllerTest {
                     "status": "UP",
                     "apiVersion": "1",
                     "capabilities": {
-                        "discoverLibraries": false,
+                        "discoverLibraries": true,
                         "analyze": false,
                         "generate": false,
                         "run": false
