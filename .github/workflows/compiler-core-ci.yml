@@ -1,0 +1,52 @@
+name: Compiler Core CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compiler-core:
+    name: Compiler Core checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: code/test-language-compiler
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Configurazione dell'ambiente Java.
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: |
+            code/test-language-compiler/pom.xml
+            code/test-language-compiler/compiler-core/pom.xml
+
+      # Compilazione ed esecuzione dei test.
+      - name: Build and test compiler-core
+        run: mvn -B -ntp -pl compiler-core -am clean verify -DfailIfNoTests=true
+
+      # Conservazione dei risultati dei test.
+      - name: Upload JUnit reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: compiler-core-test-reports
+          path: code/test-language-compiler/compiler-core/target/surefire-reports/
+          if-no-files-found: warn
+          retention-days: 14
