@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: compiler-api
+
+# L'applicazione è destinata all'uso locale.
+server:
+  address: 127.0.0.1
+  port: 8080

@@ -15,6 +15,7 @@
 
     <modules>
         <module>compiler-core</module>
+        <module>compiler-api</module>
     </modules>
 
     <properties>
