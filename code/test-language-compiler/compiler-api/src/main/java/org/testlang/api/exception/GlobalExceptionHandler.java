@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.testlang.api.dto.response.ApiErrorResponse;
 
@@ -27,13 +28,28 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             HttpStatusCode status,
             WebRequest request) {
 
-        if (status.is5xxServerError()) {
+        if (status.is5xxServerError() && status.value() != 501) {
             LOGGER.error("Server error while handling an API request", exception);
         }
 
         // Mantiene lo stato HTTP e gli header prodotti da Spring MVC.
         return super.handleExceptionInternal(
                 exception, createError(status), headers, status, request);
+    }
+
+    @ExceptionHandler(InvalidMultipartRequestException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidMultipartRequest(
+            InvalidMultipartRequestException exception) {
+        // Il messaggio proviene da controlli interni, non dal contenuto ricevuto.
+        return ResponseEntity.badRequest().body(new ApiErrorResponse(
+                400, "BAD_REQUEST", exception.getMessage()));
+    }
+
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<Object> handleMalformedMultipart(
+            MultipartException exception, WebRequest request) {
+        return handleExceptionInternal(exception, null, new HttpHeaders(),
+                HttpStatus.BAD_REQUEST, request);
     }
 
     @ExceptionHandler(Exception.class)
