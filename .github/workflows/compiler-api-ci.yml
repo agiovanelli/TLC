@@ -1,0 +1,53 @@
+name: Compiler API CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compiler-api:
+    name: Compiler API checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: code/test-language-compiler
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Configurazione dell'ambiente Java.
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: |
+            code/test-language-compiler/pom.xml
+            code/test-language-compiler/compiler-core/pom.xml
+            code/test-language-compiler/compiler-api/pom.xml
+
+      # Compilazione del backend e delle sue dipendenze.
+      - name: Build and test compiler-api
+        run: mvn -B -ntp -pl compiler-api -am clean verify -DfailIfNoTests=true
+
+      # Conservazione dei risultati dei test del backend.
+      - name: Upload JUnit reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: compiler-api-test-reports
+          path: code/test-language-compiler/compiler-api/target/surefire-reports/
+          if-no-files-found: warn
+          retention-days: 14
