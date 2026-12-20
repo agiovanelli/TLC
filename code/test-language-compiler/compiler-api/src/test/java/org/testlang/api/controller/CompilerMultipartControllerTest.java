@@ -149,6 +149,31 @@ class CompilerMultipartControllerTest {
     }
 
     @Test
+    void lexicalPreviewReturnsPartialAndRealTokens() throws Exception {
+        String context = CONTEXT.replace("\"sourceContent\":\"\"", "\"sourceContent\":\"TEST\"");
+        var response = send("analyze/lexical", json("{\"requestId\":\"req\",\"context\":" + context + "}"));
+        assertEquals(200, response.statusCode(), response.body());
+        JSONAssert.assertEquals("""
+                {"requestId":"req","status":"PARTIAL","reports":{
+                  "tokens":{"documentId":"doc","sourceContent":"TEST",
+                    "tokens":[{"index":0,"typeName":"TEST","lexeme":"TEST","channel":0,
+                      "range":{"start":{"line":1,"column":1},"end":{"line":1,"column":5}}}]}}}
+                """, response.body(), false);
+    }
+
+    @Test
+    void lexicalPreviewReportsInvalidSource() throws Exception {
+        String context = CONTEXT.replace("\"sourceContent\":\"\"", "\"sourceContent\":\"@\"");
+        var response = send("analyze/lexical", json("{\"requestId\":\"req\",\"context\":" + context + "}"));
+        assertEquals(200, response.statusCode(), response.body());
+        JSONAssert.assertEquals("""
+                {"requestId":"req","status":"INVALID_SOURCE","reports":{
+                  "diagnostics":{"documentId":"doc","sourceContent":"@",
+                    "diagnostics":[{"id":"lexical-0","code":"LEXICAL_ERROR","severity":"error","phase":"lexical"}]}}}
+                """, response.body(), false);
+    }
+
+    @Test
     void missingAndDuplicateMetadataAreRejected() throws Exception {
         assertBad(send("discover-libraries", library("lib", "data")));
         assertBad(send("discover-libraries", json(DISCOVERY), json(DISCOVERY), library("lib", "data")));
